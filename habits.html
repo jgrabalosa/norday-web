@@ -8,6 +8,7 @@
 <meta name="theme-color" content="#FFFCF5">
 <link rel="icon" href="img/icono-192.png">
 <link rel="stylesheet" href="css/sitio.css">
+<script src="js/identidad.js"></script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
  {"@type":"MobileApplication","name":"Norday Habits","operatingSystem":"Android","applicationCategory":"HealthApplication","description":"Marca lo que has hecho hoy y ya está. Sin rachas que se rompen, sin culpa y sin anuncios.","inLanguage":["es","en","pt"],"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"installUrl":"https://play.google.com/store/apps/details?id=com.norday.habitos","author":{"@type":"Person","name":"Joaquim Grabalosa"}},
@@ -29,10 +30,16 @@
     <li><a href="apps.html">Lo que viene</a></li>
     <li><a href="ideas.html">Ideas</a></li>
     <li><a href="prensa.html">Prensa</a></li>
+    <li class="ident-li"><div class="ident-sel" role="group" aria-label="Cómo se ve la web">
+      <button type="button" data-pon="" aria-pressed="true" aria-label="La de la web"></button>
+      <button type="button" data-pon="profundidad" aria-pressed="false" aria-label="Profundidad"></button>
+      <button type="button" data-pon="neotokyo" aria-pressed="false" aria-label="Neotokyo+"></button>
+      <button type="button" data-pon="dulce" aria-pressed="false" aria-label="Dulce"></button>
+    </div></li>
   </ul>
   <a class="btn" href="https://norday.app/web">Descargar</a>
 </header>
-<main data-id="dulce-papel">
+<main>
   <section class="band tinte" aria-labelledby="t-hero">
     <div class="cont dos">
       <div>
@@ -94,7 +101,7 @@
 
   <section class="band papel2 idents" aria-labelledby="t-ids">
     <div class="cont">
-      <div class="cabeza"><h2 id="t-ids">Elige cómo se ve tu día.</h2><p>Las identidades cambian la letra, las formas, los colores y el fondo de la app. Empiezas con una gratis; las demás cuestan 1.000 puntos, que ganas marcando hábitos. Pulsa una y mira esta página.</p><p class="nota">Ahora: <span id="id-nombre">la de la web</span></p></div>
+      <div class="cabeza"><h2 id="t-ids">Elige cómo se ve tu día.</h2><p>Las identidades cambian la letra, las formas, los colores y el fondo de la app. Empiezas con una gratis; las demás cuestan 1.000 puntos, que ganas marcando hábitos. Pulsa una y mira cómo cambia la web.</p><p class="nota">Ahora: <span id="id-nombre">la de la web</span></p></div>
       <div class="rejilla">
         <button class="tarjeta id-cielo" type="button" data-pon="profundidad" aria-pressed="false"><h3>Profundidad</h3><p>Un cielo de noche: cada hábito enciende una estrella y al final del día sale una constelación.</p><span class="swatch"><i></i><i></i><i></i><i></i></span></button>
         <button class="tarjeta id-neon" type="button" data-pon="neotokyo" aria-pressed="false"><h3>Neotokyo+</h3><p>Una ciudad de neón: se encienden ventanas con cada hábito y los bordes laten hasta que acabas.</p><span class="swatch"><i></i><i></i><i></i><i></i></span></button>
