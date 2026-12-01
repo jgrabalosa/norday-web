@@ -244,3 +244,5 @@ p.frase-grande{font:400 26px/1.25 "Patrick Hand SC",sans-serif}
 .id-dulce .swatch i:nth-child(2){background:#FF6FA5}
 .id-dulce .swatch i:nth-child(3){background:#E53F80}
 .id-dulce .swatch i:nth-child(4){background:#4A2E3D}
+.lista-club{margin:.5rem 0 0;padding-left:1.25rem}
+.lista-club li{margin:.25rem 0}
