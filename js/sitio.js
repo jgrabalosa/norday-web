@@ -21,14 +21,23 @@
     ['pointerleave', 'blur'].forEach(e => btn.addEventListener(e, no));
   });
 
-  // Identidades (habits): cambia el color de la página
-  const raiz = document.querySelector('[data-id]');
-  document.querySelectorAll('.idents [data-pon]').forEach(b => b.addEventListener('click', () => {
-    if (!raiz) return;
-    raiz.dataset.id = b.dataset.pon;
-    document.querySelectorAll('.idents [data-pon]').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
-    const n = document.getElementById('id-nombre'); if (n) n.textContent = b.querySelector('h3').textContent;
+  // Identidades: visten toda la web y se recuerdan (todos los botones [data-pon])
+  const html = document.documentElement;
+  const NOMBRES = { profundidad: 'Profundidad', neotokyo: 'Neotokyo+', dulce: 'Dulce' };
+  const marca = () => {
+    const actual = html.dataset.id || '';
+    document.querySelectorAll('[data-pon]').forEach(x => x.setAttribute('aria-pressed', x.dataset.pon === actual ? 'true' : 'false'));
+    const n = document.getElementById('id-nombre'); if (n) n.textContent = NOMBRES[actual] || 'la de la web';
+  };
+  document.querySelectorAll('[data-pon]').forEach(b => b.addEventListener('click', () => {
+    const v = b.dataset.pon;
+    if (v) html.dataset.id = v; else delete html.dataset.id;
+    try {
+      if (v) localStorage.setItem('norday-identidad', v); else localStorage.removeItem('norday-identidad');
+    } catch (e) { /* sin acceso: vale solo en esta página */ }
+    marca();
   }));
+  marca();
 
   // Prueba aquí: tres hábitos de ejemplo
   const prueba = document.getElementById('prueba');
