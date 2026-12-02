@@ -51,6 +51,11 @@ primero:** mirar también a 360 px de ancho.
   - **Nada de `style="…"`** en lo nuevo (los que quedan del borrador los quita
     una tarea).
   - **Nada de terceros** (scripts, letras, iframes) sin que la tarea lo diga.
+    La única excepción, desde el 2-dic-2026: **Cloudflare Web Analytics**, que
+    cuenta las visitas sin cookies. Su fragmento va tal cual justo antes de
+    `</body>` en **todas** las páginas de la raíz (también en las nuevas), y
+    Caddy lo permite con `script-src https://static.cloudflareinsights.com` y
+    `connect-src https://cloudflareinsights.com`.
 - **Las letras están por decidir:** no se cambia la fuente ni el `@import` de
   Google Fonts de `css/sitio.css` salvo que la tarea lo pida.
 - **Ligera y móvil primero.** Casi todo el tráfico llega desde las redes, en el
