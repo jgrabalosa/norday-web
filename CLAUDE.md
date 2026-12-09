@@ -68,7 +68,7 @@ primero:** mirar también a 360 px de ancho.
 ## Textos y marca
 
 - **Nori es chico** («Nori está contento», «él»). La moneda se llama
-  **puntos**.
+  **monedas**, siempre con la palabra entera («1 moneda», «N monedas»).
 - La web es de **Norday**, no solo de Norday Habits, y **sí habla de las otras
   apps** (Norday Focus y Norday Ideas, provisional).
 - **La web no dice dónde están los datos** («se quedan en Europa» ni nada
