@@ -23,8 +23,10 @@ python3 tools/comprobar.py
 en la raíz del repo. Comprueba que las páginas de la raíz no llevan nada en
 línea que la CSP estricta de Caddy bloquearía: atributos `style="…"`, bloques
 `<style>`, `<script>` sin `src` (salvo el JSON-LD), atributos de evento
-(`onclick`…) ni enlaces `javascript:`. Si sale `MAL`, dice la página y la línea;
-el estilo va a una clase de `css/sitio.css` y el código a un `.js`. Las pruebas
+(`onclick`…) ni enlaces `javascript:`, y que ni las páginas ni su CSS y JS
+cargan letras de Google Fonts (las letras están en `fonts/`). Si sale `MAL`, dice
+el fichero y la línea; el estilo va a una clase de `css/sitio.css`, el código a un
+`.js` y una letra a `fonts/` con su `@font-face`. Las pruebas
 del propio comprobador: `python3 -m unittest discover -s tools`.
 
 ## Las páginas

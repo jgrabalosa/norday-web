@@ -37,6 +37,23 @@ class Comprobar(unittest.TestCase):
         self.assertEqual(len(problemas('<button onclick="x()">b</button>')), 1)
         self.assertEqual(len(problemas('<a href="javascript:x()">a</a>')), 1)
 
+    def test_las_letras_de_google_fallan_en_la_pagina(self):
+        self.assertEqual(len(problemas(
+            '<link href="https://fonts.googleapis.com/css2?family=Quicksand&display=swap" rel="stylesheet">')), 1)
+        self.assertEqual(len(problemas('<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>')), 1)
+        self.assertEqual(problemas('<link rel="stylesheet" href="css/sitio.css">'), [])
+
+    def test_las_letras_de_google_fallan_en_el_css(self):
+        from comprobar import letras_de_fuera
+        self.assertEqual(letras_de_fuera(
+            "/* letras */\n@import url('https://fonts.googleapis.com/css2?family=Patrick+Hand+SC');"),
+            [(2, "fonts.googleapis.com")])
+        self.assertEqual(letras_de_fuera("@font-face{src:url(https://FONTS.GSTATIC.COM/s/x.woff2)}"),
+                         [(1, "fonts.gstatic.com")])
+        self.assertEqual(letras_de_fuera(
+            '@font-face{font-family:Quicksand;src:url(../fonts/quicksand-latin-500-normal.woff2) format("woff2")}'),
+            [])
+
     def test_dice_la_linea(self):
         r = Revisor()
         r.feed('<p>uno</p>\n<p>dos</p>\n<p style="x">tres</p>')
