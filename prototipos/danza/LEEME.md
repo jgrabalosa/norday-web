@@ -11,13 +11,13 @@ La primera pantalla de la web: Nori de cría en el centro y las apps girando a s
 
 Las apps salen de `APPS`, al principio de `danza.js`: añadir una es añadir una línea.
 
-**Tres estilos** (abajo a la derecha): las tres identidades de la app, enteras como en el core (`IdentidadPaleta`); Profundidad, por defecto, como en la app: cambian la letra, la forma, el fondo y el ritmo, no solo el color. Se recuerda el último elegido en ese navegador.
+**Dos estilos** (abajo a la derecha): Profundidad y Neotokyo+, enteras como en el core (`IdentidadPaleta`); Profundidad, por defecto, como en la app: cambian la letra, la forma, el fondo y el ritmo, no solo el color. Se recuerda el último elegido en ese navegador.
 
 | Estilo | Letra | Forma | Fondo (`fondos.js`) |
 |---|---|---|---|
 | Profundidad | Space Grotesk y Manrope | cristal, con luz de borde verde | el cielo: nebulosas, la vía láctea, estrellas que parpadean, destacadas con destello, la constelación, una fugaz y el horizonte de un planeta |
 | Neotokyo+ | Chakra Petch (mayúsculas) e IBM Plex Sans | esquina cortada con filo de neón | la ciudad de la app, con las ventanas que se encienden al entrar |
-| Dulce | Quicksand y Caveat | píldora, trazo a lápiz, acuarela y cinta washi | burbujas a lápiz de colores que se acumulan, los garabatos del cuaderno, el sol y una colina con flores que crecen |
+| Dulce (fuera por ahora: sin botón; su código sigue en `identidades.css` y `fondos.js`) | Quicksand y Caveat | píldora, trazo a lápiz y cinta washi | burbujas a lápiz de colores que se acumulan, los garabatos del cuaderno, el sol y una colina con flores que crecen |
 
 Los números de los fondos son los del core (`fondo_estelar.dart`, `fondo_ciudad.dart`, `fondo_burbujas.dart`). Las letras de `fonts/` son de Google Fonts (licencia OFL), sacadas de Fontsource.
 
