@@ -16,6 +16,7 @@
   const anilloAtras = $('anilloAtras'), anilloDelante = $('anilloDelante');
   const noriCaja = $('nori'), lienzo = $('lienzo'), navApps = $('apps'), ficha = $('ficha');
   const notaNori = $('notaNori'), notaApps = $('notaApps'), cursor = $('cursor');
+  const fondoLienzo = $('fondoLienzo'), fondoCtx = fondoLienzo.getContext('2d');
   const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const tactil = matchMedia('(pointer: coarse)').matches;
   const clamp = (v, a = -1, b = 1) => Math.max(a, Math.min(b, v));
@@ -27,8 +28,13 @@
 
   /* ---------- El estilo: las identidades de la app ---------- */
   const botonesEstilo = [...document.querySelectorAll('.estilos button')];
+  let estilo = 'norday', estiloDesde = performance.now();
   function ponEstilo(nombre) {
     document.documentElement.dataset.estilo = nombre;
+    estilo = nombre; estiloDesde = performance.now();
+    if (quieto) setTimeout(() => paso(performance.now()), 0);
+    if (document.fonts) document.fonts.ready.then(() => mide());
+    setTimeout(() => mide(), 0);
     botonesEstilo.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.estilo === nombre)));
     try { localStorage.setItem('norday-estilo', nombre); } catch (e) { /* sin almacenamiento */ }
   }
@@ -70,13 +76,6 @@
     fondo.appendChild(n);
     return { el: n, x: azar(), y: 0.12 + azar() * 0.6, prof: 0.2 + azar() * 0.8, vel: 4 + azar() * 6, w };
   });
-  for (let i = 0; i < (tactil ? 50 : 90); i++) {
-    const s = document.createElement('span'); s.className = 'estrella';
-    s.style.left = azar() * 100 + '%'; s.style.top = azar() * 100 + '%';
-    s.style.setProperty('--o', (0.25 + azar() * 0.7).toFixed(2));
-    if (azar() < 0.15) { s.style.width = s.style.height = '3px'; }
-    fondo.appendChild(s);
-  }
   const esporas = Array.from({ length: tactil ? 12 : 22 }, () => {
     const s = document.createElement('span'); s.className = 'espora ' + (azar() < 0.4 ? 'e1' : 'e2');
     const tam = 3 + azar() * 8;
@@ -100,6 +99,11 @@
   function mide() {
     const W = escena.clientWidth, H = escena.clientHeight;
     m.W = W; m.H = H;
+    // el título, siempre debajo de la cabecera (con otras letras el menú puede ocupar dos líneas)
+    const cabecera = document.querySelector('.arriba'), titulo = document.querySelector('.titulo');
+    titulo.style.top = cabecera.offsetHeight + 4 + 'px';
+    m.d = Math.min(window.devicePixelRatio || 1, 2);
+    fondoLienzo.width = Math.round(W * m.d); fondoLienzo.height = Math.round(H * m.d);
     const movil = W < 640; m.movil = movil;
     m.nh = movil ? clamp(Math.min(H * 0.3, W * 0.62), 170, 280) : clamp(H * 0.4, 200, 390);
     m.nw = m.nh * 560 / 720;
@@ -331,6 +335,13 @@
       s.el.style.transform = `translate3d(${dx}px, ${dy}px, 0)`;
       s.el.style.opacity = salida((t - 600) / 1500);
     });
+
+    // el fondo de la identidad (cielo, ciudad o burbujas), en su lienzo
+    if (window.NordayFondos) {
+      fondoCtx.setTransform(m.d, 0, 0, m.d, 0, 0);
+      const introFondo = quieto ? 1 : salida((ahora - estiloDesde - 200) / 2600);
+      window.NordayFondos.dibuja(fondoCtx, m.W, m.H, (quieto ? 0 : ahora) / 1000, estilo, sx, sy, introFondo);
+    }
 
     // el cursor: un aro que sigue al ratón con un poco de retraso
     cur.x = mezcla(cur.x, raton.cx, 0.25); cur.y = mezcla(cur.y, raton.cy, 0.25);

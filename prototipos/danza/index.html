@@ -5,11 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Norday · la danza (prototipo)</title>
 <link rel="stylesheet" href="danza.css">
+<link rel="stylesheet" href="identidades.css">
 </head>
 <body>
 <main>
   <section class="escena" id="escena" aria-labelledby="t-escena">
     <div class="cielo" aria-hidden="true"></div>
+    <canvas class="fondo-lienzo" id="fondoLienzo" aria-hidden="true"></canvas>
     <div id="fondo" aria-hidden="true"></div>
     <header class="arriba">
       <a class="marca" href="index.html">Norday</a>
@@ -60,8 +62,10 @@
   </section>
 </main>
 <div class="cursor" id="cursor" aria-hidden="true"><span>Abrir</span></div>
+<svg width="0" height="0" aria-hidden="true" focusable="false"><filter id="lapiz" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="3.2"/></filter></svg>
 <script src="../../rive.js"></script>
 <script src="nori-cria-riv.js"></script>
+<script src="fondos.js"></script>
 <script src="danza.js"></script>
 </body>
 </html>

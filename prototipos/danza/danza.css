@@ -148,7 +148,8 @@ h1{font-family:"Patrick Hand SC","Patrick Hand",system-ui,sans-serif;font-weight
 .debajo{max-width:760px;margin:0 auto;padding:80px 24px 120px;text-align:center;color:var(--suave)}
 
 @media (max-width:640px){
-  .titulo{top:72px}
+  .menu{gap:14px}
+  .menu a{font-size:14px}
   .planeta .nombre{font-size:17px}
   .ficha,.nota-nori,.cursor,.pista{display:none}
   .nota{font-size:19px}
