@@ -122,9 +122,9 @@ def negro(parte):
         S.append(dict(id='ondaPlana', type='ellipse', x=0, y=0, width=R * 2.4, height=R * 2.4 * 0.22, parent='ondas', opacity=0, rotation=-8,
                       stroke=dict(color='#FFFFD36E', thickness=4)))
         D0, D1, D2 = {}, {}, {}
-        for id_, e0, e1, e2 in (('onda', 1, 1.25, 3.7), ('ondaSuave', 1, 1.3, 3.4), ('ondaPlana', 1, 1.2, 3.6)):
+        for id_, e0, e1, e2, op in (('onda', 1, 1.25, 3.7, 0.45), ('ondaSuave', 1, 1.3, 3.4, 0.3), ('ondaPlana', 1, 1.2, 3.6, 0.9)):
             D0.update({(id_, 'opacity'): 0, (id_, 'scaleX'): e0, (id_, 'scaleY'): e0})
-            D1.update({(id_, 'opacity'): 1, (id_, 'scaleX'): e1, (id_, 'scaleY'): e1})
+            D1.update({(id_, 'opacity'): op, (id_, 'scaleX'): e1, (id_, 'scaleY'): e1})
             D2.update({(id_, 'opacity'): 0, (id_, 'scaleX'): e2, (id_, 'scaleY'): e2})
 
     A = [dict(name='gira', fps=FPS, duration=D, loop='loop', tracks=T),

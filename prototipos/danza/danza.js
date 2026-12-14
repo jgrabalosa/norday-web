@@ -23,7 +23,7 @@
   const relato = $('relato'), huevo = $('huevo'), huevoImg = huevo.querySelector('img');
   const adulto = $('adulto'), lienzoAdulto = $('lienzoAdulto'), chispas = $('chispas'), bajar = $('bajar');
   const agAtras = $('agujeroAtras'), agDelante = $('agujeroDelante');
-  const estela = $('estela'), ctxEstela = estela.getContext('2d'), fantasmas = [...document.querySelectorAll('.fantasma')];
+  const estela = $('estela'), ctxEstela = estela.getContext('2d');
   const pasos = [...document.querySelectorAll('.paso')];
   let adultoR = null, adultoIn = null, cargandoAdulto = false;
   let agujero = null;
@@ -118,7 +118,6 @@
     huevo.style.width = m.ew + 'px'; huevo.style.height = m.eh + 'px';
     adulto.style.width = m.aw + 'px'; adulto.style.height = m.ah + 'px';
     ajustaAdulto();
-    fantasmas.forEach((f) => { f.style.width = m.nw + 'px'; f.style.height = m.nh + 'px'; });
     esfera.style.width = esfera.style.height = m.esfera + 'px';
     halo.style.width = halo.style.height = m.esfera * 1.7 + 'px';
     sombra.style.width = m.nw * 0.9 + 'px'; sombra.style.height = m.nw * 0.2 + 'px';
@@ -337,63 +336,79 @@
   }
   const dibuja = (svg, d) => svg.querySelectorAll('path').forEach((p) => p.setAttribute('d', d));
 
-  /* ---------- La absorción: Nori en la órbita del disco del agujero negro ---------- */
-  const INCL = -8 * Math.PI / 180, PLANO = 0.3;       // el disco, inclinado y visto casi de canto (como en Rive)
-  function enOrbita(q, H, r0) {
-    const r = r0 * Math.pow(1 - q, 1.15);
-    const th = -Math.PI * 2 * 2.3 * Math.pow(q, 1.7);              // cada vez más deprisa, como el disco
+  /* ---------- La absorción: el agujero negro se traga a Nori (como uno de verdad) ----------
+     Nori no sale despedido: el agujero lo arrastra desde donde está, cada vez más deprisa y con un
+     pequeño remolino en el plano del disco. Se estira hacia el centro, se aleja (encoge) y su luz se
+     corre al rojo hasta apagarse; al final, la lente del agujero la dobla en dos arcos alrededor del
+     anillo de fotones. La estela: los restos que le arranca y que el agujero se traga. */
+  const INCL = -8 * Math.PI / 180, PLANO = 0.35;      // el disco, inclinado y visto casi de canto (como en Rive)
+  const alPlano = (H, x, y) => {                       // de la pantalla al plano del disco (r, ángulo)
+    const dx = x - H.x, dy = y - H.y;
+    const lx = dx * Math.cos(INCL) + dy * Math.sin(INCL), ly = (-dx * Math.sin(INCL) + dy * Math.cos(INCL)) / PLANO;
+    return { r: Math.hypot(lx, ly), th: Math.atan2(ly, lx) };
+  };
+  const dePlano = (H, r, th) => {
     const lx = r * Math.cos(th), ly = r * Math.sin(th) * PLANO;
-    return { x: H.x + lx * Math.cos(INCL) - ly * Math.sin(INCL), y: H.y + lx * Math.sin(INCL) + ly * Math.cos(INCL), r, th };
-  }
-  // t: el tirón (tiembla, mira al agujero y sale despedido a la órbita); q: la espiral, hasta el horizonte
-  function poseNori(t, q, H, r0, reposo) {
-    if (q <= 0) {
-      const O = enOrbita(0, H, r0), e = salida(clamp((t - 0.35) / 0.65, 0, 1)), tiembla = Math.min(1, t / 0.5) * (1 - e);
-      return {
-        x: mezcla(reposo.x, O.x, e) + (Math.random() - 0.5) * 7 * tiembla,
-        y: mezcla(reposo.y, O.y, e) - Math.sin(Math.PI * e) * m.nh * 0.25 + (Math.random() - 0.5) * 4 * tiembla,
-        s: mezcla(1, 0.8, e), estira: 0.12 * Math.min(1, t / 0.5), giro: e * 100 + Math.sin(performance.now() / 45) * 7 * tiembla,
-        detras: false, brillo: 0, opa: 1
-      };
-    }
-    const o = enOrbita(q, H, r0), fin = clamp((q - 0.86) / 0.14, 0, 1);
-    const s = (0.35 + 0.45 * (o.r / r0)) * (1 + 0.14 * Math.sin(o.th));          // más pequeño cuando pasa por detrás
-    return { x: o.x, y: o.y, s: s * (1 - fin * 0.85), estira: 0.12 + Math.pow(q, 2.5) * 2.4, giro: 100 + q * 620,
-             detras: Math.sin(o.th) < 0, brillo: q, opa: 1 - fin };
+    return { x: H.x + lx * Math.cos(INCL) - ly * Math.sin(INCL), y: H.y + lx * Math.sin(INCL) + ly * Math.cos(INCL) };
+  };
+  // e: 0 → 1, de donde está Nori al horizonte
+  function caeNori(e, H, reposo) {
+    const ini = alPlano(H, reposo.x + m.nh * 0.12, reposo.y);           // un poco a un lado: así hay remolino
+    const r = ini.r * (1 - e) + m.nh * 0.32 * Math.sin(Math.PI * e) * (1 - e);
+    const th = ini.th - e * Math.PI * 1.25;
+    const p = dePlano(H, r, th);
+    return { x: p.x, y: p.y, s: Math.pow(1 - e, 1.15) * 0.97 + 0.03, estira: Math.pow(e, 1.6) * 1.8,
+             giro: e * 110, detras: false, th };                         // cae siempre por delante, hacia el horizonte
   }
   function poneEnPose(el, p, w, h, H) {
     const phi = Math.atan2(H.y - p.y, H.x - p.x) * 180 / Math.PI;        // se estira hacia el agujero
     el.style.transformOrigin = '50% 50%';
     el.style.transform = `translate3d(${(p.x - w / 2).toFixed(1)}px, ${(p.y - h / 2).toFixed(1)}px, 0) rotate(${phi.toFixed(1)}deg) ` +
-      `scale(${(1 + p.estira).toFixed(3)}, ${(1 / (1 + p.estira * 0.6)).toFixed(3)}) rotate(${(-phi).toFixed(1)}deg) rotate(${p.giro.toFixed(1)}deg) scale(${p.s.toFixed(3)})`;
+      `scale(${(1 + p.estira).toFixed(3)}, ${(1 / (1 + p.estira * 0.7)).toFixed(3)}) rotate(${(-phi).toFixed(1)}deg) rotate(${p.giro.toFixed(1)}deg) scale(${p.s.toFixed(3)})`;
     el.style.zIndex = p.detras ? 1 : '';                                   // por detrás, lo tapa el agujero
   }
-  // La estela: chispas que suelta Nori por el camino y que el agujero se traga en espiral
-  const motas = Array.from({ length: 90 }, (_, i) => ({
-    b: 0.02 + (i / 90) * 0.92, dr: (azar() - 0.5) * 0.4, dth: (azar() - 0.5) * 0.6, tam: 1 + azar() * 2.8, vel: 0.16 + azar() * 0.18,
-    col: ['#FFF4D6', '#FFD36E', '#FFB020', '#FFE7A3', '#27C76F', '#FFFFFF'][Math.floor(azar() * 6)]
+  // Los restos: los arranca a lo largo de la caída y el agujero se los traga en espiral
+  const motas = Array.from({ length: 80 }, (_, i) => ({
+    b: 0.05 + (i / 80) * 0.85, dr: (azar() - 0.5) * 0.5, dth: (azar() - 0.5) * 0.7, tam: 1 + azar() * 2.6, vel: 0.22 + azar() * 0.2,
+    col: ['#FFF4D6', '#FFD36E', '#FFB020', '#FF8A3D', '#27C76F', '#FFE7A3'][Math.floor(azar() * 6)]
   }));
   let estelaSucia = false;
-  function dibujaEstela(q, H, r0) {
+  function limpiaEstela() {
     if (estelaSucia) { ctxEstela.setTransform(1, 0, 0, 1, 0, 0); ctxEstela.clearRect(0, 0, estela.width, estela.height); estelaSucia = false; }
-    if (q <= 0 || q >= 1.4) return;
+  }
+  function dibujaEstela(e, arco, H, reposo, R) {
+    limpiaEstela();
+    if ((e <= 0 || e >= 1.6) && (arco <= 0 || arco >= 1)) return;
     ctxEstela.setTransform(m.d, 0, 0, m.d, 0, 0);
     ctxEstela.lineCap = 'round';
     motas.forEach((mo) => {
-      if (q < mo.b) return;
-      const p = (q - mo.b) / mo.vel;
+      if (e < mo.b) return;
+      const p = (e - mo.b) / mo.vel;
       if (p >= 1) return;
-      const nace = enOrbita(mo.b, H, r0);
-      const donde = (pp) => {
-        const r = nace.r * (1 + mo.dr) * Math.pow(1 - pp, 1.3), th = nace.th + mo.dth - pp * Math.PI * 1.6;
-        const lx = r * Math.cos(th), ly = r * Math.sin(th) * PLANO;
-        return { x: H.x + lx * Math.cos(INCL) - ly * Math.sin(INCL), y: H.y + lx * Math.sin(INCL) + ly * Math.cos(INCL) };
-      };
-      const a = donde(p), z = donde(Math.max(0, p - 0.09));
-      ctxEstela.globalAlpha = (1 - p) * 0.95;
+      const q0 = caeNori(mo.b, H, reposo), nace = alPlano(H, q0.x, q0.y);
+      const donde = (pp) => dePlano(H, nace.r * (1 + mo.dr) * Math.pow(1 - pp, 1.4), nace.th + mo.dth - pp * Math.PI * 1.5);
+      const a = donde(p), z = donde(Math.max(0, p - 0.1));
+      ctxEstela.globalAlpha = (1 - p) * 0.9;
       ctxEstela.strokeStyle = mo.col; ctxEstela.lineWidth = mo.tam * (1 - p * 0.6);
       ctxEstela.beginPath(); ctxEstela.moveTo(z.x, z.y); ctxEstela.lineTo(a.x, a.y); ctxEstela.stroke();
     });
+    // la lente: la luz de Nori, doblada en dos arcos alrededor del anillo de fotones (uno a cada lado)
+    if (arco > 0 && arco < 1) {
+      const fuerza = Math.sin(Math.PI * arco), abre = 0.25 + arco * 2.2, rr = R * 1.05;
+      const th = caeNori(1, H, reposo).th;
+      const angulo = Math.atan2(Math.sin(th) * PLANO, Math.cos(th)) + INCL;
+      ctxEstela.save();
+      ctxEstela.shadowColor = '#FFB020'; ctxEstela.shadowBlur = 16;
+      [[angulo, 1, 5], [angulo + Math.PI, 0.55, 3.5]].forEach(([a, k, g]) => {
+        ctxEstela.globalAlpha = fuerza * k;
+        ctxEstela.strokeStyle = '#FFF4D6'; ctxEstela.lineWidth = g * (1 - arco * 0.5);
+        ctxEstela.beginPath(); ctxEstela.arc(H.x, H.y, rr, a - abre / 2, a + abre / 2); ctxEstela.stroke();
+        ctxEstela.globalAlpha = fuerza * k * 0.7;
+        ctxEstela.strokeStyle = '#27C76F'; ctxEstela.lineWidth = 1.4;
+        ctxEstela.beginPath(); ctxEstela.arc(H.x, H.y, rr + g + 1.5, a - abre * 0.3, a + abre * 0.3); ctxEstela.stroke();
+      });
+      ctxEstela.restore();
+    }
     ctxEstela.globalAlpha = 1;
     estelaSucia = true;
   }
@@ -441,7 +456,7 @@
   function lanzaCaida(objetivo, ahora, conScroll) {
     const neo = estilo === 'neotokyo';
     caida.objetivo = objetivo; caida.anima = true; caida.t0 = ahora; caida.c0 = caida.c;
-    caida.dur = (neo ? 1900 : 2700) * (objetivo ? 1 : 0.7) * Math.abs(objetivo - caida.c);
+    caida.dur = 1900 * (objetivo ? 1 : 0.7) * Math.abs(objetivo - caida.c);       // los dos, lo mismo
     caida.y0 = scrollY;
     caida.y1 = conScroll ? Math.round(relato.offsetTop + (objetivo ? m.H * 0.8 : 0)) : scrollY;
   }
@@ -495,11 +510,13 @@
     const abre = salida((c - 0.08) / 0.24), cierra = salida((c - 0.8) / 0.18);
     const abierto = quieto ? 0 : abre * (1 - cierra);
     const cae = quieto ? c : Math.pow(clamp((c - 0.28) / 0.34, 0, 1), 2);    // cae cada vez más deprisa
-    const sale = quieto ? c : neo ? clamp((c - 0.6) / 0.24, 0, 1) : clamp((c - 0.66) / 0.2, 0, 1);   // el huevo
-    // el agujero negro se traga a Nori en tres tiempos: el tirón, la espiral y el destello
-    const tiron = neo ? 0 : (quieto ? c : clamp((c - 0.1) / 0.2, 0, 1));
-    const espiralSin = (c - 0.3) / 0.27, espiral = neo ? 0 : (quieto ? c : clamp(espiralSin, 0, 1));
-    const destello = neo || quieto ? 0 : clamp((c - 0.565) / 0.14, 0, 1);
+    const sale = quieto ? c : neo ? clamp((c - 0.6) / 0.24, 0, 1) : clamp((c - 0.6) / 0.22, 0, 1);   // el huevo
+    // el agujero negro se traga a Nori: un temblor, la caída (cada vez más deprisa), la lente y el destello
+    const tiron = neo ? 0 : (quieto ? c : clamp((c - 0.04) / 0.1, 0, 1));
+    const caeSin = (c - 0.12) / 0.4, caeBH = neo ? 0 : (quieto ? c : clamp(caeSin, 0, 1));
+    const eBH = Math.pow(caeBH, 1.7), eSin = caeSin > 1 ? 1 + (caeSin - 1) * 1.7 : Math.pow(Math.max(0, caeSin), 1.7);
+    const arcoBH = neo || quieto ? 0 : clamp((c - 0.38) / 0.24, 0, 1);
+    const destello = neo || quieto ? 0 : clamp((c - 0.48) / 0.16, 0, 1);
     const kEtapa = quieto ? (u > 0.8 ? 1 : 0) : salida((u - 0.8) / 0.35);    // el huevo se aparta para el texto
     const colapso = neo ? 0 : (quieto ? c : salida((c - 0.04) / 0.3));       // la esfera se hunde en el agujero negro
     const bajando = u > 0.002;
@@ -568,7 +585,7 @@
       if (fuera > 0) {
         if (neo) opa *= (1 - fuera) * (Math.random() < fuera * 0.6 ? 0.15 : 1);    // se van con un fallo
         else {                                                                      // el agujero negro se las traga
-          const tira = Math.pow(clamp((c - 0.03) / 0.32, 0, 1), 1.6);
+          const tira = Math.pow(clamp((c - 0.03) / 0.24, 0, 1), 1.6);
           p.x = mezcla(p.x, m.cx, tira); p.y = mezcla(p.y, centroEsfera, tira);
           esc *= Math.max(0.02, 1 - tira); opa *= 1 - clamp((tira - 0.7) / 0.3, 0, 1);
         }
@@ -602,7 +619,7 @@
     // ---- la bajada: Nori cae por el agujero, sale el huevo y crece ----
     const etapa = m.movil ? { x: m.W / 2, y: Math.min(m.H * 0.56, m.H - 250) } : { x: m.W * 0.68, y: m.H * 0.78 };
     const P = { x: mezcla(m.cx, etapa.x, kEtapa) + sx * 8, y: mezcla(m.cy, etapa.y, kEtapa) + sy * 5 };   // los pies
-    const faseAhora = !bajando ? 'arriba' : c < (neo ? 0.6 : 0.66) ? 'cae' : u < 1.8 ? 'huevo' : u < 2.8 ? 'cria' : 'adulto';
+    const faseAhora = !bajando ? 'arriba' : c < 0.6 ? 'cae' : u < 1.8 ? 'huevo' : u < 2.8 ? 'cria' : 'adulto';
     if (faseAhora !== faseAntes) {
       const o = ORDEN[faseAhora] - ORDEN[faseAntes];
       if (ORDEN[faseAhora] >= 2 && ORDEN[faseAntes] >= 2) {                    // de una fase a otra: brinco y chispas
@@ -632,30 +649,24 @@
         noriCaja.style.filter = 'drop-shadow(4px 0 0 rgba(255,46,136,.75)) drop-shadow(-4px 0 0 rgba(0,229,255,.75))';
         noriCaja.style.opacity = 1;
       }
-    } else if (faseAhora === 'cae' && !neo && tiron > 0 && espiral < 1) {     // el agujero negro se lo traga
-      const H = { x: m.cx, y: centroEsfera }, r0 = Math.min(m.nh * 0.9, m.W * 0.42);
-      const p = poseNori(tiron, espiral, H, r0, { x: nx + m.nw / 2, y: ny + m.nh / 2 });
+    } else if (faseAhora === 'cae' && !neo && tiron > 0 && caeBH < 1) {       // el agujero negro se lo traga
+      const H = { x: m.cx, y: centroEsfera };
+      const p = caeNori(eBH, H, { x: nx + m.nw / 2, y: ny + m.nh / 2 });
+      const tiembla = tiron * (1 - clamp(eBH * 4, 0, 1));
+      p.x += (Math.random() - 0.5) * 6 * tiembla; p.y += (Math.random() - 0.5) * 3 * tiembla;
       poneEnPose(noriCaja, p, m.nw, m.nh, H);
-      const b = p.brillo;
-      noriCaja.style.filter = b > 0.01 ? `sepia(${(0.75 * b).toFixed(2)}) saturate(${(1 + b).toFixed(2)}) brightness(${(1 + 0.6 * b).toFixed(2)}) drop-shadow(0 0 ${(4 + 18 * b).toFixed(1)}px rgba(255,190,70,${(0.25 + 0.65 * b).toFixed(2)}))` : '';
-      noriCaja.style.opacity = p.opa;
+      const r = Math.pow(eBH, 0.7);                                        // la luz se corre al rojo y se apaga
+      noriCaja.style.filter = r > 0.01
+        ? `sepia(${Math.min(1, r * 1.4).toFixed(2)}) hue-rotate(${(-28 * r).toFixed(1)}deg) saturate(${(1 + 2.2 * r).toFixed(2)}) brightness(${(1 + 0.3 * r - 0.95 * Math.pow(r, 2.5)).toFixed(2)}) drop-shadow(0 0 ${(6 + 10 * r).toFixed(1)}px rgba(255,${Math.round(170 - 110 * r)},40,${(0.35 + 0.4 * r).toFixed(2)}))`
+        : '';
+      noriCaja.style.opacity = 1 - clamp((eBH - 0.7) / 0.3, 0, 1);
     } else if (faseAhora !== 'arriba' && !(faseAhora === 'cae' && (neo ? cae <= 0 : tiron <= 0))) noriCaja.style.opacity = 0;
-    if (!(faseAhora === 'cae' && !neo && tiron > 0 && espiral < 1)) noriCaja.style.zIndex = '';
+    if (!(faseAhora === 'cae' && !neo && tiron > 0 && caeBH < 1)) noriCaja.style.zIndex = '';
 
-    // las copias de luz que deja detrás y la estela de chispas que se traga el agujero
-    const absorbe = faseAhora === 'cae' && !neo && espiral > 0;
-    const Hn = { x: m.cx, y: centroEsfera }, r0n = Math.min(m.nh * 0.9, m.W * 0.42);
-    fantasmas.forEach((f, i) => {
-      const q = espiral - 0.035 * (i + 1);
-      if (!absorbe || espiral >= 1 || q <= 0) { f.style.opacity = 0; return; }
-      const p = poseNori(1, q, Hn, r0n, null);
-      poneEnPose(f, p, m.nw, m.nh, Hn);
-      f.style.opacity = ((0.9 - 0.22 * i) * clamp(espiral * 5, 0, 1) * p.opa).toFixed(3);
-    });
-    dibujaEstela(neo || quieto ? 0 : espiralSin, Hn, r0n);
-    miraForzada = !neo && tiron > 0 && espiral < 1 ? Hn : null;
-    escenario.style.transform = destello > 0 && destello < 0.5
-      ? `translate3d(${((Math.random() - 0.5) * 16 * (1 - destello * 2)).toFixed(1)}px, ${((Math.random() - 0.5) * 12 * (1 - destello * 2)).toFixed(1)}px, 0)` : '';
+    // los restos que se traga el agujero y la lente
+    if (!neo && !quieto && faseAhora === 'cae') dibujaEstela(eSin, arcoBH, { x: m.cx, y: centroEsfera }, { x: nx + m.nw / 2, y: ny + m.nh / 2 }, m.nh * 0.36);
+    else limpiaEstela();
+    miraForzada = !neo && tiron > 0 && caeBH < 1 ? { x: m.cx, y: centroEsfera } : null;
 
     // el huevo: sale del agujero y espera en su sitio
     let verHuevo = 0;
