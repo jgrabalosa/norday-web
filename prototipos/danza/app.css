@@ -1,0 +1,15 @@
+/* Las páginas de cada app (borrador): la app llega desde la órbita con una transición. */
+@import url(danza.css);
+.pagina{min-height:100svh;display:grid;place-items:center;padding:40px 24px;text-align:center;
+  background:radial-gradient(70% 60% at 50% 30%,#FFFDF8,rgba(255,253,248,0)),radial-gradient(90% 70% at 50% 110%,#F3E9FF,rgba(243,233,255,0) 60%),var(--crema)}
+.pagina .bola{display:block;width:180px;height:180px;margin:0 auto 22px;border-radius:50%;overflow:hidden;box-shadow:0 24px 60px rgba(60,40,90,.3),0 0 0 6px #fff}
+.pagina .bola img{width:100%;height:100%;object-fit:cover;transform:scale(1.08)}
+.pagina h1{font-size:clamp(40px,6vw,64px)}
+.pagina .estado{color:var(--verde);font-weight:700;margin:8px 0 0}
+.pagina .frase{max-width:520px;margin:12px auto 28px;color:var(--suave);font-size:19px}
+.pagina .volver{display:inline-block;padding:12px 22px;border-radius:999px;background:var(--tinta);color:var(--crema);text-decoration:none;font-weight:700}
+.pagina .volver:focus-visible{outline:3px solid var(--verde);outline-offset:3px}
+.pagina .nota{margin-top:28px;font-size:14px;color:var(--suave)}
+#bola-habits{view-transition-name:app-habits}
+#bola-focus{view-transition-name:app-focus}
+#bola-ideas{view-transition-name:app-ideas}

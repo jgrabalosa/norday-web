@@ -1,0 +1,28 @@
+# Prototipo: la danza
+
+La primera pantalla de la web: Nori de cría en el centro y las apps girando a su alrededor.
+
+- **Nori te mira:** primero los ojos y después la cabeza, que gira en falso 3D (el cuerpo es una malla). Si dejas el ratón quieto, mira a la app que pasa por delante y de vez en cuando vuelve a mirarte.
+- **Al abrir:** la esfera se enciende, la órbita se dibuja, Nori aparece y las apps salen de él una a una.
+- **Al pasar por una app:** la órbita se para, la app crece, sale su ficha y Nori la mira con los ojos de alegría.
+- **Al pulsarla:** se abre su página, y la app pasa de la órbita a la página con una transición (`@view-transition`, en Chrome, Edge y Safari recientes).
+- **En el móvil:** los ojos siguen al dedo, la órbita se gira arrastrando (con inercia) y el botón «Mover con el móvil» enciende el giroscopio.
+- **«Reducir movimiento»:** Nori quieto (la imagen, sin Rive) y la órbita parada. Sin WebGL, también la imagen.
+
+Las apps salen de `APPS`, al principio de `danza.js`: añadir una es añadir una línea.
+
+No es la web y no se publica. Se prueba con un servidor estático en la raíz del repo:
+
+```
+python3 -m http.server 8000
+```
+
+y abriendo `http://localhost:8000/prototipos/danza/`.
+
+## Cómo se rehace Nori
+
+1. `python3 scripts/piezas_cria.py <carpeta> piezas`, con las tres piezas canónicas de la cría sonriente del core (`assets/mascota/canonica/Nori_cria_sonriente_{cuerpo,brote,pantalla}.png`).
+2. `python3 scripts/escena_cria.py piezas escena.json nori_cria.riv`: la escena para `riv_create` de rive-mcp-server 0.13.1. Máquina `Nori`, entradas `mirarX`, `mirarY`, `ojosX`, `ojosY` (0-100) y `alegre`.
+3. El `.riv`, en base64 en `nori-cria-riv.js` (`window.NORI_CRIA_RIV="…"`).
+
+Las letras son las de `fonts/` (las mismas que la web). El icono de Ideas es provisional.

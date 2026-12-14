@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Norday · la danza (prototipo)</title>
+<link rel="stylesheet" href="danza.css">
+</head>
+<body>
+<main>
+  <section class="escena" id="escena" aria-labelledby="t-escena">
+    <div class="cielo" aria-hidden="true"></div>
+    <header class="arriba">
+      <a class="marca" href="index.html">Norday</a>
+      <nav class="menu" aria-label="Principal">
+        <a href="#apps">Apps</a>
+        <a href="#ideas">Ideas</a>
+        <a href="#quien">Quién la hace</a>
+      </nav>
+    </header>
+
+    <div class="titulo arriba-t">
+      <h1 id="t-escena">Hábitos sin presión, <span>con ideas de libros y con Nori.</span></h1>
+    </div>
+
+    <div class="escenario" id="escenario">
+      <div class="esfera" id="esfera" aria-hidden="true"></div>
+      <svg class="anillo" id="anillo" aria-hidden="true"><ellipse id="elipse" cx="0" cy="0" rx="10" ry="4"/></svg>
+      <div class="sombra" id="sombra" aria-hidden="true"></div>
+      <div class="nori" id="nori">
+        <canvas id="lienzo" width="560" height="720" role="img" aria-label="Nori, la mascota de Norday, te mira"></canvas>
+      </div>
+      <nav id="apps" aria-label="Las apps de Norday"></nav>
+      <div class="ficha" id="ficha" aria-hidden="true"><b></b><small></small><span></span></div>
+    </div>
+
+    <div class="pie">
+      <span id="pista">Mueve el ratón: Nori te sigue con la mirada.</span>
+      <button id="giro" type="button" hidden>Mover con el móvil</button>
+    </div>
+  </section>
+  <section class="debajo" id="ideas">
+    <p>Aquí abajo vendrá lo demás de la web. Este prototipo es solo la primera pantalla.</p>
+  </section>
+</main>
+<script src="../../rive.js"></script>
+<script src="nori-cria-riv.js"></script>
+<script src="danza.js"></script>
+</body>
+</html>
