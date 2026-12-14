@@ -15,9 +15,10 @@ cara = cv2.dilate((dentro & tinte).astype(np.uint8), np.ones((23, 23), np.uint8)
 bgr = cv2.cvtColor(im[:, :, :3], cv2.COLOR_RGB2BGR)
 sin = cv2.inpaint(bgr, cara * 255, 15, cv2.INPAINT_TELEA); sin = np.where(m[:, :, None], sin, bgr)
 sin = cv2.cvtColor(sin, cv2.COLOR_BGR2RGB).astype(np.float32)
-inner = cv2.erode(m.astype(np.uint8), np.ones((15, 15), np.uint8)).astype(np.float32)
-w = cv2.GaussianBlur(inner, (0, 0), 5)[:, :, None]; blur = cv2.GaussianBlur(sin, (0, 0), 25)
-limpio = (sin * (1 - w) + blur * w).clip(0, 255)
+# solo se suaviza donde estaba la cara (con el borde fundido), para no perder el brillo del visor
+zona = cv2.GaussianBlur(cv2.dilate(cara, np.ones((15, 15), np.uint8)).astype(np.float32), (0, 0), 6)[:, :, None]
+blur = cv2.GaussianBlur(sin, (0, 0), 9)
+limpio = (sin * (1 - zona) + blur * zona).clip(0, 255)
 info = {}
 def guarda(rgba, nombre):
     ys, xs = np.where(rgba[:, :, 3] > 3); x0, x1, y0, y1 = xs.min() - 4, xs.max() + 5, ys.min() - 4, ys.max() + 5

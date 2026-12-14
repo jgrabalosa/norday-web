@@ -25,4 +25,4 @@ y abriendo `http://localhost:8000/prototipos/danza/`.
 2. `python3 scripts/escena_cria.py piezas escena.json nori_cria.riv`: la escena para `riv_create` de rive-mcp-server 0.13.1. Máquina `Nori`, entradas `mirarX`, `mirarY`, `ojosX`, `ojosY` (0-100) y `alegre`.
 3. El `.riv`, en base64 en `nori-cria-riv.js` (`window.NORI_CRIA_RIV="…"`).
 
-Las letras son las de `fonts/` (las mismas que la web). El icono de Ideas es provisional.
+Las letras son las de `fonts/` (las mismas que la web). Los iconos de las apps son los de `icono-<app>-512.png` (marketing, 4 y 8-dic).

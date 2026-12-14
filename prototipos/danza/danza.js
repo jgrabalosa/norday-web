@@ -7,7 +7,7 @@
   const APPS = [
     { id: 'habits', nombre: 'Norday Habits', estado: 'En Google Play', frase: 'Marca lo que has hecho hoy y ya está. Constancia, no perfección.', icono: 'img/icono_habits.webp', pagina: 'habits.html' },
     { id: 'focus', nombre: 'Norday Focus', estado: 'En camino', frase: 'Para concentrarte sin pelearte con el móvil. Todavía está en el huevo.', icono: 'img/icono_focus.webp', pagina: 'focus.html' },
-    { id: 'ideas', nombre: 'Norday Ideas', estado: 'Más adelante', frase: 'Las ideas de los libros, de una en una y fáciles de llevar a tu día.', icono: 'img/icono-ideas.svg', pagina: 'ideas.html' }
+    { id: 'ideas', nombre: 'Norday Ideas', estado: 'Más adelante', frase: 'Las ideas de los libros, de una en una y fáciles de llevar a tu día.', icono: 'img/icono_ideas.webp', pagina: 'ideas.html' }
   ];
 
   const $ = (id) => document.getElementById(id);
@@ -67,10 +67,20 @@
     m.tam = clamp(m.R * (movil ? 0.4 : 0.3), 60, 136);
     m.esfera = m.nh * (movil ? 1.4 : 1.5);
     noriCaja.style.width = m.nw + 'px'; noriCaja.style.height = m.nh + 'px';
+    ajustaLienzo();
     esfera.style.width = esfera.style.height = m.esfera + 'px';
     sombra.style.width = m.nw * 0.9 + 'px'; sombra.style.height = m.nw * 0.2 + 'px';
     anillo.setAttribute('viewBox', `0 0 ${W} ${H}`);
     planetas.forEach((p) => { p.el.style.setProperty('--tam', m.tam + 'px'); p.el.style.transformOrigin = `50% ${m.tam / 2}px`; });
+  }
+  // El lienzo de Nori, a la resolución real de la pantalla. No se usa resizeDrawingSurfaceToCanvas
+  // porque mide el lienzo con su transformación (en la entrada, a media escala) y Nori salía borroso.
+  let nori = null;
+  function ajustaLienzo() {
+    const d = Math.min(window.devicePixelRatio || 1, 3);
+    const w = Math.round(m.nw * d), h = Math.round(m.nh * d);
+    if (lienzo.width !== w || lienzo.height !== h) { lienzo.width = w; lienzo.height = h; }
+    if (nori) nori.resizeToCanvas();
   }
   addEventListener('resize', mide);
   mide();
@@ -91,13 +101,12 @@
         buffer: datos, canvas: lienzo, stateMachine: 'Nori', autoplay: true,
         layout: new rive.Layout({ fit: rive.Fit.Contain, alignment: rive.Alignment.BottomCenter }),
         onLoad: () => {
-          r.resizeDrawingSurfaceToCanvas();
+          nori = r; ajustaLienzo();
           const ins = r.stateMachineInputs('Nori') || [];
           entradas = Object.fromEntries(ins.map((i) => [i.name, i]));
         },
         onLoadError: imagenFija
       });
-      addEventListener('resize', () => r.resizeDrawingSurfaceToCanvas());
     } catch (e) { imagenFija(); }
   }
 
