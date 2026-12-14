@@ -13,6 +13,11 @@
 .adulto canvas{position:absolute;inset:0;opacity:0}
 .adulto.rive canvas{opacity:1}.adulto.rive img{opacity:0}
 
+/* La absorción: la estela de chispas y las copias de luz de Nori */
+.estela{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}
+.fantasma{position:absolute;left:0;top:0;z-index:3;pointer-events:none;opacity:0;mix-blend-mode:plus-lighter;
+  background:radial-gradient(closest-side,#FFF4D6,#FFD36E 55%,#FF9A1F);
+  -webkit-mask:url(img/nori-cria.webp) center/contain no-repeat;mask:url(img/nori-cria.webp) center/contain no-repeat}
 .chispas{position:absolute;inset:0;z-index:6;pointer-events:none}
 .chispas i{position:absolute;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:var(--chispa);box-shadow:0 0 12px var(--chispa);animation:chispa .85s cubic-bezier(.2,.8,.2,1) forwards}
 @keyframes chispa{from{transform:translate(0,0) scale(1);opacity:1}to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}

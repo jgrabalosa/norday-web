@@ -1,7 +1,8 @@
 """Los agujeros de la bajada, en Rive: escenas para riv_create (rive-mcp-server 0.13.1).
 
 Cada agujero va en dos .riv, uno detrás de Nori y otro delante, con la misma máquina
-«Agujero» y dos entradas numéricas (0-100): `abierto` (lo controla el scroll) y `fallo`.
+«Agujero» y tres entradas numéricas (0-100): `abierto` (lo controla el scroll), `fallo` y
+`destello` (el agujero negro, cuando Nori cruza el horizonte).
 
   python3 agujeros.py <carpeta>   ->  <carpeta>/{negro,neon}_{atras,delante}.json
 
@@ -33,7 +34,7 @@ def blend(capa, entrada, anims):
 
 
 def maquina(capas):
-    return dict(name='Agujero', inputs=[dict(name='abierto', type='number', initial=0), dict(name='fallo', type='number', initial=0)],
+    return dict(name='Agujero', inputs=[dict(name=n, type='number', initial=0) for n in ('abierto', 'fallo', 'destello')],
                 layers=capas)
 
 
@@ -106,12 +107,34 @@ def negro(parte):
                                                                    dict(frame=D // 2, value=1, easing='ease-in-out'), dict(frame=3 * D // 4, value=0.8, easing='ease-in-out'),
                                                                    dict(frame=D, value=1, easing='ease-in-out')]))
 
+    # el destello, cuando Nori cruza el horizonte: el anillo de fotones se enciende y sale una onda
+    # (el destello va en «atrás»; la onda, en «delante», por encima de todo)
+    if atras:
+        S.append(circulo('fogonazo', R * 2.2, 'todo', opacity=0, fill=radial(R * 2.2, [(0, '#00FFF4D6'), (0.40, '#00FFF4D6'), (0.47, '#FFFFFFFF'),
+                                                                                 (0.55, '#CCFFE7A3'), (0.75, '#4DFFB020'), (1, '#00FF8A1F')])))
+        D0 = {('fogonazo', 'opacity'): 0, ('fogonazo', 'scaleX'): 0.8, ('fogonazo', 'scaleY'): 0.8}
+        D1 = {('fogonazo', 'opacity'): 1, ('fogonazo', 'scaleX'): 1, ('fogonazo', 'scaleY'): 1}
+        D2 = {('fogonazo', 'opacity'): 0, ('fogonazo', 'scaleX'): 1.25, ('fogonazo', 'scaleY'): 1.25}
+    else:
+        G.append(dict(id='ondas', parent='todo'))
+        S.append(circulo('onda', R * 1.1, 'ondas', opacity=0, stroke=dict(color='#FFF4D6', thickness=5)))
+        S.append(circulo('ondaSuave', R * 1.1, 'ondas', opacity=0, stroke=dict(color='#80FFB020', thickness=22)))
+        S.append(dict(id='ondaPlana', type='ellipse', x=0, y=0, width=R * 2.4, height=R * 2.4 * 0.22, parent='ondas', opacity=0, rotation=-8,
+                      stroke=dict(color='#FFFFD36E', thickness=4)))
+        D0, D1, D2 = {}, {}, {}
+        for id_, e0, e1, e2 in (('onda', 1, 1.25, 3.7), ('ondaSuave', 1, 1.3, 3.4), ('ondaPlana', 1, 1.2, 3.6)):
+            D0.update({(id_, 'opacity'): 0, (id_, 'scaleX'): e0, (id_, 'scaleY'): e0})
+            D1.update({(id_, 'opacity'): 1, (id_, 'scaleX'): e1, (id_, 'scaleY'): e1})
+            D2.update({(id_, 'opacity'): 0, (id_, 'scaleX'): e2, (id_, 'scaleY'): e2})
+
     A = [dict(name='gira', fps=FPS, duration=D, loop='loop', tracks=T),
+         pose('sinDestello', D0), pose('destello', D1), pose('trasDestello', D2),
          pose('cerrado', {('todo', 'scaleX'): 0.001, ('todo', 'scaleY'): 0.001, ('todo', 'rotation'): -90, ('todo', 'opacity'): 0}),
          pose('medio', {('todo', 'scaleX'): 0.55, ('todo', 'scaleY'): 0.55, ('todo', 'rotation'): -28, ('todo', 'opacity'): 1}),
          pose('abierto', {('todo', 'scaleX'): 1, ('todo', 'scaleY'): 1, ('todo', 'rotation'): 0, ('todo', 'opacity'): 1})]
     SM = maquina([dict(name='gira', states=[dict(name='gira', animation='gira')], transitions=[{'from': 'entry', 'to': 'gira'}]),
-                  blend('abierto', 'abierto', [('cerrado', 0), ('medio', 35), ('abierto', 100)])])
+                  blend('abierto', 'abierto', [('cerrado', 0), ('medio', 35), ('abierto', 100)]),
+                  blend('destello', 'destello', [('sinDestello', 0), ('destello', 18), ('trasDestello', 100)])])
     return dict(artboard=dict(name='AgujeroNegro', width=900, height=900), groups=G, shapes=S, animations=A, stateMachine=SM)
 
 
