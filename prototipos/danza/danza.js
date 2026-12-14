@@ -431,7 +431,43 @@
   }
   bajar.addEventListener('click', (e) => {
     e.preventDefault();
-    scrollTo({ top: relato.offsetTop + m.H * 1.25, behavior: quieto ? 'auto' : 'smooth' });
+    if (!quieto && caida.objetivo === 0) lanzaCaida(1, performance.now(), true);
+    else scrollTo({ top: relato.offsetTop + m.H * 1.25, behavior: quieto ? 'auto' : 'smooth' });
+  });
+
+  /* ---------- La caída, como animación: se dispara al empezar a bajar y llega sola hasta el huevo;
+     al subir, se deshace entera. Mientras dura, la rueda, el dedo y las teclas no mueven la página. ---------- */
+  const caida = { c: 0, objetivo: 0, anima: false, t0: 0, dur: 1, c0: 0, y0: 0, y1: 0 };
+  function lanzaCaida(objetivo, ahora, conScroll) {
+    const neo = estilo === 'neotokyo';
+    caida.objetivo = objetivo; caida.anima = true; caida.t0 = ahora; caida.c0 = caida.c;
+    caida.dur = (neo ? 1900 : 2700) * (objetivo ? 1 : 0.7) * Math.abs(objetivo - caida.c);
+    caida.y0 = scrollY;
+    caida.y1 = conScroll ? Math.round(relato.offsetTop + (objetivo ? m.H * 0.8 : 0)) : scrollY;
+  }
+  function pasoCaida(ahora, u) {
+    if (!caida.anima) {
+      if (caida.objetivo === 0 && u > 0.03) {
+        if (u < 1.6) lanzaCaida(1, ahora, true);              // ha empezado a bajar: se cae entero
+        else { caida.objetivo = 1; caida.c = 1; }               // un salto lejos (el menú): ya caído
+      } else if (caida.objetivo === 1 && u < 0.75) lanzaCaida(0, ahora, u > 0.03);   // ha subido: se deshace
+    }
+    if (caida.anima) {
+      const k = caida.dur > 0 ? clamp((ahora - caida.t0) / caida.dur, 0, 1) : 1;
+      caida.c = mezcla(caida.c0, caida.objetivo, k);
+      if (caida.y1 !== caida.y0) {
+        const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(2 - 2 * k, 2) / 2;
+        scrollTo({ top: Math.round(mezcla(caida.y0, caida.y1, e)), behavior: 'instant' });
+      }
+      if (k >= 1) caida.anima = false;
+    }
+    return caida.c;
+  }
+  const quietaDurante = (e) => { if (caida.anima) e.preventDefault(); };
+  addEventListener('wheel', quietaDurante, { passive: false });
+  addEventListener('touchmove', quietaDurante, { passive: false });
+  addEventListener('keydown', (e) => {
+    if (caida.anima && ['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', ' ', 'Home', 'End'].includes(e.key)) e.preventDefault();
   });
 
   // Las secciones de abajo aparecen al llegar
@@ -453,8 +489,7 @@
     const cajaRelato = relato.getBoundingClientRect();
     if (cajaRelato.bottom < 0) { if (!quieto) requestAnimationFrame(paso); return; }   // ya no se ve
     const u = Math.max(0, -cajaRelato.top / m.H);
-    let c = clamp(u / 0.8, 0, 1);
-    if (quieto) c = c < 0.5 ? 0 : 1;
+    const c = quieto ? (u < 0.4 ? 0 : 1) : pasoCaida(ahora, u);      // la caída: una animación entera, nunca a medias
     const neo = estilo === 'neotokyo';
     const fuera = quieto ? c : salida(c / 0.3);                              // lo de arriba se va
     const abre = salida((c - 0.08) / 0.24), cierra = salida((c - 0.8) / 0.18);
