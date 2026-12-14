@@ -23,6 +23,17 @@ Los números de los fondos son los del core (`fondo_estelar.dart`, `fondo_ciudad
 
 **La escena, por capas:** el fondo de la identidad, «NORDAY» enorme detrás, el halo y la esfera, la mitad de atrás del anillo, Nori, la mitad de delante del anillo, las apps, las notas a mano y un grano de papel por encima. Cada capa se mueve distinto con el ratón.
 
+**Al bajar** (`relato.css`, `agujero.js` y la parte de «la bajada» de `danza.js`): la escena se queda fija 3,55 pantallas y todo va ligado al scroll, así que al subir se deshace.
+
+| Pantallas bajadas | Qué pasa |
+|---|---|
+| 0 – 0,8 | Se va lo de arriba y se abre el agujero. **Profundidad:** un agujero negro con disco dorado (la mitad de delante pasa por delante de Nori); se traga la esfera, las apps y a Nori, que entra en espiral. **Neotokyo+:** un fallo de neón en el suelo, con un túnel dentro; las apps se apagan a saltos y Nori se hunde. Sale el huevo y el agujero se cierra |
+| 0,8 – 1,8 | El huevo se aparta para el texto «Al principio, Nori es un huevo»; contento, se balancea, y antes de abrirse tiembla |
+| 1,8 – 2,8 | Nace: el mismo Nori de cría de arriba (con chispas), con «Y un día sale del cascarón» |
+| 2,8 – | Nori adulto, el de Rive de la web de ahora (`nori-riv.js`, que se carga al pasar de 2,3): te mira y, a los 15 s quieto, se duerme. «Crece contigo» se queda |
+
+Después, las secciones de la web de ahora con los mismos textos: la familia de apps, «Constancia, no perfección», las ideas de libros, «La hace una persona», el cierre y el pie. Las imágenes son las de `img/` de la raíz. Con «Reducir movimiento», sin agujero ni Rive: se pasa de una fase a otra sin animación.
+
 No es la web y no se publica. Se prueba con un servidor estático en la raíz del repo:
 
 ```

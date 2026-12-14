@@ -6,9 +6,11 @@
 <title>Norday · la danza (prototipo)</title>
 <link rel="stylesheet" href="danza.css">
 <link rel="stylesheet" href="identidades.css">
+<link rel="stylesheet" href="relato.css">
 </head>
 <body>
 <main>
+ <div class="relato" id="relato">
   <section class="escena" id="escena" aria-labelledby="t-escena">
     <div class="cielo" aria-hidden="true"></div>
     <canvas class="fondo-lienzo" id="fondoLienzo" aria-hidden="true"></canvas>
@@ -16,7 +18,7 @@
     <header class="arriba">
       <a class="marca" href="index.html">Norday</a>
       <nav class="menu" aria-label="Principal">
-        <a href="#apps">Apps</a>
+        <a href="#familia">Apps</a>
         <a href="#ideas">Ideas</a>
         <a href="#quien">Quién la hace</a>
       </nav>
@@ -31,11 +33,16 @@
       <div class="halo" id="halo" aria-hidden="true"></div>
       <div class="esfera" id="esfera" aria-hidden="true"></div>
       <svg class="anillo atras" id="anilloAtras" aria-hidden="true"><path class="brillo"/><path class="linea"/></svg>
+      <canvas class="agujero atras" id="agujeroAtras" aria-hidden="true"></canvas>
       <div class="sombra" id="sombra" aria-hidden="true"></div>
       <div class="nori" id="nori">
         <canvas id="lienzo" width="560" height="720" role="img" aria-label="Nori, la mascota de Norday, te mira"></canvas>
       </div>
+      <div class="criatura huevo" id="huevo" aria-hidden="true"><img src="../../img/nori-huevo-sonriente.webp" alt=""></div>
+      <div class="criatura adulto" id="adulto" aria-hidden="true"><img src="../../img/nori-adulto-sonriente.webp" alt=""><canvas id="lienzoAdulto" width="660" height="880"></canvas></div>
       <svg class="anillo delante" id="anilloDelante" aria-hidden="true"><path class="brillo"/><path class="linea"/><path class="luz"/></svg>
+      <canvas class="agujero delante" id="agujeroDelante" aria-hidden="true"></canvas>
+      <div class="chispas" id="chispas" aria-hidden="true"></div>
       <nav id="apps" aria-label="Las apps de Norday"></nav>
       <p class="nota nota-nori" id="notaNori" aria-hidden="true"><svg viewBox="0 0 56 40"><path d="M54 6 C40 2 22 8 10 30 M10 30 L8 18 M10 30 L21 25"/></svg>Este es Nori.<br>Te está mirando.</p>
       <p class="nota nota-apps" id="notaApps" aria-hidden="true"><svg viewBox="0 0 50 44"><path d="M4 42 C8 26 22 10 44 4 M44 4 L32 3 M44 4 L39 15"/></svg>Toca una app<br>para conocerla</p>
@@ -54,18 +61,130 @@
         <button type="button" class="e-neotokyo" data-estilo="neotokyo" aria-pressed="false" aria-label="Neotokyo+"><i></i></button>
       </div>
     </div>
-    <a class="bajar" href="#ideas" aria-label="Bajar"><span></span></a>
+    <div class="pasos" id="pasos">
+      <article class="paso" data-paso="1">
+        <p class="fase-txt">Día 1</p>
+        <h2>Al principio, Nori es un huevo.</h2>
+        <p>Cada hábito que marcas le da experiencia. Se marca con un toque y, si te equivocas, con otro se deshace.</p>
+      </article>
+      <article class="paso" data-paso="2">
+        <p class="fase-txt">Unas semanas después</p>
+        <h2>Y un día sale del cascarón.</h2>
+        <p>Si un día no llegas, no se rompe nada. Tu ritmo baja poco a poco y Nori te espera.</p>
+      </article>
+      <article class="paso" data-paso="3">
+        <p class="fase-txt">Contigo</p>
+        <h2>Crece contigo.</h2>
+        <p>Mueve el ratón o el dedo: te está mirando. Si lo dejas tranquilo un rato, se queda dormido.</p>
+        <a class="boton" href="habits.html">Ver cómo funciona</a>
+      </article>
+    </div>
+    <a class="bajar" href="#familia" id="bajar" aria-label="Bajar"><span></span></a>
     <div class="grano" aria-hidden="true"></div>
   </section>
-  <section class="debajo" id="ideas">
-    <p>Aquí abajo vendrá lo demás de la web. Este prototipo es solo la primera pantalla.</p>
+  </div>
+
+  <section class="banda" id="familia" aria-labelledby="t-apps">
+    <div class="cont">
+      <div class="cabeza aparece">
+        <h2 id="t-apps">Una familia de apps, con el mismo Nori.</h2>
+        <p>Cada app de Norday hace una sola cosa, y la hace sin prisas. Nori te acompaña en todas.</p>
+      </div>
+      <div class="rejilla">
+        <article class="tarjeta aparece">
+          <div class="figura"><img src="../../img/nori-cria-exultante.webp" alt="Nori cría, contento" loading="lazy"></div>
+          <span class="etq">En Google Play</span>
+          <h3>Norday Habits</h3>
+          <p>Marca lo que has hecho hoy y ya está. Constancia, no perfección.</p>
+          <a class="enlace" href="habits.html">Conócela</a>
+        </article>
+        <article class="tarjeta aparece">
+          <div class="figura huevo"><img src="../../img/nori-huevo-dormido.webp" alt="Nori huevo, dormido" loading="lazy"></div>
+          <span class="etq luego">En camino</span>
+          <h3>Norday Focus</h3>
+          <p>Para concentrarte sin pelearte con el móvil. Todavía está en el huevo.</p>
+          <a class="enlace" href="focus.html">Conócela</a>
+        </article>
+        <article class="tarjeta aparece">
+          <div class="figura huevo"><img src="../../img/nori-huevo-sonriente.webp" alt="Nori huevo, sonriente" loading="lazy"></div>
+          <span class="etq luego">Más adelante</span>
+          <h3>Norday Ideas</h3>
+          <p>Las ideas de los libros, de una en una y fáciles de llevar a tu día.</p>
+          <a class="enlace" href="ideas.html">Saber más</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="banda" id="constancia" aria-labelledby="t-por">
+    <div class="cont dos">
+      <div class="aparece">
+        <h2 id="t-por">Constancia, <mark>no perfección.</mark></h2>
+        <p>Casi todas las apps de hábitos castigan el día que fallas: la racha a cero, el rojo, el aviso. Norday parte de lo que cuentan los libros sobre hábitos: lo que se queda es lo que repites, no lo que haces perfecto.</p>
+        <p>Por eso aquí no hay rachas que se rompan. Si te vas unos días, Nori se pone triste; cuando vuelves, se alegra. Nada más.</p>
+      </div>
+      <div class="antes-despues aparece">
+        <figure><div class="figura"><img src="../../img/nori-cria-triste.webp" alt="Nori triste" loading="lazy"></div><figcaption>Si te vas unos días</figcaption></figure>
+        <span class="flecha" aria-hidden="true"><svg viewBox="0 0 60 24"><path d="M2 12 H54 M44 3 L56 12 L44 21"/></svg></span>
+        <figure><div class="figura"><img src="../../img/nori-cria-exultante.webp" alt="Nori contento" loading="lazy"></div><figcaption>Cuando vuelves</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="banda" id="ideas" aria-labelledby="t-ideas">
+    <div class="cont">
+      <div class="cabeza aparece">
+        <h2 id="t-ideas">Ideas de libros, cada semana.</h2>
+        <p>Nori lee libros de hábitos y lo cuenta fácil en las redes: un carrusel, una infografía, una lámina y una historieta.</p>
+      </div>
+      <div class="galeria">
+        <figure class="pieza aparece"><img src="../../img/idea-arrancar.webp" alt="Carrusel: cómo arrancar lo que evitas en 3 pasos" loading="lazy" width="720" height="900"><figcaption><b>Cómo arrancar lo que evitas</b>Cinco minutos y permiso para parar.</figcaption></figure>
+        <figure class="pieza aparece"><img src="../../img/idea-quien.webp" alt="Infografía: funciona más empezar por quién quieres ser" loading="lazy" width="720" height="900"><figcaption><b>Empieza por quién quieres ser</b>De «Hábitos atómicos», de James Clear.</figcaption></figure>
+        <figure class="pieza aparece"><img src="../../img/idea-capitulo.webp" alt="Historieta: Nori dormido con un libro, «Iba a leer un capítulo más»" loading="lazy" width="720" height="900"><figcaption><b>«Iba a leer un capítulo más.»</b>La historieta de los sábados.</figcaption></figure>
+        <figure class="pieza aparece"><img src="../../img/idea-rindes.webp" alt="Carrusel: ¿por qué te rindes al primer suspenso?" loading="lazy" width="720" height="900"><figcaption><b>¿Por qué te rindes al primer suspenso?</b>Lo que propone Carol Dweck.</figcaption></figure>
+      </div>
+      <p class="mas aparece"><a class="enlace" href="ideas.html">Ver todas las ideas</a></p>
+    </div>
+  </section>
+
+  <section class="banda" id="quien" aria-labelledby="t-quim">
+    <div class="cont quim aparece">
+      <div class="figura"><img src="../../img/nori-adulto-sonriente.webp" alt="Nori adulto" loading="lazy"></div>
+      <div>
+        <h2 id="t-quim">La hace una persona, no una empresa.</h2>
+        <p>Soy Quim. Hice Norday Habits después de dejar cuatro apps de hábitos que me recordaban cada racha rota. Quería una que me acompañara sin reñirme. Cuento cómo la construyo en LinkedIn y leo todos los correos.</p>
+        <div class="acciones">
+          <a class="enlace" href="https://www.linkedin.com/in/labibliotecadequim/">Quim en LinkedIn</a>
+          <span class="nota-correo">Escríbeme: hola@norday.app</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="banda final" id="empieza" aria-labelledby="t-fin">
+    <div class="cont aparece">
+      <div class="figura"><img src="../../img/nori-cria-sonriente.webp" alt="Nori" loading="lazy"></div>
+      <h2 id="t-fin">Empieza con un hábito pequeño.</h2>
+      <p>Norday Habits es gratis, sin anuncios y sin compras. Para Android.</p>
+      <a class="insignia" href="https://norday.app/web"><img src="../../img/insignia-play-es.svg" alt="Disponible en Google Play"></a>
+    </div>
   </section>
 </main>
+<footer class="pie-web">
+  <div class="cols">
+    <div><a class="marca" href="index.html">Norday</a><p class="lema">Hábitos sin presión, con ideas de libros y con Nori.</p></div>
+    <div><h3>Apps</h3><ul><li><a href="habits.html">Norday Habits</a></li><li><a href="focus.html">Norday Focus</a></li><li><a href="ideas.html">Norday Ideas</a></li></ul></div>
+    <div><h3>Norday</h3><ul><li><a href="#ideas">Ideas</a></li><li><a href="https://norday.app/privacidad.html">Privacidad</a></li><li><a href="https://norday.app/eliminar-cuenta.html">Borrar cuenta</a></li></ul></div>
+    <div><h3>Síguenos</h3><ul><li><a href="https://www.instagram.com/nordayapp/">Instagram</a></li><li><a href="https://www.threads.com/@nordayapp">Threads</a></li><li><a href="https://www.tiktok.com/@nordayapp">TikTok</a></li><li><a href="https://www.youtube.com/@nordayapp">YouTube</a></li><li><a href="https://www.pinterest.com/nordayapp00/">Pinterest</a></li><li><a href="https://www.linkedin.com/in/labibliotecadequim/">LinkedIn</a></li><li><a href="https://x.com/Norday_app">X</a></li></ul></div>
+  </div>
+  <div class="ultima"><span>Hecha por Joaquim Grabalosa · hola@norday.app</span><span>¡Todo hecho por hoy! Disfruta el resto del día.</span></div>
+</footer>
 <div class="cursor" id="cursor" aria-hidden="true"><span>Abrir</span></div>
 <svg width="0" height="0" aria-hidden="true" focusable="false"><filter id="lapiz" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="3.2"/></filter></svg>
 <script src="../../rive.js"></script>
 <script src="nori-cria-riv.js"></script>
 <script src="fondos.js"></script>
+<script src="agujero.js"></script>
 <script src="danza.js"></script>
 </body>
 </html>
