@@ -452,31 +452,33 @@
 
   /* ---------- La caída, como animación: se dispara al empezar a bajar y llega sola hasta el huevo;
      al subir, se deshace entera. Mientras dura, la rueda, el dedo y las teclas no mueven la página. ---------- */
-  const caida = { c: 0, objetivo: 0, anima: false, t0: 0, dur: 1, c0: 0, y0: 0, y1: 0 };
+  // k: el avance de toda la animación (0-1). Hasta KF, la caída (1,9 s); de KF a 1, el huevo se aparta y sale «Día 1».
+  const KF = 0.86, U1 = 0.8, U2 = 1.25, DURA = 1900 / KF;
+  const caida = { k: 0, objetivo: 0, anima: false, t0: 0, dur: 1, k0: 0, u0: 0, conScroll: true };
+  const enS = (t) => { t = clamp(t, 0, 1); return t < 0.5 ? 2 * t * t : 1 - Math.pow(2 - 2 * t, 2) / 2; };
   function lanzaCaida(objetivo, ahora, conScroll) {
-    const neo = estilo === 'neotokyo';
-    caida.objetivo = objetivo; caida.anima = true; caida.t0 = ahora; caida.c0 = caida.c;
-    caida.dur = 1900 * (objetivo ? 1 : 0.7) * Math.abs(objetivo - caida.c);       // los dos, lo mismo
-    caida.y0 = scrollY;
-    caida.y1 = conScroll ? Math.round(relato.offsetTop + (objetivo ? m.H * 0.8 : 0)) : scrollY;
+    caida.objetivo = objetivo; caida.anima = true; caida.t0 = ahora; caida.k0 = caida.k;
+    caida.u0 = Math.max(0, (scrollY - relato.offsetTop) / m.H); caida.conScroll = conScroll;
+    caida.dur = DURA * (objetivo ? 1 : 0.7) * Math.abs(objetivo - caida.k);
+  }
+  function uDe(k) {                    // dónde está la página en cada momento de la animación (en pantallas)
+    if (caida.objetivo === 1) return k <= KF ? mezcla(caida.u0, U1, enS(k / KF)) : mezcla(U1, U2, enS((k - KF) / (1 - KF)));
+    return k >= KF ? mezcla(U1, Math.max(U1, caida.u0), enS((k - KF) / (1 - KF))) : mezcla(0, Math.min(U1, caida.u0), enS(k / KF));
   }
   function pasoCaida(ahora, u) {
     if (!caida.anima) {
       if (caida.objetivo === 0 && u > 0.03) {
-        if (u < 1.6) lanzaCaida(1, ahora, true);              // ha empezado a bajar: se cae entero
-        else { caida.objetivo = 1; caida.c = 1; }               // un salto lejos (el menú): ya caído
-      } else if (caida.objetivo === 1 && u < 0.75) lanzaCaida(0, ahora, u > 0.03);   // ha subido: se deshace
+        if (u < 1.6) lanzaCaida(1, ahora, true);              // ha empezado a bajar: se cae entero, hasta «Día 1»
+        else { caida.objetivo = 1; caida.k = 1; }               // un salto lejos (el menú): ya caído
+      } else if (caida.objetivo === 1 && u < U2 - 0.05) lanzaCaida(0, ahora, u > 0.03);   // sube desde «Día 1»: se deshace entero
     }
     if (caida.anima) {
-      const k = caida.dur > 0 ? clamp((ahora - caida.t0) / caida.dur, 0, 1) : 1;
-      caida.c = mezcla(caida.c0, caida.objetivo, k);
-      if (caida.y1 !== caida.y0) {
-        const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(2 - 2 * k, 2) / 2;
-        scrollTo({ top: Math.round(mezcla(caida.y0, caida.y1, e)), behavior: 'instant' });
-      }
-      if (k >= 1) caida.anima = false;
+      const t = caida.dur > 0 ? clamp((ahora - caida.t0) / caida.dur, 0, 1) : 1;
+      caida.k = mezcla(caida.k0, caida.objetivo, t);
+      if (caida.conScroll) scrollTo({ top: Math.round(relato.offsetTop + uDe(caida.k) * m.H), behavior: 'instant' });
+      if (t >= 1) caida.anima = false;
     }
-    return caida.c;
+    return Math.min(1, caida.k / KF);
   }
   const quietaDurante = (e) => { if (caida.anima) e.preventDefault(); };
   addEventListener('wheel', quietaDurante, { passive: false });

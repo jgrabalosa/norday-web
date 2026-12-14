@@ -23,7 +23,7 @@ Los números de los fondos son los del core (`fondo_estelar.dart`, `fondo_ciudad
 
 **La escena, por capas:** el fondo de la identidad, «NORDAY» enorme detrás, el halo y la esfera, la mitad de atrás del anillo, Nori, la mitad de delante del anillo, las apps, las notas a mano y un grano de papel por encima. Cada capa se mueve distinto con el ratón.
 
-**Al bajar** (`relato.css`, `agujeros-riv.js` y la parte de «la bajada» de `danza.js`): la escena se queda fija 3,55 pantallas. **La caída es una animación entera, nunca a medias:** se dispara al empezar a bajar y llega sola hasta el huevo (1,9 s, los dos), y al volver a subir se deshace entera; mientras dura, la rueda, el dedo y las teclas no mueven la página (un salto lejos, con el menú, la da por hecha). Lo demás (el huevo que se aparta, los textos y las fases) va con el scroll.
+**Al bajar** (`relato.css`, `agujeros-riv.js` y la parte de «la bajada» de `danza.js`): la escena se queda fija 3,55 pantallas. **La caída es una animación entera, nunca a medias:** se dispara al empezar a bajar, cae en 1,9 s (los dos estilos) y en 0,3 s más la página queda colocada en «Día 1» (el huevo apartado y el primer texto entero); al subir desde «Día 1» se deshace entera hasta arriba; mientras dura, la rueda, el dedo y las teclas no mueven la página (un salto lejos, con el menú, la da por hecha). Lo demás (el huevo que se aparta, los textos y las fases) va con el scroll.
 
 | Pantallas bajadas | Qué pasa |
 |---|---|
