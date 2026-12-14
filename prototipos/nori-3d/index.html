@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prueba: Nori en 3D</title>
+<meta name="claude:search" content="Página de prueba que compara tres versiones animadas de una mascota que sigue el ratón o el dedo con la mirada: la animación actual, una versión con falso 3D y otra hecha con una librería de avatares en WebGL. Se mueve el puntero o se inclina el móvil y se comparan el efecto y el peso de cada una. Es una comparativa técnica de animación de personajes para una web.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand+SC&family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#FFFCF5,#1d1a18);--ink:light-dark(#2E2723,#f3ede4);--soft:light-dark(#6f645c,#b9ada1);--verde:light-dark(#15924F,#3fc47e);--panel:light-dark(#f4eee2,#2a2522);--raya:light-dark(#e3dccd,#3a332e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Patrick Hand",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,.sc{font-family:"Patrick Hand SC","Patrick Hand",system-ui,sans-serif;font-weight:400}
+.envoltura{max-width:1240px;margin:0 auto;padding:0 max(16px,3vw)}
+button{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{padding:22px 0 6px}
+header .marca{font-size:22px}
+header .marca b{color:var(--verde);font-weight:400}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:10px 0 6px}
+.intro{color:var(--soft);margin:0;max-width:62ch}
+.mandos{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0 4px}
+.mandos button{min-height:44px;padding:0 18px;border-radius:22px;border:2px solid var(--ink);background:transparent;cursor:pointer}
+.mandos button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.mandos button:focus-visible,.pestanas button:focus-visible{outline:3px solid var(--verde);outline-offset:2px}
+#estado{color:var(--soft);font-size:15px}
+</style>
+<header class="envoltura">
+  <div class="marca sc">Norday <b>Habits</b> · prueba</div>
+  <h1>Nori, de plana a 3D</h1>
+  <p class="intro">Las tres Noris siguen a tu ratón o a tu dedo. Mira cómo gira la cabeza en cada una. Si la dejas quieta 15 segundos, las de Rive se duermen.</p>
+  <div class="mandos">
+    <button id="giro" aria-pressed="false" hidden>Usar el giroscopio</button>
+    <span id="estado"></span>
+  </div>
+</header>
+
+<style>
+.pestanas{display:none;gap:6px;margin:10px 0 0}
+.pestanas button{flex:1;min-height:44px;border:2px solid var(--ink);border-radius:12px;background:transparent;cursor:pointer;font-size:17px}
+.pestanas button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:14px 0 8px;touch-action:none}
+.nori{background:var(--panel);border-radius:22px;padding:14px 14px 16px;display:flex;flex-direction:column}
+.escena{position:relative;width:100%;aspect-ratio:660/880;max-height:62vh;margin:0 auto}
+.escena canvas{position:absolute;inset:0;width:100%;height:100%}
+.escena bot-avatar{position:absolute;left:-20%;bottom:-2%;width:140%}
+.nori h2{font-size:26px;margin:8px 0 0;line-height:1.1}
+.nori h2 small{font-family:"Patrick Hand",sans-serif;font-size:16px;color:var(--soft)}
+.nori p{margin:4px 0 0;color:var(--soft);font-size:16px}
+.nori .peso{margin-top:auto;padding-top:8px;color:var(--ink);font-size:16px}
+.nori.nueva{outline:3px solid var(--verde)}
+@media (max-width:760px){
+  .pestanas{display:flex}
+  .trio{grid-template-columns:minmax(0,1fr)}
+  .nori:not(.activa){display:none}
+  .escena{width:min(100%,calc(56vh * 0.75))}
+}
+</style>
+<main class="envoltura">
+  <div class="pestanas" role="tablist" aria-label="Elige una Nori">
+    <button role="tab" id="t-a" aria-selected="false" data-n="a">La de ahora</button>
+    <button role="tab" id="t-b" aria-selected="true" data-n="b">Rive 3D</button>
+    <button role="tab" id="t-c" aria-selected="false" data-n="c">bot-avatar</button>
+  </div>
+  <div class="trio" id="trio">
+    <section class="nori" id="n-a">
+      <div class="escena"><canvas id="cv-a" width="660" height="880" aria-label="Nori de Rive, la de la web ahora"></canvas></div>
+      <h2>La de ahora <small>Rive, plana</small></h2>
+      <p>Mueve los ojos y la cara de lado y se inclina un poco. El cuerpo no gira.</p>
+      <div class="peso" id="p-a"></div>
+    </section>
+    <section class="nori nueva activa" id="n-b">
+      <div class="escena"><canvas id="cv-b" width="660" height="880" aria-label="Nori de Rive con falso 3D"></canvas></div>
+      <h2>Rive 3D <small>la nueva, opción 3</small></h2>
+      <p>El cuerpo es una malla que gira como una bola: el visor se desplaza, el ojo del lado lejano se estrecha y los cascos se ven de lado. Sigue durmiéndose.</p>
+      <div class="peso" id="p-b"></div>
+    </section>
+    <section class="nori" id="n-c">
+      <div class="escena"><bot-avatar id="ba" pack="nori-pack.json" track="page" idle="0 0" aria-label="Nori en bot-avatar"></bot-avatar></div>
+      <h2>bot-avatar <small>la librería</small></h2>
+      <p>Perspectiva y sombreado de verdad al girar, y parpadeo propio. No sabe dormirse ni crecer.</p>
+      <div class="peso" id="p-c"></div>
+    </section>
+  </div>
+</main>
+
+<style>
+.datos{padding-top:18px;padding-bottom:40px}
+.datos h2{font-size:30px;margin:18px 0 8px;line-height:1.1}
+.barras{display:grid;gap:10px;max-width:760px}
+.barra{display:grid;grid-template-columns:8.5em minmax(0,1fr) 5.5em;gap:10px;align-items:center}
+.barra .pista{background:var(--panel);border-radius:8px;height:22px;overflow:hidden}
+.barra .lleno{height:100%;background:var(--soft);border-radius:8px}
+.barra.nueva .lleno{background:var(--verde)}
+.barra .cifra{text-align:end;font-variant-numeric:tabular-nums}
+.nota{color:var(--soft);font-size:15px;margin:8px 0 0;max-width:70ch}
+table{border-collapse:collapse;width:100%;max-width:900px;font-size:16px}
+th,td{text-align:start;padding:8px 10px;border-bottom:1px solid var(--raya);vertical-align:top}
+th{font-weight:400;color:var(--soft)}
+td.si{color:var(--verde)}
+@media(max-width:600px){table{font-size:15px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--soft)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<section class="datos envoltura">
+  <h2>Lo que pesa cada una</h2>
+  <div class="barras" id="barras"></div>
+  <p class="nota">Bytes que baja el visitante (comprimidos con gzip), contando el motor y el dibujo de Nori. Las dos de Rive comparten motor: si en la web hubiera las dos, el motor solo se baja una vez.</p>
+
+  <h2>Lo que sabe hacer cada una</h2>
+  <table class="stack">
+    <thead><tr><th>Qué</th><th>La de ahora</th><th>Rive 3D</th><th>bot-avatar</th></tr></thead>
+    <tbody id="tabla"></tbody>
+  </table>
+  <p class="nota">Prueba hecha el 14-dic-2026 con el arte de Nori que ya usa la web. La versión de Rive se genera por código (`escena3d.py`, con rive-mcp-server) y la de bot-avatar es un pack hecho a mano (`pack_bot.py`). El giroscopio no funciona dentro de la vista previa de Claude (el marco lo bloquea): para probarlo, abre la página desde la rama del repo.</p>
+</section>
+
+<script src="rive.js"></script>
+<script src="../../nori-riv.js"></script>
+<script src="nori3d-riv.js"></script>
+<script src="bot-avatar.js"></script>
+<script>
+{
+  const PESOS = [ // gzip, bytes: motor + dibujo
+    { n: 'La de ahora', motor: 120915 + 348743, dibujo: 279422 },
+    { n: 'Rive 3D', motor: 120915 + 348743, dibujo: 303363, nueva: true },
+    { n: 'bot-avatar', motor: 31393, dibujo: 72780 }
+  ];
+  const kb = b => Math.round(b / 1024) + ' KB';
+  const max = Math.max(...PESOS.map(p => p.motor + p.dibujo));
+  document.getElementById('barras').innerHTML = PESOS.map(p =>
+    `<div class="barra${p.nueva ? ' nueva' : ''}"><span>${p.n}</span><span class="pista"><span class="lleno" style="display:block;width:${(100 * (p.motor + p.dibujo) / max).toFixed(1)}%"></span></span><span class="cifra">${kb(p.motor + p.dibujo)}</span></div>`).join('');
+  ['a', 'b', 'c'].forEach((k, i) => { const p = PESOS[i]; document.getElementById('p-' + k).textContent = `Pesa ${kb(p.motor + p.dibujo)} (motor ${kb(p.motor)}, Nori ${kb(p.dibujo)})`; });
+
+  const FILAS = [
+    ['Mira al ratón y al dedo', 'Sí', 'Sí', 'Sí'],
+    ['Gira en 3D', 'No', 'Sí, el cuerpo como una bola', 'Sí, con perspectiva'],
+    ['Sombra al girar', 'No', 'No', 'Sí'],
+    ['Se duerme', 'Sí', 'Sí', 'No'],
+    ['Crece (huevo → adulto), celebra', 'Se puede añadir', 'Se puede añadir', 'No: solo una cabeza'],
+    ['La misma Nori en la app (Flutter)', 'Sí, Rive tiene motor para Flutter', 'Sí', 'No'],
+    ['Licencia', 'Motor MIT; el generador es gratis', 'Igual', 'Código MIT']
+  ];
+  document.getElementById('tabla').innerHTML = FILAS.map(f => '<tr>' + f.map((c, i) => i ? `<td class="${c.startsWith('Sí') ? 'si' : ''}">${c}</td>` : `<td>${c}</td>`).join('') + '</tr>').join('');
+
+  // pestañas en el móvil
+  const tabs = [...document.querySelectorAll('.pestanas button')];
+  tabs.forEach(b => b.addEventListener('click', () => {
+    tabs.forEach(t => t.setAttribute('aria-selected', t === b));
+    document.querySelectorAll('.nori').forEach(s => s.classList.toggle('activa', s.id === 'n-' + b.dataset.n));
+    redimensiona();
+  }));
+
+  // Rive: las dos Noris, con la misma lógica que la web (mira, mira sola, se duerme)
+  const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const CARA = { x: (514 - 182) / 660, y: (451 - 60) / 880 };
+  const nori = [];
+  try { rive.RuntimeLoader.setWasmUrl('rive.wasm'); rive.Rive.suppressDeprecationWarnings = ['state-machine-inputs']; } catch (e) {}
+  function monta(id, fichero) {
+    const canvas = document.getElementById(id);
+    const n = { canvas, objX: 50, objY: 50, curX: 50, curY: 50 };
+    n.r = new rive.Rive({
+      buffer: Uint8Array.from(atob(fichero), c => c.charCodeAt(0)).buffer, canvas, autoplay: !quieto, stateMachine: 'Nori',
+      layout: new rive.Layout({ fit: rive.Fit.Contain, alignment: rive.Alignment.Center }),
+      onLoad: () => {
+        n.r.resizeDrawingSurfaceToCanvas();
+        const ins = n.r.stateMachineInputs('Nori') || [];
+        n.mx = ins.find(i => i.name === 'mirarX'); n.my = ins.find(i => i.name === 'mirarY'); n.dormido = ins.find(i => i.name === 'dormido');
+      },
+      onLoadError: () => { document.getElementById('estado').textContent = 'No se ha podido cargar Rive.'; }
+    });
+    nori.push(n);
+  }
+  monta('cv-a', window.NORI_RIV);
+  const conWebGL = (() => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { return false; } })();
+  if (conWebGL) monta('cv-b', window.NORI3D_RIV);
+  else { monta('cv-b', window.NORI_RIV); document.querySelector('#n-b p').textContent = 'Este navegador no tiene WebGL, y sin él Rive no dibuja la malla: aquí se ve la Nori de ahora. En la web haría lo mismo.'; }
+  function redimensiona() { nori.forEach(n => { try { n.r.resizeDrawingSurfaceToCanvas(); } catch (e) {} }); }
+  new ResizeObserver(redimensiona).observe(document.getElementById('trio'));
+
+  let ultimo = performance.now(), proximaMirada = 0, durmiendo = false, giroscopio = false;
+  function despierta() { ultimo = performance.now(); if (durmiendo) { durmiendo = false; nori.forEach(n => n.dormido && (n.dormido.value = false)); } }
+  function mira(ev) {
+    if (giroscopio) return;
+    nori.forEach(n => {
+      const b = n.canvas.getBoundingClientRect(); if (!b.width) return;
+      const cx = b.left + b.width * CARA.x, cy = b.top + b.height * CARA.y;
+      const dx = (ev.clientX - cx) / Math.max(240, innerWidth * 0.42), dy = (ev.clientY - cy) / Math.max(240, innerHeight * 0.42);
+      n.objX = 50 + 50 * Math.max(-1, Math.min(1, dx)); n.objY = 50 + 50 * Math.max(-1, Math.min(1, dy));
+    });
+    despierta();
+  }
+  addEventListener('pointermove', mira, { passive: true });
+  addEventListener('pointerdown', mira, { passive: true });
+
+  // giroscopio: inclinar el móvil hace mirar a las tres
+  const ba = document.getElementById('ba');
+  let base = null;
+  function inclina(e) {
+    if (e.gamma == null) return;
+    if (!base) base = { g: e.gamma, b: e.beta };
+    base.g += (e.gamma - base.g) * 0.004; base.b += (e.beta - base.b) * 0.004;   // se recentra despacio
+    const x = Math.max(-1, Math.min(1, (e.gamma - base.g) / 22)), y = Math.max(-1, Math.min(1, (e.beta - base.b) / 18));
+    nori.forEach(n => { n.objX = 50 + 50 * x; n.objY = 50 + 50 * y; });
+    ba.pose = [18 * x, 10 * y];
+    despierta();
+  }
+  const botonGiro = document.getElementById('giro');
+  if ('DeviceOrientationEvent' in window && matchMedia('(pointer: coarse)').matches) botonGiro.hidden = false;
+  botonGiro.addEventListener('click', async () => {
+    if (giroscopio) {
+      giroscopio = false; removeEventListener('deviceorientation', inclina); ba.removeAttribute('pose');
+      botonGiro.setAttribute('aria-pressed', 'false'); document.getElementById('estado').textContent = ''; return;
+    }
+    try {
+      if (typeof DeviceOrientationEvent.requestPermission === 'function' && await DeviceOrientationEvent.requestPermission() !== 'granted') throw 0;
+      base = null; giroscopio = true; addEventListener('deviceorientation', inclina);
+      botonGiro.setAttribute('aria-pressed', 'true');
+      document.getElementById('estado').textContent = 'Inclina el móvil.';
+      setTimeout(() => { if (giroscopio && !base) document.getElementById('estado').textContent = 'El navegador no da el giroscopio aquí (en la vista previa de Claude está bloqueado).'; }, 2000);
+    } catch (e) { document.getElementById('estado').textContent = 'Sin permiso para el giroscopio.'; }
+  });
+
+  function paso(t) {
+    const q = t - ultimo;
+    if (q > 15000 && !durmiendo) { durmiendo = true; nori.forEach(n => { n.dormido && (n.dormido.value = true); n.objX = 50; n.objY = 55; }); }
+    else if (q > 4000 && !durmiendo && t > proximaMirada) {
+      const x = 15 + Math.random() * 70, y = 30 + Math.random() * 45;
+      nori.forEach(n => { n.objX = x; n.objY = y; });
+      proximaMirada = t + 1400 + Math.random() * 1800;
+    }
+    nori.forEach(n => {
+      n.curX += (n.objX - n.curX) * 0.12; n.curY += (n.objY - n.curY) * 0.12;
+      if (n.mx && Math.abs(n.mx.value - n.curX) > 0.05) n.mx.value = n.curX;
+      if (n.my && Math.abs(n.my.value - n.curY) > 0.05) n.my.value = n.curY;
+    });
+    requestAnimationFrame(paso);
+  }
+  if (!quieto) requestAnimationFrame(paso);
+}
+</script>
+</body>
+</html>
