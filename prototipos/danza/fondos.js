@@ -16,6 +16,9 @@
   const destacadas = Array.from({ length: 6 }, () => ({ x: 0.06 + r1() * 0.88, y: 0.05 + r1() * 0.8, fase: r1(), ciclo: 4 + r1() * 3 }));
   const constelacion = [[0.74, 0.16], [0.79, 0.12], [0.85, 0.15], [0.88, 0.22], [0.82, 0.25]];
   let fugaz = { cuando: 6 + r1() * 6, x: 0, y: 0 };
+  // la vía láctea: polvo de estrellas a lo largo de una banda en diagonal
+  const gauss = () => (r1() + r1() + r1() - 1.5) / 1.5;
+  const lactea = Array.from({ length: 700 }, () => { const u = r1(); return { u, v: gauss() * 0.08, r: 0.3 + r1() * 0.7, a: 0.2 + r1() * 0.55 }; });
   function cielo(c, w, h, t, sx, sy) {
     c.fillStyle = '#070D19'; c.fillRect(0, 0, w, h);
     const neb = (x, y, rad, col, a) => {
@@ -26,6 +29,17 @@
     neb(w * 0.22 - sx * 10, h * 0.32 - sy * 8, w * 0.42, 'rgba(64,96,170,A)', 0.2);
     neb(w * 0.82 - sx * 14, h * 0.12 - sy * 8, w * 0.35, 'rgba(58,91,208,A)', 0.18);
     neb(w * 0.62 - sx * 8, h * 0.78 - sy * 6, w * 0.4, 'rgba(91,75,196,A)', 0.18);
+    // la banda de la vía láctea (de abajo a la izquierda a arriba a la derecha)
+    const bx0 = -0.1 * w, by0 = 0.95 * h, bx1 = 1.1 * w, by1 = 0.02 * h, nx = -(by1 - by0), ny = bx1 - bx0, nl = Math.hypot(nx, ny);
+    c.save(); c.translate((bx0 + bx1) / 2 - sx * 8, (by0 + by1) / 2 - sy * 6); c.rotate(Math.atan2(by1 - by0, bx1 - bx0));
+    const gb = c.createLinearGradient(0, -h * 0.16, 0, h * 0.16);
+    gb.addColorStop(0, 'rgba(120,150,230,0)'); gb.addColorStop(0.5, 'rgba(150,170,250,.15)'); gb.addColorStop(1, 'rgba(120,150,230,0)');
+    c.fillStyle = gb; c.fillRect(-w, -h * 0.16, w * 2, h * 0.32); c.restore();
+    c.fillStyle = '#DDE6FF';
+    for (const p of lactea) {
+      const x = bx0 + (bx1 - bx0) * p.u + nx / nl * p.v * h - sx * 8, y = by0 + (by1 - by0) * p.u + ny / nl * p.v * h - sy * 6;
+      c.globalAlpha = p.a; c.fillRect(x, y, p.r * 1.6, p.r * 1.6);
+    }
     for (const e of estrellas) {
       const p = 0.75 + 0.25 * (0.5 + 0.5 * Math.sin((t / e.ciclo + e.fase) * Math.PI * 2));
       c.globalAlpha = e.a * p; c.fillStyle = '#EEF2F6';
@@ -56,6 +70,15 @@
       c.globalAlpha = Math.sin(f * Math.PI); c.strokeStyle = g; c.lineWidth = 1.6;
       c.beginPath(); c.moveTo(x, y); c.lineTo(x - 70 * 0.88, y - 70 * 0.48); c.stroke();
     }
+    // el horizonte de un planeta, abajo, con su atmósfera verde
+    const R = w * 1.6, cxp = w * 0.5 - sx * 20, cyp = h * 0.9 + R - sy * 10;
+    let gp = c.createRadialGradient(cxp, cyp - R * 0.2, R * 0.6, cxp, cyp, R);
+    gp.addColorStop(0, '#0B1424'); gp.addColorStop(1, '#101B2F');
+    c.globalAlpha = 1; c.fillStyle = gp; c.beginPath(); c.arc(cxp, cyp, R, 0, 7); c.fill();
+    c.save(); c.shadowColor = 'rgba(39,199,111,.9)'; c.shadowBlur = 30;
+    c.strokeStyle = 'rgba(39,199,111,.55)'; c.lineWidth = 2; c.beginPath(); c.arc(cxp, cyp, R, Math.PI * 1.2, Math.PI * 1.8); c.stroke();
+    c.shadowColor = 'rgba(120,160,255,.8)'; c.strokeStyle = 'rgba(160,190,255,.25)'; c.lineWidth = 6; c.beginPath(); c.arc(cxp, cyp, R + 4, Math.PI * 1.25, Math.PI * 1.75); c.stroke();
+    c.restore();
     c.globalAlpha = 1;
   }
 
@@ -112,7 +135,10 @@
 
   /* ---------- Dulce: las burbujas a lápiz y los garabatos ---------- */
   const r3 = azarCon(11);
-  const burbujas = Array.from({ length: 110 }, () => ({ x: r3(), y: r3(), r: 6 + r3() * 22, s: r3() * 1000 }));
+  const coloresDulce = ['#E53F80', '#E86A58', '#E0A325', '#B85E9F'];
+  const burbujas = Array.from({ length: 110 }, () => ({ x: r3(), y: r3() * 0.8, r: 6 + r3() * 22, s: r3() * 1000, col: coloresDulce[Math.floor(r3() * 4)] }));
+  const flores = Array.from({ length: 7 }, (_, i) => ({ u: 0.06 + i * 0.145 + r3() * 0.04, col: coloresDulce[i % 4], t: 11 + r3() * 6 }));
+  const hierbas = Array.from({ length: 70 }, () => ({ u: r3(), l: 6 + r3() * 10, g: (r3() - 0.5) * 0.6 }));
   const garabatos = [['estrella', 0.07, 0.12, 24, -0.3], ['corazon', 0.92, 0.06, 20, 0.25], ['espiral', 0.08, 0.45, 26, 0.6],
     ['nube', 0.89, 0.30, 30, -0.1], ['estrella', 0.36, 0.035, 18, 0.4], ['flecha', 0.92, 0.62, 28, -0.5],
     ['corazon', 0.07, 0.78, 22, -0.2], ['estrella', 0.66, 0.03, 20, 0.15]];
@@ -145,12 +171,46 @@
     for (let y = 36; y < h; y += 36) { c.beginPath(); c.moveTo(0, y - sy * 4); c.lineTo(w, y - sy * 4); c.stroke(); }
     c.lineCap = 'round'; c.lineJoin = 'round';
     const visibles = Math.floor(110 * 0.8 * intro);
-    c.strokeStyle = '#E53F80';
     for (let i = 0; i < visibles; i++) {
       const b = burbujas[i];
+      c.strokeStyle = b.col;
       const x = b.x * w - sx * 14, y = b.y * h - sy * 10 + Math.sin(t * 0.4 + b.s) * 3;
       const pts = []; for (let k = 0; k <= 26; k++) { const a = k / 26 * Math.PI * 2; pts.push([x + Math.cos(a) * b.r, y + Math.sin(a) * b.r]); }
-      c.globalAlpha = 0.15; trazoLapiz(c, pts, true, b.s, 1.6);
+      c.globalAlpha = 0.2; trazoLapiz(c, pts, true, b.s, 1.7);
+    }
+    // el sol, arriba a la derecha
+    const solx = w * 0.88 - sx * 16, soly = h * 0.2 - sy * 10, solr = Math.min(w, h) * 0.05;
+    c.strokeStyle = '#E0A325'; c.globalAlpha = 0.55 * Math.min(1, intro * 2);
+    const sol = []; for (let k = 0; k <= 30; k++) { const a = k / 30 * Math.PI * 2; sol.push([solx + Math.cos(a) * solr, soly + Math.sin(a) * solr]); }
+    trazoLapiz(c, sol, true, 3, 2);
+    for (let k = 0; k < 12; k++) {
+      const a = k / 12 * Math.PI * 2 + t * 0.05;
+      trazoLapiz(c, [[solx + Math.cos(a) * solr * 1.35, soly + Math.sin(a) * solr * 1.35], [solx + Math.cos(a) * solr * 1.75, soly + Math.sin(a) * solr * 1.75]], false, k, 1.8);
+    }
+    // la colina dibujada, abajo, con hierba y flores
+    const colina = (u) => h * 0.9 - Math.sin(u * Math.PI * 1.3 + 0.4) * h * 0.035 - sy * 8;
+    const borde = []; for (let k = 0; k <= 60; k++) { const u = k / 60; borde.push([u * w - sx * 12, colina(u)]); }
+    c.globalAlpha = 1; c.fillStyle = '#FFF0F5'; c.beginPath(); c.moveTo(-10, h + 10);
+    borde.forEach(([x, y]) => c.lineTo(x, y)); c.lineTo(w + 10, h + 10); c.closePath(); c.fill();
+    c.save(); c.clip();
+    c.strokeStyle = 'rgba(229,63,128,.14)'; c.lineWidth = 1.4;
+    for (let x = -h; x < w; x += 9) { c.beginPath(); c.moveTo(x, h); c.lineTo(x + h * 0.5, h * 0.5); c.stroke(); }
+    c.restore();
+    c.strokeStyle = '#7E3A67'; c.globalAlpha = 0.5 * Math.min(1, intro * 2); trazoLapiz(c, borde, false, 5, 2);
+    c.strokeStyle = '#5E9E5A'; c.globalAlpha = 0.45 * Math.min(1, intro * 2);
+    for (const hb of hierbas) { const x = hb.u * w - sx * 12, y = colina(hb.u); trazoLapiz(c, [[x, y], [x + hb.g * hb.l, y - hb.l]], false, hb.u * 9, 1.3); }
+    for (const f of flores) {
+      const crece = Math.min(1, Math.max(0, intro * 1.6 - f.u * 0.5));
+      if (!crece) continue;
+      const x = f.u * w - sx * 12, y0 = colina(f.u), alto = h * 0.075 * crece, y = y0 - alto;
+      c.globalAlpha = 0.55; c.strokeStyle = '#5E9E5A'; trazoLapiz(c, [[x, y0], [x + 2, y]], false, f.t, 1.5);
+      c.strokeStyle = f.col; c.globalAlpha = 0.7;
+      for (let k = 0; k < 5; k++) {
+        const a = k / 5 * Math.PI * 2 + t * 0.1, px = x + 2 + Math.cos(a) * f.t * crece * 0.9, py = y + Math.sin(a) * f.t * crece * 0.9;
+        const pet = []; for (let q = 0; q <= 14; q++) { const b = q / 14 * Math.PI * 2; pet.push([px + Math.cos(b) * f.t * 0.55 * crece, py + Math.sin(b) * f.t * 0.55 * crece]); }
+        trazoLapiz(c, pet, true, k + f.t, 1.4);
+      }
+      c.fillStyle = '#E0A325'; c.globalAlpha = 0.8; c.beginPath(); c.arc(x + 2, y, f.t * 0.35 * crece, 0, 7); c.fill();
     }
     c.strokeStyle = '#7E3A67';
     for (const [tipo, gx, gy, lado, giro] of garabatos) {

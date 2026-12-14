@@ -28,7 +28,7 @@
 
   /* ---------- El estilo: las identidades de la app ---------- */
   const botonesEstilo = [...document.querySelectorAll('.estilos button')];
-  let estilo = 'norday', estiloDesde = performance.now();
+  let estilo = 'profundidad', estiloDesde = performance.now();
   function ponEstilo(nombre) {
     document.documentElement.dataset.estilo = nombre;
     estilo = nombre; estiloDesde = performance.now();
@@ -64,18 +64,6 @@
   });
 
   /* ---------- El fondo: nubes (de día), estrellas (de noche) y esporas ---------- */
-  const nubes = Array.from({ length: tactil ? 4 : 6 }, (_, i) => {
-    const n = document.createElement('div'); n.className = 'nube';
-    const w = 160 + azar() * 220;
-    n.style.width = w + 'px'; n.style.height = w * 0.45 + 'px';
-    [[0.05, 0.35, 0.42], [0.28, 0.08, 0.5], [0.55, 0.22, 0.4], [0.2, 0.42, 0.58]].forEach(([x, y, s]) => {
-      const b = document.createElement('i');
-      b.style.left = x * w + 'px'; b.style.top = y * w * 0.45 + 'px'; b.style.width = b.style.height = s * w + 'px';
-      n.appendChild(b);
-    });
-    fondo.appendChild(n);
-    return { el: n, x: azar(), y: 0.12 + azar() * 0.6, prof: 0.2 + azar() * 0.8, vel: 4 + azar() * 6, w };
-  });
   const esporas = Array.from({ length: tactil ? 12 : 22 }, () => {
     const s = document.createElement('span'); s.className = 'espora ' + (azar() < 0.4 ? 'e1' : 'e2');
     const tam = 3 + azar() * 8;
@@ -324,11 +312,6 @@
     notaApps.style.transform = `translate3d(${Math.max(16, ocx - m.R * (m.movil ? 0.9 : 0.78)) + sx * 22}px, ${ocy + m.R * k + m.tam * 0.6 + (m.movil ? 86 : 64) + sy * 14}px, 0)`;
 
     // el fondo, en capas
-    nubes.forEach((c) => {
-      c.x += c.vel * dt / Math.max(m.W, 1) * (quieto ? 0 : 1);
-      if (c.x > 1.15) c.x = -0.25;
-      c.el.style.transform = `translate3d(${c.x * m.W - sx * 40 * c.prof}px, ${c.y * m.H - sy * 20 * c.prof}px, 0)`;
-    });
     fondo.style.transform = `translate3d(${-sx * 8}px, ${-sy * 6}px, 0)`;
     esporas.forEach((s) => {
       const dx = s.x * m.W + sx * 26 * s.prof, dy = s.y * m.H + sy * 18 * s.prof + Math.sin(t / 1000 * s.vel + s.fase) * 10;

@@ -14,9 +14,7 @@
 
 body>svg[width="0"]{position:absolute}
 .fondo-lienzo{position:absolute;inset:0;width:100%;height:100%;z-index:-3;pointer-events:none}
-:root:not([data-estilo=norday]) .nube{display:none}
-:root:not([data-estilo=norday]) .cielo{opacity:0}
-:root[data-estilo=norday] .fondo-lienzo{display:none}
+.cielo,.nube{display:none}
 
 /* ================= Profundidad ================= */
 :root[data-estilo=profundidad] body{font-family:Manrope,system-ui,sans-serif}
@@ -101,3 +99,31 @@ body>svg[width="0"]{position:absolute}
 :root[data-estilo=profundidad] .palabra{font-family:"Space Grotesk",sans-serif;font-weight:700;letter-spacing:-.04em}
 :root[data-estilo=neotokyo] .palabra{font-family:"Chakra Petch",sans-serif;font-weight:600;letter-spacing:.04em;color:transparent;-webkit-text-stroke:1.5px rgba(255,46,136,.28)}
 :root[data-estilo=dulce] .palabra{font-family:Caveat,cursive;font-weight:700}
+
+/* El botón, en cada identidad */
+:root[data-estilo=profundidad] .boton{border-radius:18px;background:linear-gradient(180deg,#34D67C,#1FA85C);color:#04210F;font-family:Manrope,sans-serif;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 2px 4px rgba(0,0,0,.4),0 12px 30px rgba(39,199,111,.35)}
+:root[data-estilo=neotokyo] .boton{border-radius:0;background:#FF2E88;color:#12000A;font-family:"Chakra Petch",sans-serif;text-transform:uppercase;letter-spacing:.08em;
+  clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);box-shadow:none}
+:root[data-estilo=dulce] .boton{background:#FF6FA5;color:#3A1F2E;font-family:Quicksand,sans-serif;box-shadow:0 10px 24px rgba(229,63,128,.3)}
+:root[data-estilo=neotokyo] .bajar{border-radius:0}
+
+/* ===== Profundidad, un paso más: un orbe de cristal con luz de borde ===== */
+:root[data-estilo=profundidad] .esfera::before{content:"";position:absolute;inset:0;border-radius:50%;
+  background:radial-gradient(circle at 30% 22%,rgba(255,255,255,.28),transparent 22%),radial-gradient(circle at 78% 85%,rgba(39,199,111,.25),transparent 40%)}
+:root[data-estilo=profundidad] .esfera::after{content:"";position:absolute;inset:-1px;border-radius:50%;
+  background:conic-gradient(from 200deg,rgba(39,199,111,.7),rgba(120,160,255,.15) 25%,transparent 45%,rgba(39,199,111,.0) 70%,rgba(39,199,111,.7));
+  -webkit-mask:radial-gradient(closest-side,transparent 96%,#000 97%);mask:radial-gradient(closest-side,transparent 96%,#000 97%)}
+:root[data-estilo=profundidad] .planeta .bola::before{content:"";position:absolute;inset:0;z-index:1;border-radius:50%;
+  background:conic-gradient(from 220deg,rgba(39,199,111,.9),transparent 30%,transparent 70%,rgba(39,199,111,.9));
+  -webkit-mask:radial-gradient(closest-side,transparent 92%,#000 94%);mask:radial-gradient(closest-side,transparent 92%,#000 94%)}
+
+/* ===== Dulce, un paso más: acuarela, cinta washi y subrayado a lápiz ===== */
+:root[data-estilo=dulce] .esfera{filter:url(#acuarela);
+  background:radial-gradient(circle at 35% 30%,#FFF8FB 0%,rgba(255,224,236,.95) 40%,rgba(255,185,211,.9) 70%,rgba(255,159,194,.75) 100%),
+             radial-gradient(circle at 70% 75%,rgba(242,193,78,.35),transparent 45%)}
+:root[data-estilo=dulce] .planeta .nombre{position:relative}
+:root[data-estilo=dulce] .planeta .nombre::before{content:"";position:absolute;left:50%;top:-9px;width:44px;height:15px;margin-left:-22px;transform:rotate(4deg);
+  background:repeating-linear-gradient(90deg,rgba(255,111,165,.55) 0 5px,rgba(255,255,255,.55) 5px 10px);opacity:.85}
+:root[data-estilo=dulce] .ficha::before{content:"";position:absolute;left:50%;top:-10px;width:70px;height:18px;margin-left:-35px;transform:rotate(-3deg);
+  background:repeating-linear-gradient(90deg,rgba(242,193,78,.6) 0 6px,rgba(255,255,255,.6) 6px 12px)}

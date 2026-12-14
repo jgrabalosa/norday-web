@@ -11,17 +11,17 @@ La primera pantalla de la web: Nori de cría en el centro y las apps girando a s
 
 Las apps salen de `APPS`, al principio de `danza.js`: añadir una es añadir una línea.
 
-**Cuatro estilos** (abajo a la derecha): Norday, de día, y las tres identidades de la app, enteras como en el core (`IdentidadPaleta`): cambian la letra, la forma, el fondo y el ritmo, no solo el color. Se recuerda el último elegido en ese navegador.
+**Tres estilos** (abajo a la derecha): las tres identidades de la app, enteras como en el core (`IdentidadPaleta`); Profundidad, por defecto, como en la app: cambian la letra, la forma, el fondo y el ritmo, no solo el color. Se recuerda el último elegido en ese navegador.
 
 | Estilo | Letra | Forma | Fondo (`fondos.js`) |
 |---|---|---|---|
-| Profundidad | Space Grotesk y Manrope | cristal | el cielo: nebulosas, estrellas que parpadean, destacadas con destello, la constelación y una fugaz |
+| Profundidad | Space Grotesk y Manrope | cristal, con luz de borde verde | el cielo: nebulosas, la vía láctea, estrellas que parpadean, destacadas con destello, la constelación, una fugaz y el horizonte de un planeta |
 | Neotokyo+ | Chakra Petch (mayúsculas) e IBM Plex Sans | esquina cortada con filo de neón | la ciudad de la app, con las ventanas que se encienden al entrar |
-| Dulce | Quicksand y Caveat | píldora y trazo a lápiz | burbujas a lápiz que se acumulan y los garabatos del cuaderno |
+| Dulce | Quicksand y Caveat | píldora, trazo a lápiz, acuarela y cinta washi | burbujas a lápiz de colores que se acumulan, los garabatos del cuaderno, el sol y una colina con flores que crecen |
 
 Los números de los fondos son los del core (`fondo_estelar.dart`, `fondo_ciudad.dart`, `fondo_burbujas.dart`). Las letras de `fonts/` son de Google Fonts (licencia OFL), sacadas de Fontsource.
 
-**La escena, por capas:** el cielo (con nubes de día y estrellas de noche), «NORDAY» enorme detrás, el halo y la esfera, la mitad de atrás del anillo, Nori, la mitad de delante del anillo, las apps, las notas a mano y un grano de papel por encima. Cada capa se mueve distinto con el ratón.
+**La escena, por capas:** el fondo de la identidad, «NORDAY» enorme detrás, el halo y la esfera, la mitad de atrás del anillo, Nori, la mitad de delante del anillo, las apps, las notas a mano y un grano de papel por encima. Cada capa se mueve distinto con el ratón.
 
 No es la web y no se publica. Se prueba con un servidor estático en la raíz del repo:
 

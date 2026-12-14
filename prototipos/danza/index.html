@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es" data-estilo="norday">
+<html lang="es" data-estilo="profundidad">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -44,17 +44,18 @@
 
     <div class="pie">
       <div>
-        <span class="pista" id="pista">Mueve el ratón: Nori te sigue con la mirada.</span>
+        <a class="boton" href="https://norday.app/web">Descargar Norday Habits</a>
+        <span class="pista" id="pista">En Google Play</span>
         <button id="giro" type="button" hidden>Mover con el móvil</button>
       </div>
       <div class="estilos" role="group" aria-label="Estilo de la página">
         <span>Estilo</span>
-        <button type="button" class="e-norday" data-estilo="norday" aria-pressed="true" aria-label="Norday"><i></i></button>
         <button type="button" class="e-dulce" data-estilo="dulce" aria-pressed="false" aria-label="Dulce"><i></i></button>
-        <button type="button" class="e-profundidad" data-estilo="profundidad" aria-pressed="false" aria-label="Profundidad"><i></i></button>
+        <button type="button" class="e-profundidad" data-estilo="profundidad" aria-pressed="true" aria-label="Profundidad"><i></i></button>
         <button type="button" class="e-neotokyo" data-estilo="neotokyo" aria-pressed="false" aria-label="Neotokyo+"><i></i></button>
       </div>
     </div>
+    <a class="bajar" href="#ideas" aria-label="Bajar"><span></span></a>
     <div class="grano" aria-hidden="true"></div>
   </section>
   <section class="debajo" id="ideas">
@@ -62,7 +63,7 @@
   </section>
 </main>
 <div class="cursor" id="cursor" aria-hidden="true"><span>Abrir</span></div>
-<svg width="0" height="0" aria-hidden="true" focusable="false"><filter id="lapiz" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="3.2"/></filter></svg>
+<svg width="0" height="0" aria-hidden="true" focusable="false"><filter id="lapiz" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="3.2"/></filter><filter id="acuarela" x="-8%" y="-8%" width="116%" height="116%"><feTurbulence type="fractalNoise" baseFrequency="0.012" numOctaves="3" seed="9"/><feDisplacementMap in="SourceGraphic" scale="16"/></filter></svg>
 <script src="../../rive.js"></script>
 <script src="nori-cria-riv.js"></script>
 <script src="fondos.js"></script>
