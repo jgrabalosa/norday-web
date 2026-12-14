@@ -23,11 +23,11 @@ Los números de los fondos son los del core (`fondo_estelar.dart`, `fondo_ciudad
 
 **La escena, por capas:** el fondo de la identidad, «NORDAY» enorme detrás, el halo y la esfera, la mitad de atrás del anillo, Nori, la mitad de delante del anillo, las apps, las notas a mano y un grano de papel por encima. Cada capa se mueve distinto con el ratón.
 
-**Al bajar** (`relato.css`, `agujero.js` y la parte de «la bajada» de `danza.js`): la escena se queda fija 3,55 pantallas y todo va ligado al scroll, así que al subir se deshace.
+**Al bajar** (`relato.css`, `agujeros-riv.js` y la parte de «la bajada» de `danza.js`): la escena se queda fija 3,55 pantallas y todo va ligado al scroll, así que al subir se deshace.
 
 | Pantallas bajadas | Qué pasa |
 |---|---|
-| 0 – 0,8 | Se va lo de arriba y se abre el agujero. **Profundidad:** un agujero negro con disco dorado (la mitad de delante pasa por delante de Nori); se traga la esfera, las apps y a Nori, que entra en espiral. **Neotokyo+:** un fallo de neón en el suelo, con un túnel dentro; las apps se apagan a saltos y Nori se hunde. Sale el huevo y el agujero se cierra |
+| 0 – 0,8 | Se va lo de arriba y se abre el agujero. **Profundidad:** un agujero negro de Rive, con su disco dorado girando (las órbitas de dentro, más deprisa), polvo, el anillo de fotones y la luz doblada por encima; la mitad de delante del disco pasa por delante de Nori; se traga la esfera, las apps y a Nori, que entra en espiral. **Neotokyo+:** un fallo de neón de Rive en el suelo, que se abre como una raja, con un túnel que baja sin fin y barras de fallo; las apps se apagan a saltos y Nori se hunde. Sale el huevo y el agujero se cierra |
 | 0,8 – 1,8 | El huevo se aparta para el texto «Al principio, Nori es un huevo»; contento, se balancea, y antes de abrirse tiembla |
 | 1,8 – 2,8 | Nace: el mismo Nori de cría de arriba (con chispas), con «Y un día sale del cascarón» |
 | 2,8 – | Nori adulto, el de Rive de la web de ahora (`nori-riv.js`, que se carga al pasar de 2,3): te mira y, a los 15 s quieto, se duerme. «Crece contigo» se queda |
@@ -41,6 +41,10 @@ python3 -m http.server 8000
 ```
 
 y abriendo `http://localhost:8000/prototipos/danza/`.
+
+## Cómo se rehacen los agujeros
+
+`python3 scripts/agujeros.py <carpeta>` escribe las cuatro escenas (`negro_atras`, `negro_delante`, `neon_atras` y `neon_delante`) para `riv_create` de rive-mcp-server 0.13.1. Cada agujero va en dos `.riv`, uno detrás de Nori y otro delante, con la máquina `Agujero` y dos entradas (0-100): `abierto`, que la mueve el scroll, y `fallo`. Los cuatro `.riv`, en base64, en `agujeros-riv.js` (`window.NORDAY_AGUJEROS`). Son unos 25 KB.
 
 ## Cómo se rehace Nori
 

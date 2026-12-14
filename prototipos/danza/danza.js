@@ -23,9 +23,9 @@
   const relato = $('relato'), huevo = $('huevo'), huevoImg = huevo.querySelector('img');
   const adulto = $('adulto'), lienzoAdulto = $('lienzoAdulto'), chispas = $('chispas'), bajar = $('bajar');
   const agAtras = $('agujeroAtras'), agDelante = $('agujeroDelante');
-  const ctxAtras = agAtras.getContext('2d'), ctxDelante = agDelante.getContext('2d');
   const pasos = [...document.querySelectorAll('.paso')];
   let adultoR = null, adultoIn = null, cargandoAdulto = false;
+  let agujero = null;
   const tituloEl = document.querySelector('.titulo'), pieIzq = document.querySelector('.pie > div'), estilosEl = document.querySelector('.estilos');
   const clamp = (v, a = -1, b = 1) => Math.max(a, Math.min(b, v));
   const mezcla = (a, b, t) => a + (b - a) * t;
@@ -100,7 +100,7 @@
     titulo.style.top = cabecera.offsetHeight + 4 + 'px';
     m.d = Math.min(window.devicePixelRatio || 1, 2);
     fondoLienzo.width = Math.round(W * m.d); fondoLienzo.height = Math.round(H * m.d);
-    [agAtras, agDelante].forEach((c) => { c.width = Math.round(W * m.d); c.height = Math.round(H * m.d); });
+    if (agujero) agujero.tam = 0;                                     // se vuelve a medir en paso()
     relato.style.height = Math.round(H * 4.55) + 'px';               // la escena se queda fija 3,55 pantallas
     const movil = W < 640; m.movil = movil;
     m.nh = movil ? clamp(Math.min(H * 0.3, W * 0.62), 170, 280) : clamp(H * 0.4, 200, 390);
@@ -125,6 +125,64 @@
   }
   addEventListener('resize', mide);
   mide();
+
+  /* ---------- Los agujeros, en Rive (agujeros-riv.js): uno detrás de Nori y otro delante ---------- */
+  const AGUJEROS = {
+    profundidad: { nombre: 'negro', W: 900, H: 900, ox: 450, oy: 450, radio: 110 },   // el agujero negro
+    neotokyo: { nombre: 'neon', W: 900, H: 700, ox: 450, oy: 400, radio: 300 }         // el fallo de neón
+  };
+  function montaAgujero() {
+    if (agujero && agujero.estilo === estilo) return;
+    if (agujero) agujero.partes.forEach((p) => { try { if (p.r) p.r.cleanup(); } catch (e) { /* nada */ } });
+    agujero = null;
+    const def = AGUJEROS[estilo];
+    if (!def || quieto || !window.rive || !window.NORDAY_AGUJEROS) return;
+    rive.RuntimeLoader.setWasmUrl('../../rive.wasm');
+    const a = { estilo, def, partes: [], tam: 0, corre: false };
+    [['atras', agAtras], ['delante', agDelante]].forEach(([parte, lienzoA]) => {
+      const p = { lienzo: lienzoA, r: null, in: null };
+      a.partes.push(p);
+      try {
+        const datos = Uint8Array.from(atob(window.NORDAY_AGUJEROS[`${def.nombre}_${parte}`]), (c) => c.charCodeAt(0)).buffer;
+        const r = new rive.Rive({
+          buffer: datos, canvas: lienzoA, stateMachines: 'Agujero', autoplay: false,
+          layout: new rive.Layout({ fit: rive.Fit.Contain, alignment: rive.Alignment.Center }),
+          onLoad: () => {
+            p.r = r; a.tam = 0; a.corre = false;
+            p.in = Object.fromEntries((r.stateMachineInputs('Agujero') || []).map((i) => [i.name, i]));
+          }
+        });
+      } catch (e) { /* sin agujero */ }
+    });
+    agujero = a;
+  }
+  function ponAgujero(abierto, fallo, cx, cy, neo) {
+    montaAgujero();
+    if (!agujero) return;
+    const { def, partes } = agujero;
+    const esc = (neo ? m.nw * 0.85 : m.nh * 0.36) / def.radio;
+    const cw = def.W * esc, ch = def.H * esc;
+    if (Math.abs(agujero.tam - cw) > 0.5) {
+      agujero.tam = cw;
+      const d = Math.min(window.devicePixelRatio || 1, 2);
+      partes.forEach((p) => {
+        p.lienzo.style.width = cw + 'px'; p.lienzo.style.height = ch + 'px';
+        p.lienzo.width = Math.round(cw * d); p.lienzo.height = Math.round(ch * d);
+        if (p.r) p.r.resizeToCanvas();
+      });
+    }
+    const ver = abierto > 0.002;
+    const mueve = `translate3d(${(cx - def.ox * esc).toFixed(1)}px, ${(cy - def.oy * esc).toFixed(1)}px, 0)`;
+    partes.forEach((p) => {
+      p.lienzo.style.transform = mueve;
+      p.lienzo.style.visibility = ver ? 'visible' : 'hidden';
+      if (p.in) {
+        if (p.in.abierto && Math.abs(p.in.abierto.value - abierto * 100) > 0.05) p.in.abierto.value = abierto * 100;
+        if (p.in.fallo && Math.abs(p.in.fallo.value - fallo * 100) > 0.5) p.in.fallo.value = fallo * 100;
+      }
+    });
+    if (ver !== agujero.corre) { agujero.corre = ver; partes.forEach((p) => { if (p.r) { if (ver) p.r.play(); else p.r.pause(); } }); }
+  }
 
   /* ---------- Nori adulto, en Rive: se carga cuando falta poco para verlo ---------- */
   function ajustaAdulto() {
@@ -522,13 +580,9 @@
       sombra.style.opacity = vis;
     } else sombra.style.opacity = '';
 
-    // el agujero
-    if (window.NordayAgujero) {
-      ctxAtras.setTransform(m.d, 0, 0, m.d, 0, 0); ctxDelante.setTransform(m.d, 0, 0, m.d, 0, 0);
-      const fallo = neo ? (((abre > 0.02 && abre < 0.98) || (cierra > 0.02 && cierra < 0.98)) ? 1 : (cae > 0 && cae < 1 ? 0.35 : 0)) : 0;
-      window.NordayAgujero.dibuja(ctxAtras, ctxDelante, m.W, m.H, ahora / 1000, estilo,
-        neo ? { x: m.cx, y: m.cy, r: m.nw * 0.85, abierto, fallo } : { x: m.cx, y: centroEsfera, r: m.nh * 0.36, abierto });
-    }
+    // el agujero (en Rive): en Neotokyo+, con fallos mientras se abre, se cierra o cae Nori
+    const fallo = neo ? (((abre > 0.02 && abre < 0.98) || (cierra > 0.02 && cierra < 0.98)) ? 1 : (cae > 0 && cae < 1 ? 0.45 : 0)) : 0;
+    ponAgujero(abierto, fallo, m.cx, neo ? m.cy : centroEsfera, neo);
 
     // los textos de la historia: pasan por delante, de uno en uno
     pasos.forEach((el, i) => {
