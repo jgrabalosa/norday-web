@@ -10,10 +10,10 @@
   /* ---------- Profundidad: el cielo ---------- */
   const r1 = azarCon(7);
   const estrellas = Array.from({ length: 104 }, (_, i) => ({
-    x: r1(), y: r1(), r: i < 44 ? 0.7 + r1() * 0.9 : 0.4 + r1() * 0.5, a: 0.35 + r1() * 0.55,
+    x: r1(), y: r1(), r: i < 44 ? 0.9 + r1() * 1.1 : 0.5 + r1() * 0.6, a: 0.55 + r1() * 0.45, col: ['#FFF4D6', '#FFE7A3', '#FFD36E', '#FFF9EC'][Math.floor(r1() * 4)],
     fase: r1(), ciclo: 3 + r1() * 4, capa: i < 44 ? 1 : 0.5
   }));
-  const destacadas = Array.from({ length: 6 }, () => ({ x: 0.06 + r1() * 0.88, y: 0.05 + r1() * 0.8, fase: r1(), ciclo: 4 + r1() * 3 }));
+  const destacadas = Array.from({ length: 9 }, () => ({ x: 0.06 + r1() * 0.88, y: 0.05 + r1() * 0.8, fase: r1(), ciclo: 4 + r1() * 3 }));
   const constelacion = [[0.74, 0.16], [0.79, 0.12], [0.85, 0.15], [0.88, 0.22], [0.82, 0.25]];
   let fugaz = { cuando: 6 + r1() * 6, x: 0, y: 0 };
   // la vía láctea: polvo de estrellas a lo largo de una banda en diagonal
@@ -33,32 +33,32 @@
     const bx0 = -0.1 * w, by0 = 0.95 * h, bx1 = 1.1 * w, by1 = 0.02 * h, nx = -(by1 - by0), ny = bx1 - bx0, nl = Math.hypot(nx, ny);
     c.save(); c.translate((bx0 + bx1) / 2 - sx * 8, (by0 + by1) / 2 - sy * 6); c.rotate(Math.atan2(by1 - by0, bx1 - bx0));
     const gb = c.createLinearGradient(0, -h * 0.16, 0, h * 0.16);
-    gb.addColorStop(0, 'rgba(120,150,230,0)'); gb.addColorStop(0.5, 'rgba(150,170,250,.15)'); gb.addColorStop(1, 'rgba(120,150,230,0)');
+    gb.addColorStop(0, 'rgba(120,150,230,0)'); gb.addColorStop(0.5, 'rgba(190,175,220,.14)'); gb.addColorStop(1, 'rgba(120,150,230,0)');
     c.fillStyle = gb; c.fillRect(-w, -h * 0.16, w * 2, h * 0.32); c.restore();
-    c.fillStyle = '#DDE6FF';
+    c.fillStyle = '#FFF1CF';
     for (const p of lactea) {
       const x = bx0 + (bx1 - bx0) * p.u + nx / nl * p.v * h - sx * 8, y = by0 + (by1 - by0) * p.u + ny / nl * p.v * h - sy * 6;
       c.globalAlpha = p.a; c.fillRect(x, y, p.r * 1.6, p.r * 1.6);
     }
     for (const e of estrellas) {
       const p = 0.75 + 0.25 * (0.5 + 0.5 * Math.sin((t / e.ciclo + e.fase) * Math.PI * 2));
-      c.globalAlpha = e.a * p; c.fillStyle = '#EEF2F6';
+      c.globalAlpha = e.a * p; c.fillStyle = e.col;
       c.beginPath(); c.arc(e.x * w - sx * 12 * e.capa, e.y * h - sy * 8 * e.capa, e.r, 0, 7); c.fill();
     }
     for (const d of destacadas) {
       const x = d.x * w - sx * 16, y = d.y * h - sy * 10;
       const p = 0.85 + 0.15 * Math.sin((t / d.ciclo + d.fase) * Math.PI * 2);
-      const g = c.createRadialGradient(x, y, 0, x, y, 10);
-      g.addColorStop(0, 'rgba(238,242,246,.35)'); g.addColorStop(1, 'rgba(238,242,246,0)');
-      c.globalAlpha = p; c.fillStyle = g; c.beginPath(); c.arc(x, y, 10, 0, 7); c.fill();
-      c.globalAlpha = 0.55 * p; c.strokeStyle = '#EEF2F6'; c.lineWidth = 0.8;
-      c.beginPath(); c.moveTo(x - 7, y); c.lineTo(x + 7, y); c.moveTo(x, y - 7); c.lineTo(x, y + 7); c.stroke();
-      c.globalAlpha = p; c.fillStyle = '#fff'; c.beginPath(); c.arc(x, y, 1.6, 0, 7); c.fill();
+      const g = c.createRadialGradient(x, y, 0, x, y, 14);
+      g.addColorStop(0, 'rgba(255,190,70,.6)'); g.addColorStop(1, 'rgba(255,176,32,0)');
+      c.globalAlpha = p; c.fillStyle = g; c.beginPath(); c.arc(x, y, 14, 0, 7); c.fill();
+      c.globalAlpha = 0.6 * p; c.strokeStyle = '#FFD36E'; c.lineWidth = 0.8;
+      c.beginPath(); c.moveTo(x - 9, y); c.lineTo(x + 9, y); c.moveTo(x, y - 9); c.lineTo(x, y + 9); c.stroke();
+      c.globalAlpha = p; c.fillStyle = '#FFF4D6'; c.beginPath(); c.arc(x, y, 1.7, 0, 7); c.fill();
     }
     // la constelación del día
-    c.globalAlpha = 0.28; c.strokeStyle = '#A3B3C9'; c.lineWidth = 0.8; c.beginPath();
+    c.globalAlpha = 0.35; c.strokeStyle = '#FFB020'; c.lineWidth = 0.8; c.beginPath();
     constelacion.forEach(([x, y], i) => { const px = x * w - sx * 16, py = y * h - sy * 10; i ? c.lineTo(px, py) : c.moveTo(px, py); });
-    c.stroke(); c.globalAlpha = 0.9; c.fillStyle = '#EEF2F6';
+    c.stroke(); c.globalAlpha = 0.95; c.fillStyle = '#FFD36E';
     constelacion.forEach(([x, y]) => { c.beginPath(); c.arc(x * w - sx * 16, y * h - sy * 10, 1.8, 0, 7); c.fill(); });
     // la estrella fugaz, cada 14 a 22 s
     if (t > fugaz.cuando + 0.9) { fugaz = { cuando: t + 14 + r1() * 8, x: 0.15 + r1() * 0.6, y: 0.05 + r1() * 0.25 }; }
@@ -66,7 +66,7 @@
     if (f >= 0 && f <= 1) {
       const x = (fugaz.x + f * 0.22) * w, y = (fugaz.y + f * 0.12) * h;
       const g = c.createLinearGradient(x, y, x - 70 * 0.88, y - 70 * 0.48);
-      g.addColorStop(0, 'rgba(255,255,255,.9)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+      g.addColorStop(0, 'rgba(255,236,170,.95)'); g.addColorStop(1, 'rgba(255,176,32,0)');
       c.globalAlpha = Math.sin(f * Math.PI); c.strokeStyle = g; c.lineWidth = 1.6;
       c.beginPath(); c.moveTo(x, y); c.lineTo(x - 70 * 0.88, y - 70 * 0.48); c.stroke();
     }
@@ -124,6 +124,17 @@
         c.fillStyle = '#160F28'; c.fillRect(x + ww / 2 - 0.6, y - 6, 1.2, 6);
       }
     }
+    // los coches voladores: dos luces que cruzan la ciudad de vez en cuando, con su estela
+    for (let k = 0; k < 3; k++) {
+      const periodo = 7 + k * 3.3, f = ((t + k * 2.7) % periodo) / periodo * 1.6 - 0.3;
+      if (f < -0.1 || f > 1.1) continue;
+      const dir = k % 2 ? -1 : 1, x = dir > 0 ? f * w : (1 - f) * w, y = cima + banda * (0.18 + k * 0.14) + dy;
+      const col = k === 1 ? '0,229,255' : '255,46,136';
+      const eg = c.createLinearGradient(x, y, x - dir * 120, y);
+      eg.addColorStop(0, `rgba(${col},.85)`); eg.addColorStop(1, `rgba(${col},0)`);
+      c.strokeStyle = eg; c.lineWidth = 2; c.beginPath(); c.moveTo(x, y); c.lineTo(x - dir * 120, y); c.stroke();
+      c.fillStyle = '#fff'; c.beginPath(); c.arc(x, y, 2, 0, 7); c.fill();
+    }
     // la bruma de abajo: que el texto del pie se lea sobre la ciudad
     g = c.createLinearGradient(0, base - 160, 0, base);
     g.addColorStop(0, 'rgba(9,6,20,0)'); g.addColorStop(1, 'rgba(9,6,20,.85)');
@@ -136,7 +147,8 @@
   /* ---------- Dulce: las burbujas a lápiz y los garabatos ---------- */
   const r3 = azarCon(11);
   const coloresDulce = ['#E53F80', '#E86A58', '#E0A325', '#B85E9F'];
-  const burbujas = Array.from({ length: 110 }, () => ({ x: r3(), y: r3() * 0.8, r: 6 + r3() * 22, s: r3() * 1000, col: coloresDulce[Math.floor(r3() * 4)] }));
+  const tintaBurbuja = ['#E53F80', '#E53F80', '#E53F80', '#E86A58', '#E0A325', '#B85E9F'];
+  const burbujas = Array.from({ length: 110 }, () => ({ x: r3(), y: r3() * 0.8, r: 6 + r3() * 22, s: r3() * 1000, col: tintaBurbuja[Math.floor(r3() * 6)] }));
   const flores = Array.from({ length: 7 }, (_, i) => ({ u: 0.06 + i * 0.145 + r3() * 0.04, col: coloresDulce[i % 4], t: 11 + r3() * 6 }));
   const hierbas = Array.from({ length: 70 }, () => ({ u: r3(), l: 6 + r3() * 10, g: (r3() - 0.5) * 0.6 }));
   const garabatos = [['estrella', 0.07, 0.12, 24, -0.3], ['corazon', 0.92, 0.06, 20, 0.25], ['espiral', 0.08, 0.45, 26, 0.6],
@@ -170,13 +182,13 @@
     c.strokeStyle = 'rgba(126,58,103,.06)'; c.lineWidth = 1;
     for (let y = 36; y < h; y += 36) { c.beginPath(); c.moveTo(0, y - sy * 4); c.lineTo(w, y - sy * 4); c.stroke(); }
     c.lineCap = 'round'; c.lineJoin = 'round';
-    const visibles = Math.floor(110 * 0.8 * intro);
+    const visibles = Math.floor(110 * 0.4 * intro);   // menos que en la app: aquí hay mucho más dibujo
     for (let i = 0; i < visibles; i++) {
       const b = burbujas[i];
       c.strokeStyle = b.col;
       const x = b.x * w - sx * 14, y = b.y * h - sy * 10 + Math.sin(t * 0.4 + b.s) * 3;
       const pts = []; for (let k = 0; k <= 26; k++) { const a = k / 26 * Math.PI * 2; pts.push([x + Math.cos(a) * b.r, y + Math.sin(a) * b.r]); }
-      c.globalAlpha = 0.2; trazoLapiz(c, pts, true, b.s, 1.7);
+      c.globalAlpha = 0.17; trazoLapiz(c, pts, true, b.s, 1.6);
     }
     // el sol, arriba a la derecha
     const solx = w * 0.88 - sx * 16, soly = h * 0.2 - sy * 10, solr = Math.min(w, h) * 0.05;

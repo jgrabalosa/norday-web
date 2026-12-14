@@ -118,8 +118,8 @@ body>svg[width="0"]{position:absolute}
   background:conic-gradient(from 220deg,rgba(39,199,111,.9),transparent 30%,transparent 70%,rgba(39,199,111,.9));
   -webkit-mask:radial-gradient(closest-side,transparent 92%,#000 94%);mask:radial-gradient(closest-side,transparent 92%,#000 94%)}
 
-/* ===== Dulce, un paso más: acuarela, cinta washi y subrayado a lápiz ===== */
-:root[data-estilo=dulce] .esfera{filter:url(#acuarela);
+/* ===== Dulce, un paso más: lápices de colores, cinta washi y subrayado a lápiz ===== */
+:root[data-estilo=dulce] .esfera{
   background:radial-gradient(circle at 35% 30%,#FFF8FB 0%,rgba(255,224,236,.95) 40%,rgba(255,185,211,.9) 70%,rgba(255,159,194,.75) 100%),
              radial-gradient(circle at 70% 75%,rgba(242,193,78,.35),transparent 45%)}
 :root[data-estilo=dulce] .planeta .nombre{position:relative}
@@ -127,3 +127,16 @@ body>svg[width="0"]{position:absolute}
   background:repeating-linear-gradient(90deg,rgba(255,111,165,.55) 0 5px,rgba(255,255,255,.55) 5px 10px);opacity:.85}
 :root[data-estilo=dulce] .ficha::before{content:"";position:absolute;left:50%;top:-10px;width:70px;height:18px;margin-left:-35px;transform:rotate(-3deg);
   background:repeating-linear-gradient(90deg,rgba(242,193,78,.6) 0 6px,rgba(255,255,255,.6) 6px 12px)}
+
+/* La luz que recorre el anillo: solo en Neotokyo+ */
+.anillo .luz{display:none;fill:none}
+:root[data-estilo=neotokyo] .anillo.delante .luz{display:block;stroke:#00E5FF;stroke-width:3;stroke-linecap:round;stroke-dasharray:28 520;filter:drop-shadow(0 0 6px #00E5FF);animation:luzAnillo 4s linear infinite}
+@keyframes luzAnillo{to{stroke-dashoffset:-548}}
+/* El neón de las marcas parpadea de vez en cuando */
+:root[data-estilo=neotokyo] .escena.lista .titulo h1 .m1{animation:marcar .8s .35s cubic-bezier(.2,.8,.2,1) both,neon 7s 2s infinite}
+@keyframes neon{0%,93%,100%{opacity:1}94%{opacity:.35}95%{opacity:1}96.5%{opacity:.5}97.5%{opacity:1}}
+@media (prefers-reduced-motion:reduce){:root[data-estilo=neotokyo] .anillo.delante .luz{animation:none}}
+
+/* Dulce: la sombra de Nori, sombreada a rayas como en un dibujo */
+:root[data-estilo=dulce] .sombra{background:repeating-linear-gradient(-30deg,rgba(126,58,103,.28) 0 1.5px,transparent 1.5px 6px);
+  -webkit-mask:radial-gradient(closest-side,#000 55%,transparent);mask:radial-gradient(closest-side,#000 55%,transparent)}
