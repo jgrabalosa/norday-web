@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-estilo="norday">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -10,6 +10,7 @@
 <main>
   <section class="escena" id="escena" aria-labelledby="t-escena">
     <div class="cielo" aria-hidden="true"></div>
+    <div id="fondo" aria-hidden="true"></div>
     <header class="arriba">
       <a class="marca" href="index.html">Norday</a>
       <nav class="menu" aria-label="Principal">
@@ -19,30 +20,46 @@
       </nav>
     </header>
 
-    <div class="titulo arriba-t">
-      <h1 id="t-escena">Hábitos sin presión, <span>con ideas de libros y con Nori.</span></h1>
+    <div class="titulo">
+      <h1 id="t-escena">Hábitos sin presión, <mark class="m1">con ideas de libros</mark> <mark class="m2">y con Nori.</mark></h1>
     </div>
 
     <div class="escenario" id="escenario">
+      <div class="palabra" id="palabra" aria-hidden="true">NORDAY</div>
+      <div class="halo" id="halo" aria-hidden="true"></div>
       <div class="esfera" id="esfera" aria-hidden="true"></div>
-      <svg class="anillo" id="anillo" aria-hidden="true"><ellipse id="elipse" cx="0" cy="0" rx="10" ry="4"/></svg>
+      <svg class="anillo atras" id="anilloAtras" aria-hidden="true"><path class="brillo"/><path class="linea"/></svg>
       <div class="sombra" id="sombra" aria-hidden="true"></div>
       <div class="nori" id="nori">
         <canvas id="lienzo" width="560" height="720" role="img" aria-label="Nori, la mascota de Norday, te mira"></canvas>
       </div>
+      <svg class="anillo delante" id="anilloDelante" aria-hidden="true"><path class="brillo"/><path class="linea"/></svg>
       <nav id="apps" aria-label="Las apps de Norday"></nav>
+      <p class="nota nota-nori" id="notaNori" aria-hidden="true"><svg viewBox="0 0 56 40"><path d="M54 6 C40 2 22 8 10 30 M10 30 L8 18 M10 30 L21 25"/></svg>Este es Nori.<br>Te está mirando.</p>
+      <p class="nota nota-apps" id="notaApps" aria-hidden="true"><svg viewBox="0 0 50 44"><path d="M4 42 C8 26 22 10 44 4 M44 4 L32 3 M44 4 L39 15"/></svg>Toca una app<br>para conocerla</p>
       <div class="ficha" id="ficha" aria-hidden="true"><b></b><small></small><span></span></div>
     </div>
 
     <div class="pie">
-      <span id="pista">Mueve el ratón: Nori te sigue con la mirada.</span>
-      <button id="giro" type="button" hidden>Mover con el móvil</button>
+      <div>
+        <span class="pista" id="pista">Mueve el ratón: Nori te sigue con la mirada.</span>
+        <button id="giro" type="button" hidden>Mover con el móvil</button>
+      </div>
+      <div class="estilos" role="group" aria-label="Estilo de la página">
+        <span>Estilo</span>
+        <button type="button" class="e-norday" data-estilo="norday" aria-pressed="true" aria-label="Norday"><i></i></button>
+        <button type="button" class="e-dulce" data-estilo="dulce" aria-pressed="false" aria-label="Dulce"><i></i></button>
+        <button type="button" class="e-profundidad" data-estilo="profundidad" aria-pressed="false" aria-label="Profundidad"><i></i></button>
+        <button type="button" class="e-neotokyo" data-estilo="neotokyo" aria-pressed="false" aria-label="Neotokyo+"><i></i></button>
+      </div>
     </div>
+    <div class="grano" aria-hidden="true"></div>
   </section>
   <section class="debajo" id="ideas">
     <p>Aquí abajo vendrá lo demás de la web. Este prototipo es solo la primera pantalla.</p>
   </section>
 </main>
+<div class="cursor" id="cursor" aria-hidden="true"><span>Abrir</span></div>
 <script src="../../rive.js"></script>
 <script src="nori-cria-riv.js"></script>
 <script src="danza.js"></script>

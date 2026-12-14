@@ -11,6 +11,10 @@ La primera pantalla de la web: Nori de cría en el centro y las apps girando a s
 
 Las apps salen de `APPS`, al principio de `danza.js`: añadir una es añadir una línea.
 
+**Cuatro estilos** (abajo a la derecha): Norday, de día, y los colores de las tres identidades de la app (Dulce, Profundidad y Neotokyo+). Se recuerda el último elegido en ese navegador.
+
+**La escena, por capas:** el cielo (con nubes de día y estrellas de noche), «NORDAY» enorme detrás, el halo y la esfera, la mitad de atrás del anillo, Nori, la mitad de delante del anillo, las apps, las notas a mano y un grano de papel por encima. Cada capa se mueve distinto con el ratón.
+
 No es la web y no se publica. Se prueba con un servidor estático en la raíz del repo:
 
 ```
