@@ -1,6 +1,6 @@
 /* Las secciones de abajo: titulares que se iluminan, el bento de las apps (con su demo, el reloj de Focus
    y el libro de Ideas), la constancia día a día, la galería que se abre como una baraja y corre de lado,
-   la firma, Nori adulto que mira, el cierre con Nori que celebra y el NORDAY gigante del pie. */
+   la firma, Nori adulto que mira, el cierre con Nori que celebra y el pie con la órbita pequeña (Nori dormido y las apps girando). */
 (() => {
   'use strict';
   const $ = (id) => document.getElementById(id);
@@ -38,7 +38,7 @@
     if (quieto || !('IntersectionObserver' in window)) { hacer(true); return; }
     new IntersectionObserver((es) => es.forEach((e) => hacer(e.isIntersecting)), { rootMargin: margen }).observe(el);
   };
-  document.querySelectorAll('.ilumina, .firma, .gigante, .c-ideas').forEach((el) => alVer(el, (si) => { if (si) el.classList.add('ve'); }));
+  document.querySelectorAll('.ilumina, .firma, .c-ideas').forEach((el) => alVer(el, (si) => { if (si) el.classList.add('ve'); }));
 
   // Chispas, como las de la historia (los estilos son los de .chispas)
   function chispas(caja, x, y, n = 10) {
@@ -280,4 +280,50 @@
       });
     }
   }
+
+  /* ---------- El pie: la órbita pequeña. Las apps giran alrededor de Nori dormido;
+     al pasar por una (o con el teclado), la órbita se para y Nori se despierta a mirarla. ---------- */
+  const pOrbita = $('pieOrbita');
+  if (pOrbita) {
+    const lunas = [...pOrbita.querySelectorAll('.p-luna')], pNori = $('pieNori').querySelector('img');
+    const RX = 150, RY = 42, GIRO = -10 * Math.PI / 180, VUELTA = 26000;
+    const cos = Math.cos(GIRO), sin = Math.sin(GIRO);
+    let fase = 0, antes = 0, parada = false, visible = false;
+    const coloca = () => lunas.forEach((l, i) => {
+      const a = fase + i * (Math.PI * 2 / lunas.length), x = RX * Math.cos(a), y = RY * Math.sin(a);
+      const delante = Math.sin(a), esc = 0.82 + 0.26 * (delante + 1) / 2;
+      l.style.transform = `translate(${(150 + x * cos - y * sin).toFixed(1)}px, ${(150 + x * sin + y * cos).toFixed(1)}px) scale(${esc.toFixed(3)})`;
+      l.style.zIndex = delante > 0 ? 5 : 1;
+      l.style.opacity = delante > 0 ? 1 : (0.75 + 0.25 * (1 + delante)).toFixed(2);
+    });
+    const vuelta = (t) => {
+      if (!visible) { antes = 0; return; }
+      if (antes && !parada) fase += ((t - antes) / VUELTA) * Math.PI * 2;
+      antes = t; coloca(); requestAnimationFrame(vuelta);
+    };
+    const despierta = (si) => {
+      parada = si; pOrbita.classList.toggle('despierto', si);
+      pNori.src = `../../img/nori-cria-${si ? 'sonriente' : 'dormido'}.webp`;
+      pNori.alt = si ? 'Nori, despierto' : 'Nori, dormido';
+    };
+    lunas.forEach((l) => {
+      l.addEventListener('pointerenter', () => despierta(true));
+      l.addEventListener('pointerleave', () => despierta(false));
+      l.addEventListener('focus', () => despierta(true));
+      l.addEventListener('blur', () => despierta(false));
+    });
+    if (!quieto) {
+      fase = 0.6; coloca();
+      alVer(pOrbita, (si) => { const era = visible; visible = si; if (si && !era) requestAnimationFrame(vuelta); }, '0px');
+    }
+  }
+
+  /* ---------- «Volver arriba con Nori»: un salto arriba del todo; la caída se deshace y Nori sale del agujero ---------- */
+  const pieArriba = $('pieArriba');
+  if (pieArriba) pieArriba.addEventListener('click', (e) => {
+    e.preventDefault();
+    scrollTo({ top: 0, behavior: 'instant' });
+    const marca = document.querySelector('.arriba .marca');
+    if (marca) marca.focus({ preventScroll: true });
+  });
 })();

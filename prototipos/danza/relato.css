@@ -149,18 +149,6 @@
 .insignia:hover{transform:translateY(-3px)}
 .insignia img{height:60px;width:auto;display:block}
 
-/* El pie */
-.pie-web{background:var(--bg2);color:var(--suave);padding:64px 24px 30px;font-size:15px}
-.pie-web .cols{max-width:1160px;margin:0 auto;display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:36px}
-.pie-web .marca{font-size:26px;text-decoration:none;color:var(--tinta)}
-.pie-web .lema{margin:10px 0 0;max-width:30ch}
-.pie-web h3{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--tinta);margin:6px 0 14px}
-.pie-web ul{list-style:none;margin:0;padding:0;display:grid;gap:9px}
-.pie-web ul a{text-decoration:none}
-.pie-web ul a:hover{color:var(--tinta)}
-.pie-web .ultima{max-width:1160px;margin:48px auto 0;padding-top:22px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
-  border-top:1px solid color-mix(in srgb,var(--tinta) 10%,transparent);font-size:13px}
-
 /* Aparecer al llegar */
 .aparece{opacity:0;transform:translateY(30px);transition:opacity .9s cubic-bezier(.2,.8,.2,1),transform .9s cubic-bezier(.2,.8,.2,1)}
 .aparece.ve{opacity:1;transform:none}
@@ -190,7 +178,7 @@
 :root[data-estilo=profundidad] .pie-web{background:#050A14}
 
 /* ================= Neotokyo+ ================= */
-:root[data-estilo=neotokyo] :is(.paso h2,.banda h2,.tarjeta h3,.pie-web .marca,.etq,.paso::before,.paso .fase-txt,.pie-web h3,.enlace,.antes-despues figcaption){
+:root[data-estilo=neotokyo] :is(.paso h2,.banda h2,.tarjeta h3,.pie-web .marca,.etq,.paso::before,.paso .fase-txt,.enlace,.antes-despues figcaption){
   font-family:"Chakra Petch",system-ui,sans-serif;font-weight:600;text-transform:uppercase;letter-spacing:.08em}
 :root[data-estilo=neotokyo] .paso h2{font-size:clamp(24px,2.5vw,36px);line-height:1.15}
 :root[data-estilo=neotokyo] .banda h2{font-size:clamp(26px,3.3vw,44px);line-height:1.15}
@@ -233,8 +221,6 @@
   .quim .acciones{justify-content:center}
   .galeria{grid-template-columns:repeat(2,1fr);gap:14px}
   .antes-despues .figura{height:130px}
-  .pie-web .cols{grid-template-columns:1fr 1fr}
-  .pie-web .cols>div:first-child{grid-column:1/-1}
 }
 
 @media (prefers-reduced-motion:reduce){
