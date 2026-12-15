@@ -74,7 +74,7 @@
       const n = botones.filter((b) => b.getAttribute('aria-pressed') === 'true').length;
       demoXp.style.transform = `scaleX(${(0.12 + n * 0.29).toFixed(2)})`;
       demoNori.src = `../../img/nori-cria-${n === 3 ? 'exultante' : n === 0 ? 'sonriente' : 'sonriente'}.webp`;
-      demoPista.textContent = n === 3 ? '¡Todo hecho por hoy!' : n === 0 ? 'Tócalos: es como en la app' : `Llevas ${n} de 3`;
+      demoPista.textContent = n === 3 ? '¡Todo hecho por hoy!' : n === 0 ? 'Tócalos para marcarlos' : `Llevas ${n} de 3`;
     };
     botones.forEach((b) => b.addEventListener('click', () => {
       const si = b.getAttribute('aria-pressed') !== 'true';
@@ -136,7 +136,7 @@
         nori.src = quiere;
         if (cara === 'exultante') { nori.classList.remove('salta'); void nori.offsetWidth; nori.classList.add('salta'); }
       }
-      dice.textContent = FALTA.has(d) ? 'Si te vas unos días…' : (d === 9 || d === 10) ? '…cuando vuelves, se alegra' : `Día ${d}`;
+      dice.textContent = FALTA.has(d) ? 'Si faltas unos días, Nori se pone triste…' : (d === 9 || d === 10) ? '…y cuando vuelves, se alegra' : `Día ${d}`;
       cpDia.textContent = d;
       antes = d;
     };

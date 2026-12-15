@@ -461,12 +461,12 @@
       marcas = [u >= 1.0, u >= 1.2, u >= 1.4];
       const n = marcas.filter(Boolean).length;
       xp = u >= 1.6 ? 1 : 0.1 + n * 0.25; ritmo = 0.8; nivel = 'Nivel 1'; img = 'huevo-sonriente';
-      aviso = u >= 1.6 ? '¡Algo se mueve!' : n === 3 ? '¡Bien! Nori gana experiencia' : 'Marca lo que has hecho hoy';
+      aviso = u >= 1.6 ? '¡El huevo se mueve!' : n === 3 ? '¡Bien! Nori gana experiencia' : 'Marca lo que has hecho hoy';
     } else if (u < 2.8) {                             // unas semanas después: un día sin marcar no rompe nada
       const dia = u >= 2.05, vuelve = u >= 2.45;
       marcas = [vuelve, false, false];
       xp = vuelve ? 0.32 : 0.22; ritmo = !dia ? 0.84 : vuelve ? 0.72 : 0.62; nivel = 'Nivel 2'; img = 'cria-sonriente';
-      aviso = !dia ? '¡Nori ha salido del cascarón!' : vuelve ? 'Nori te esperaba' : 'Ayer no marcaste. No pasa nada';
+      aviso = !dia ? '¡Nori ha salido del cascarón!' : vuelve ? 'Has vuelto. Nori te esperaba' : 'Ayer no marcaste. Tu progreso sigue aquí';
     } else {                                          // contigo
       marcas = [true, true, true]; xp = 0.6; ritmo = 0.92; nivel = 'Nivel 12'; img = 'adulto-sonriente';
       aviso = '¡Todo hecho por hoy!';
