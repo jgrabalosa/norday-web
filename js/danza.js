@@ -864,8 +864,9 @@
       s.el.style.opacity = salida((t - 600) / 1500);
     });
 
-    // el fondo de la identidad (cielo, ciudad o burbujas), en su lienzo
-    if (window.NordayFondos) {
+    // el fondo de la identidad (cielo, ciudad o burbujas), en su lienzo; solo mientras se ve la escena,
+    // que al bajar a «Una familia de apps» ya ha subido entera y el fondo queda fuera (15-dic)
+    if (window.NordayFondos && escena.getBoundingClientRect().bottom > 0) {
       fondoCtx.setTransform(m.d, 0, 0, m.d, 0, 0);
       const introFondo = quieto ? 1 : salida((ahora - estiloDesde - 200) / 2600);
       window.NordayFondos.dibuja(fondoCtx, m.W, m.H, (quieto ? 0 : ahora) / 1000, estilo, sx, sy, introFondo);

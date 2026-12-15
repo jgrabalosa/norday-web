@@ -19,27 +19,64 @@
   // la vía láctea: polvo de estrellas a lo largo de una banda en diagonal
   const gauss = () => (r1() + r1() + r1() - 1.5) / 1.5;
   const lactea = Array.from({ length: 700 }, () => { const u = r1(); return { u, v: gauss() * 0.08, r: 0.3 + r1() * 0.7, a: 0.2 + r1() * 0.55 }; });
-  function cielo(c, w, h, t, sx, sy) {
-    c.fillStyle = '#070D19'; c.fillRect(0, 0, w, h);
+  /* Lo que no cambia de un fotograma a otro (el fondo con las nebulosas y la vía láctea, y el planeta con su
+     resplandor) se pinta una vez en dos lienzos aparte y en cada fotograma solo se coloca, con su paralaje.
+     Así el móvil no repite cada vez cientos de trazos, degradados a pantalla completa y el desenfoque del
+     planeta, que es lo más caro (15-dic). Lo que se mueve (las estrellas que parpadean, las destacadas,
+     la constelación y la fugaz) se sigue dibujando en cada fotograma, igual que antes. */
+  const MARGEN = 24;                                   // px de más por cada lado, para el paralaje (como mucho 20)
+  let capas = null;
+  function lienzoAparte(an, al, d) {
+    const k = document.createElement('canvas');
+    k.width = Math.ceil(an * d); k.height = Math.ceil(al * d);
+    const x = k.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0);
+    return [k, x];
+  }
+  function preparaCielo(w, h, d) {
+    const an = w + MARGEN * 2, al = h + MARGEN * 2;
+    // el fondo lejano: el color, las tres nebulosas, la banda de la vía láctea y su polvo
+    const [lejos, c] = lienzoAparte(an, al, d);
+    c.translate(MARGEN, MARGEN);
+    c.fillStyle = '#070D19'; c.fillRect(-MARGEN, -MARGEN, an, al);
     const neb = (x, y, rad, col, a) => {
       const g = c.createRadialGradient(x, y, 0, x, y, rad);
       g.addColorStop(0, col.replace('A', a)); g.addColorStop(1, col.replace('A', 0));
-      c.fillStyle = g; c.fillRect(0, 0, w, h);
+      c.fillStyle = g; c.fillRect(-MARGEN, -MARGEN, an, al);
     };
-    neb(w * 0.22 - sx * 10, h * 0.32 - sy * 8, w * 0.42, 'rgba(64,96,170,A)', 0.2);
-    neb(w * 0.82 - sx * 14, h * 0.12 - sy * 8, w * 0.35, 'rgba(58,91,208,A)', 0.18);
-    neb(w * 0.62 - sx * 8, h * 0.78 - sy * 6, w * 0.4, 'rgba(91,75,196,A)', 0.18);
-    // la banda de la vía láctea (de abajo a la izquierda a arriba a la derecha)
+    neb(w * 0.22, h * 0.32, w * 0.42, 'rgba(64,96,170,A)', 0.2);
+    neb(w * 0.82, h * 0.12, w * 0.35, 'rgba(58,91,208,A)', 0.18);
+    neb(w * 0.62, h * 0.78, w * 0.4, 'rgba(91,75,196,A)', 0.18);
     const bx0 = -0.1 * w, by0 = 0.95 * h, bx1 = 1.1 * w, by1 = 0.02 * h, nx = -(by1 - by0), ny = bx1 - bx0, nl = Math.hypot(nx, ny);
-    c.save(); c.translate((bx0 + bx1) / 2 - sx * 8, (by0 + by1) / 2 - sy * 6); c.rotate(Math.atan2(by1 - by0, bx1 - bx0));
+    c.save(); c.translate((bx0 + bx1) / 2, (by0 + by1) / 2); c.rotate(Math.atan2(by1 - by0, bx1 - bx0));
     const gb = c.createLinearGradient(0, -h * 0.16, 0, h * 0.16);
     gb.addColorStop(0, 'rgba(120,150,230,0)'); gb.addColorStop(0.5, 'rgba(190,175,220,.14)'); gb.addColorStop(1, 'rgba(120,150,230,0)');
     c.fillStyle = gb; c.fillRect(-w, -h * 0.16, w * 2, h * 0.32); c.restore();
     c.fillStyle = '#FFF1CF';
     for (const p of lactea) {
-      const x = bx0 + (bx1 - bx0) * p.u + nx / nl * p.v * h - sx * 8, y = by0 + (by1 - by0) * p.u + ny / nl * p.v * h - sy * 6;
+      const x = bx0 + (bx1 - bx0) * p.u + nx / nl * p.v * h, y = by0 + (by1 - by0) * p.u + ny / nl * p.v * h;
       c.globalAlpha = p.a; c.fillRect(x, y, p.r * 1.6, p.r * 1.6);
     }
+    c.globalAlpha = 1;
+    // el planeta: solo la franja de abajo, donde asoma su horizonte
+    const R = w * 1.6, cima = h * 0.9 - 90, alP = h - cima + MARGEN * 2;
+    const [planeta, cp] = lienzoAparte(an, alP, d);
+    cp.translate(MARGEN, MARGEN - cima);
+    const cxp = w * 0.5, cyp = h * 0.9 + R;
+    const gp = cp.createRadialGradient(cxp, cyp - R * 0.2, R * 0.6, cxp, cyp, R);
+    gp.addColorStop(0, '#0B1424'); gp.addColorStop(1, '#101B2F');
+    cp.fillStyle = gp; cp.beginPath(); cp.arc(cxp, cyp, R, 0, 7); cp.fill();
+    cp.save(); cp.shadowColor = 'rgba(39,199,111,.9)'; cp.shadowBlur = 30;
+    cp.strokeStyle = 'rgba(39,199,111,.55)'; cp.lineWidth = 2; cp.beginPath(); cp.arc(cxp, cyp, R, Math.PI * 1.2, Math.PI * 1.8); cp.stroke();
+    cp.shadowColor = 'rgba(120,160,255,.8)'; cp.strokeStyle = 'rgba(160,190,255,.25)'; cp.lineWidth = 6; cp.beginPath(); cp.arc(cxp, cyp, R + 4, Math.PI * 1.25, Math.PI * 1.75); cp.stroke();
+    cp.restore();
+    capas = { w, h, d, lejos, planeta, cima, an, al, alP };
+  }
+  function cielo(c, w, h, t, sx, sy) {
+    const d = c.getTransform().a || 1;
+    if (!capas || capas.w !== w || capas.h !== h || capas.d !== d) preparaCielo(w, h, d);
+    // el fondo lejano, con el paralaje medio de lo que lleva (nebulosas de 8 a 14 px; la vía láctea, 8)
+    c.globalAlpha = 1;
+    c.drawImage(capas.lejos, -MARGEN - sx * 10, -MARGEN - sy * 7, capas.an, capas.al);
     for (const e of estrellas) {
       const p = 0.75 + 0.25 * (0.5 + 0.5 * Math.sin((t / e.ciclo + e.fase) * Math.PI * 2));
       c.globalAlpha = e.a * p; c.fillStyle = e.col;
@@ -70,16 +107,9 @@
       c.globalAlpha = Math.sin(f * Math.PI); c.strokeStyle = g; c.lineWidth = 1.6;
       c.beginPath(); c.moveTo(x, y); c.lineTo(x - 70 * 0.88, y - 70 * 0.48); c.stroke();
     }
-    // el horizonte de un planeta, abajo, con su atmósfera verde
-    const R = w * 1.6, cxp = w * 0.5 - sx * 20, cyp = h * 0.9 + R - sy * 10;
-    let gp = c.createRadialGradient(cxp, cyp - R * 0.2, R * 0.6, cxp, cyp, R);
-    gp.addColorStop(0, '#0B1424'); gp.addColorStop(1, '#101B2F');
-    c.globalAlpha = 1; c.fillStyle = gp; c.beginPath(); c.arc(cxp, cyp, R, 0, 7); c.fill();
-    c.save(); c.shadowColor = 'rgba(39,199,111,.9)'; c.shadowBlur = 30;
-    c.strokeStyle = 'rgba(39,199,111,.55)'; c.lineWidth = 2; c.beginPath(); c.arc(cxp, cyp, R, Math.PI * 1.2, Math.PI * 1.8); c.stroke();
-    c.shadowColor = 'rgba(120,160,255,.8)'; c.strokeStyle = 'rgba(160,190,255,.25)'; c.lineWidth = 6; c.beginPath(); c.arc(cxp, cyp, R + 4, Math.PI * 1.25, Math.PI * 1.75); c.stroke();
-    c.restore();
+    // el horizonte del planeta, ya pintado, con su paralaje (20 y 10)
     c.globalAlpha = 1;
+    c.drawImage(capas.planeta, -MARGEN - sx * 20, capas.cima - MARGEN - sy * 10, capas.an, capas.alP);
   }
 
   /* ---------- Neotokyo+: la ciudad ---------- */
