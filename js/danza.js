@@ -101,10 +101,18 @@
   /* ---------- Medidas: se recalculan al cambiar el tamaño ---------- */
   const m = {};
   let nori = null;
+  // Los lienzos de Rive, como mucho a 1,5 veces su tamaño (15-dic). Este Rive (canvas-lite) copia las partes
+  // que se deforman de la tarjeta gráfica al lienzo en cada fotograma; a 3 veces, en un móvil, iba a tirones.
+  const DENSIDAD_RIVE = 1.5;
+  const densidadRive = () => Math.min(window.devicePixelRatio || 1, DENSIDAD_RIVE);
+  // Y cada Rive solo trabaja mientras se ve
+  const corriendo = new WeakMap();
+  function corre(r, ver) { if (!r || corriendo.get(r) === ver) return; corriendo.set(r, ver); if (ver) r.play(); else r.pause(); }
+  const seMuestra = (el) => (el.style.opacity === '' ? 1 : +el.style.opacity) > 0.01;
   function ajustaLienzo() {
     // A la resolución real de la pantalla (resizeDrawingSurfaceToCanvas mide con la transformación
     // de la entrada, a media escala, y Nori salía borroso).
-    const d = Math.min(window.devicePixelRatio || 1, 3);
+    const d = densidadRive();
     const w = Math.round(m.nw * d), h = Math.round(m.nh * d);
     if (lienzo.width !== w || lienzo.height !== h) { lienzo.width = w; lienzo.height = h; }
     if (nori) nori.resizeToCanvas();
@@ -134,7 +142,7 @@
     huevo.style.width = m.ew + 'px'; huevo.style.height = m.eh + 'px';
     adulto.style.width = m.aw + 'px'; adulto.style.height = m.ah + 'px';
     eclosionC.style.width = m.ew + 'px'; eclosionC.style.height = m.eh + 'px';
-    { const d = Math.min(window.devicePixelRatio || 1, 2); eclosionC.width = Math.round(m.ew * d); eclosionC.height = Math.round(m.eh * d); if (eclosionR) eclosionR.resizeToCanvas(); }
+    { const d = densidadRive(); eclosionC.width = Math.round(m.ew * d); eclosionC.height = Math.round(m.eh * d); if (eclosionR) eclosionR.resizeToCanvas(); }
     ajustaAdulto();
     esfera.style.width = esfera.style.height = m.esfera + 'px';
     halo.style.width = halo.style.height = m.esfera * 1.7 + 'px';
@@ -189,7 +197,7 @@
     const cw = def.W * esc, ch = def.H * esc;
     if (Math.abs(agujero.tam - cw) > 0.5) {
       agujero.tam = cw;
-      const d = Math.min(window.devicePixelRatio || 1, 2);
+      const d = densidadRive();
       partes.forEach((p) => {
         p.lienzo.style.width = cw + 'px'; p.lienzo.style.height = ch + 'px';
         p.lienzo.width = Math.round(cw * d); p.lienzo.height = Math.round(ch * d);
@@ -234,7 +242,7 @@
 
   /* ---------- Nori adulto, en Rive: se carga cuando falta poco para verlo ---------- */
   function ajustaAdulto() {
-    const d = Math.min(window.devicePixelRatio || 1, 3);
+    const d = densidadRive();
     const w = Math.round(m.aw * d), h = Math.round(m.ah * d);
     if (lienzoAdulto.width !== w || lienzoAdulto.height !== h) { lienzoAdulto.width = w; lienzoAdulto.height = h; }
     if (adultoR) adultoR.resizeToCanvas();
@@ -584,7 +592,7 @@
     const seVe = cajaRelato.bottom >= 0;
     if (seVe !== relatoVisto) {                       // fuera de la vista, los Rive de arriba descansan
       relatoVisto = seVe;
-      [nori, adultoR, eclosionR].forEach((r) => { if (r) { if (seVe) r.play(); else r.pause(); } });
+      if (!seVe) [nori, adultoR, eclosionR].forEach((r) => corre(r, false));   // al volver, los despierta paso()
     }
     if (!seVe) { if (!quieto) requestAnimationFrame(paso); return; }   // ya no se ve
     const u = Math.max(0, -cajaRelato.top / m.H);
@@ -810,6 +818,11 @@
       adulto.style.opacity = 1;
       miraAdulto(ahora, P.x, P.y - m.ah * (1 - 0.444));
     } else adulto.style.opacity = 0;
+    // cada Nori de Rive, en marcha solo si se ve: la escena en pantalla y él a la vista
+    const escenaVe = escena.getBoundingClientRect().bottom > 0;
+    corre(nori, escenaVe && seMuestra(noriCaja));
+    corre(eclosionR, escenaVe && seMuestra(eclosionC));
+    corre(adultoR, escenaVe && seMuestra(adulto));
     caraPos.x = caraX; caraPos.y = caraY;
 
     // la sombra, bajo quien esté
@@ -866,7 +879,7 @@
 
     // el fondo de la identidad (cielo, ciudad o burbujas), en su lienzo; solo mientras se ve la escena,
     // que al bajar a «Una familia de apps» ya ha subido entera y el fondo queda fuera (15-dic)
-    if (window.NordayFondos && escena.getBoundingClientRect().bottom > 0) {
+    if (window.NordayFondos && escenaVe) {
       fondoCtx.setTransform(m.d, 0, 0, m.d, 0, 0);
       const introFondo = quieto ? 1 : salida((ahora - estiloDesde - 200) / 2600);
       window.NordayFondos.dibuja(fondoCtx, m.W, m.H, (quieto ? 0 : ahora) / 1000, estilo, sx, sy, introFondo);
