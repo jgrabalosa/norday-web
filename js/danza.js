@@ -101,10 +101,9 @@
   /* ---------- Medidas: se recalculan al cambiar el tamaño ---------- */
   const m = {};
   let nori = null;
-  // Los lienzos de Rive, como mucho a 1,5 veces su tamaño (15-dic). Este Rive (canvas-lite) copia las partes
-  // que se deforman de la tarjeta gráfica al lienzo en cada fotograma; a 3 veces, en un móvil, iba a tirones.
-  const DENSIDAD_RIVE = 1.5;
-  const densidadRive = () => Math.min(window.devicePixelRatio || 1, DENSIDAD_RIVE);
+  // Los lienzos de Rive, a la resolución de antes (16-dic): los Nori hasta 3 veces su tamaño; la eclosión y los
+  // agujeros, hasta 2. Bajarlos a 1,5 (15-dic) no quitó los tirones y Nori se veía borroso.
+  const densidadRive = (tope) => Math.min(window.devicePixelRatio || 1, tope);
   // Y cada Rive solo trabaja mientras se ve
   const corriendo = new WeakMap();
   function corre(r, ver) { if (!r || corriendo.get(r) === ver) return; corriendo.set(r, ver); if (ver) r.play(); else r.pause(); }
@@ -112,7 +111,7 @@
   function ajustaLienzo() {
     // A la resolución real de la pantalla (resizeDrawingSurfaceToCanvas mide con la transformación
     // de la entrada, a media escala, y Nori salía borroso).
-    const d = densidadRive();
+    const d = densidadRive(3);
     const w = Math.round(m.nw * d), h = Math.round(m.nh * d);
     if (lienzo.width !== w || lienzo.height !== h) { lienzo.width = w; lienzo.height = h; }
     if (nori) nori.resizeToCanvas();
@@ -142,7 +141,7 @@
     huevo.style.width = m.ew + 'px'; huevo.style.height = m.eh + 'px';
     adulto.style.width = m.aw + 'px'; adulto.style.height = m.ah + 'px';
     eclosionC.style.width = m.ew + 'px'; eclosionC.style.height = m.eh + 'px';
-    { const d = densidadRive(); eclosionC.width = Math.round(m.ew * d); eclosionC.height = Math.round(m.eh * d); if (eclosionR) eclosionR.resizeToCanvas(); }
+    { const d = densidadRive(2); eclosionC.width = Math.round(m.ew * d); eclosionC.height = Math.round(m.eh * d); if (eclosionR) eclosionR.resizeToCanvas(); }
     ajustaAdulto();
     esfera.style.width = esfera.style.height = m.esfera + 'px';
     halo.style.width = halo.style.height = m.esfera * 1.7 + 'px';
@@ -197,7 +196,7 @@
     const cw = def.W * esc, ch = def.H * esc;
     if (Math.abs(agujero.tam - cw) > 0.5) {
       agujero.tam = cw;
-      const d = densidadRive();
+      const d = densidadRive(2);
       partes.forEach((p) => {
         p.lienzo.style.width = cw + 'px'; p.lienzo.style.height = ch + 'px';
         p.lienzo.width = Math.round(cw * d); p.lienzo.height = Math.round(ch * d);
@@ -242,7 +241,7 @@
 
   /* ---------- Nori adulto, en Rive: se carga cuando falta poco para verlo ---------- */
   function ajustaAdulto() {
-    const d = densidadRive();
+    const d = densidadRive(3);
     const w = Math.round(m.aw * d), h = Math.round(m.ah * d);
     if (lienzoAdulto.width !== w || lienzoAdulto.height !== h) { lienzoAdulto.width = w; lienzoAdulto.height = h; }
     if (adultoR) adultoR.resizeToCanvas();
