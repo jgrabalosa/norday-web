@@ -2,6 +2,8 @@
 
 La primera pantalla de la web: Nori de cría en el centro y las apps girando a su alrededor.
 
+**Desde el 15-dic-2026 está en la raíz** (`index.html`, `css/`, `js/` y `fonts/`), con la CSP estricta y las apps bajando a su tarjeta. Este prototipo queda de archivo: lo que cambie, se cambia en la raíz.
+
 - **Nori te mira:** primero los ojos y después la cabeza, que gira en falso 3D (el cuerpo es una malla). Si dejas el ratón quieto, mira a la app que pasa por delante y de vez en cuando vuelve a mirarte.
 - **Al abrir:** la esfera se enciende, la órbita se dibuja, Nori aparece y las apps salen de él una a una.
 - **Al pasar por una app:** la órbita se para, la app crece, sale su ficha y Nori la mira con los ojos de alegría.
