@@ -1,0 +1,182 @@
+/* La danza: Nori de cría en el centro y las apps en órbita.
+   Cuatro estilos (data-estilo en <html>): norday (de día), dulce, profundidad y neotokyo,
+   con los colores de las identidades de la app. */
+@font-face{font-family:"Patrick Hand SC";font-weight:400;font-display:swap;src:url(../fonts/patrick-hand-sc-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Quicksand;font-weight:500;font-display:swap;src:url(../fonts/quicksand-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:Quicksand;font-weight:600;font-display:swap;src:url(../fonts/quicksand-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:Quicksand;font-weight:700;font-display:swap;src:url(../fonts/quicksand-latin-700-normal.woff2) format("woff2")}
+@view-transition{navigation:auto}
+
+:root{
+  --bg:#FFF6EA;--bg2:#F3E9FF;--tinta:#2E2723;--suave:#6F645C;--verde:#15924F;
+  --marca1:#E3D6FF;--marca2:#C9EFC9;--palabra:rgba(150,120,230,.13);
+  --esfera1:#FBF8FF;--esfera2:#E7DEFA;--esfera3:#C4B0F1;--halo:rgba(170,140,240,.35);
+  --anillo:rgba(46,39,35,.32);--anilloBrillo:rgba(150,120,230,.25);
+  --nube:#FFFFFF;--nubeOp:.9;--estrellasOp:0;--grano:.05;--granoMezcla:multiply;
+  --nombreBg:#FFFDF8;--nombreTinta:#2E2723;--ficha:rgba(255,255,255,.82);--nota:#5B4F8F;
+  --lx:50%;--ly:35%;
+}
+:root[data-estilo=dulce]{
+  --bg:#FFFCF5;--bg2:#FFE6EF;--tinta:#4A2E3D;--suave:#7E3A67;--verde:#B01E5A;
+  --marca1:#FFD3E3;--marca2:#FFF4D6;--palabra:rgba(229,63,128,.09);
+  --esfera1:#FFF8FB;--esfera2:#FFD9E7;--esfera3:#FF9FC2;--halo:rgba(255,111,165,.3);
+  --anillo:rgba(176,30,90,.4);--anilloBrillo:rgba(255,111,165,.25);
+  --nube:#FFFFFF;--nubeOp:.95;--nombreBg:#FFF4D6;--nombreTinta:#4A2E3D;--nota:#B01E5A;
+}
+:root[data-estilo=profundidad]{
+  --bg:#070D19;--bg2:#101B2F;--tinta:#EEF2F6;--suave:#A3B3C9;--verde:#27C76F;
+  --marca1:#1E2E4C;--marca2:#14472E;--palabra:rgba(43,64,104,.26);
+  --esfera1:#3B5486;--esfera2:#1E2E4C;--esfera3:#0C1526;--halo:rgba(39,199,111,.22);
+  --anillo:rgba(39,199,111,.6);--anilloBrillo:rgba(39,199,111,.28);
+  --nube:#2B4068;--nubeOp:.35;--estrellasOp:1;--grano:.07;--granoMezcla:screen;
+  --nombreBg:#1E2E4C;--nombreTinta:#EEF2F6;--ficha:rgba(30,46,76,.82);--nota:#FFB020;
+}
+:root[data-estilo=neotokyo]{
+  --bg:#090614;--bg2:#160F28;--tinta:#F5EEFF;--suave:#A08FC2;--verde:#FF2E88;
+  --marca1:#3A1030;--marca2:#062F38;--palabra:rgba(255,46,136,.12);
+  --esfera1:#3A1A5E;--esfera2:#1C0F33;--esfera3:#090614;--halo:rgba(0,229,255,.25);
+  --anillo:rgba(255,46,136,.85);--anilloBrillo:rgba(0,229,255,.35);
+  --nube:#3A1A5E;--nubeOp:.3;--estrellasOp:1;--grano:.08;--granoMezcla:screen;
+  --nombreBg:#110B21;--nombreTinta:#F5EEFF;--ficha:rgba(17,11,33,.85);--nota:#00E5FF;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--tinta);font:500 17px/1.5 Quicksand,system-ui,sans-serif;overflow-x:hidden;-webkit-tap-highlight-color:transparent;transition:background .6s,color .6s}
+a{color:inherit}
+h1{font-family:"Patrick Hand SC","Patrick Hand",system-ui,sans-serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
+
+/* La escena: la primera pantalla entera */
+.escena{position:relative;height:100svh;min-height:660px;overflow:hidden;touch-action:pan-y;isolation:isolate}
+.cielo{position:absolute;inset:0;z-index:-3;
+  background:radial-gradient(55% 45% at var(--lx) var(--ly),color-mix(in srgb,var(--bg) 60%,#fff) 0%,transparent 70%),
+             radial-gradient(90% 70% at 50% 115%,var(--bg2) 0%,transparent 65%),var(--bg)}
+:root[data-estilo=profundidad] .cielo,:root[data-estilo=neotokyo] .cielo{
+  background:radial-gradient(55% 45% at var(--lx) var(--ly),color-mix(in srgb,var(--bg2) 80%,#fff 6%) 0%,transparent 70%),
+             radial-gradient(90% 70% at 50% 115%,var(--bg2) 0%,transparent 65%),var(--bg)}
+.grano{position:absolute;inset:0;z-index:30;pointer-events:none;background:url(../img/grano.png);opacity:var(--grano);mix-blend-mode:var(--granoMezcla)}
+.estrella{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;opacity:calc(var(--estrellasOp) * var(--o, .6));pointer-events:none;z-index:-2;transition:opacity .6s}
+.nube{position:absolute;z-index:-1;pointer-events:none;opacity:var(--nubeOp);transition:opacity .6s}
+.nube i{position:absolute;border-radius:50%;background:radial-gradient(circle at 40% 35%,var(--nube),color-mix(in srgb,var(--nube) 70%,transparent) 60%,transparent 72%)}
+
+.arriba{position:relative;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;max-width:1240px;margin:0 auto;padding:22px 24px}
+.marca{font-family:"Patrick Hand SC",sans-serif;font-size:28px;text-decoration:none}
+.menu{display:flex;gap:24px;flex-wrap:wrap}
+.menu a{text-decoration:none;font-weight:600;font-size:16px;opacity:.85}
+.menu a:hover,.menu a:focus-visible{opacity:1;color:var(--verde)}
+
+.titulo{position:absolute;left:0;right:0;top:84px;z-index:20;text-align:center;padding:0 24px;pointer-events:none}
+.titulo h1{font-size:clamp(34px,4.8vw,62px);max-width:900px;margin:0 auto}
+.titulo h1 mark{color:inherit;padding:0 .18em;border-radius:.3em;display:inline-block;transform:rotate(-1.2deg);transition:background .6s}
+.titulo h1 .m1{background:var(--marca1)}
+.titulo h1 .m2{background:var(--marca2);transform:rotate(1deg)}
+
+/* El escenario: todo lo que se mueve con el ratón */
+.escenario{position:absolute;inset:0;z-index:1}
+.palabra{position:absolute;left:0;top:0;z-index:0;font-family:"Patrick Hand SC",sans-serif;line-height:.8;white-space:nowrap;color:var(--palabra);pointer-events:none;user-select:none;transition:color .6s}
+.halo{position:absolute;z-index:0;border-radius:50%;background:radial-gradient(closest-side,var(--halo),transparent);pointer-events:none}
+.esfera{position:absolute;border-radius:50%;z-index:1;
+  background:radial-gradient(circle at var(--sx,38%) var(--sy,28%),var(--esfera1) 0%,var(--esfera2) 48%,var(--esfera3) 100%);
+  box-shadow:inset -28px -36px 70px rgba(40,20,90,.18),inset 14px 18px 40px rgba(255,255,255,.3)}
+.anillo{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.anillo.atras{z-index:2}.anillo.delante{z-index:4}
+.anillo .brillo{fill:none;stroke:var(--anilloBrillo);stroke-width:12;stroke-linecap:round;filter:blur(4px)}
+.anillo .linea{fill:none;stroke:var(--anillo);stroke-linecap:round}
+.anillo.atras .linea{stroke-width:1.4;opacity:.6}.anillo.delante .linea{stroke-width:2.4}
+.sombra{position:absolute;z-index:2;border-radius:50%;background:radial-gradient(closest-side,rgba(30,20,60,.3),transparent);pointer-events:none}
+.nori{position:absolute;z-index:3;pointer-events:none}
+.nori canvas,.nori img{width:100%;height:100%;display:block}
+.nori img{object-fit:contain}
+.espora{position:absolute;left:0;top:0;border-radius:50%;pointer-events:none}
+.espora.e1{background:color-mix(in srgb,var(--verde) 50%,transparent)}
+.espora.e2{background:color-mix(in srgb,var(--esfera3) 65%,transparent)}
+#fondo{position:absolute;inset:0;z-index:-2;pointer-events:none}
+#fondo .nube{left:0;top:0}
+
+/* Las apps: planetas */
+.planeta{position:absolute;left:0;top:0;text-decoration:none;display:flex;flex-direction:column;align-items:center;gap:10px;will-change:transform;outline:none}
+.planeta .bola{position:relative;width:var(--tam,132px);height:var(--tam,132px);border-radius:50%;overflow:hidden;
+  box-shadow:0 18px 40px rgba(20,10,50,.3),0 0 0 4px var(--nombreBg);transition:box-shadow .3s}
+.planeta .bola img{width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.08)}
+.planeta .bola::after{content:"";position:absolute;inset:0;border-radius:50%;
+  background:radial-gradient(circle at 32% 24%,rgba(255,255,255,.55),transparent 36%),radial-gradient(circle at 72% 82%,rgba(20,10,60,.32),transparent 55%)}
+.planeta .nombre{font-family:"Patrick Hand SC",sans-serif;font-size:20px;background:var(--nombreBg);color:var(--nombreTinta);padding:2px 14px;border-radius:999px;white-space:nowrap;box-shadow:0 6px 16px rgba(20,10,50,.15);transition:opacity .3s}
+.planeta.sin-nombre .nombre{opacity:0}
+.planeta.activo .bola,.planeta:focus-visible .bola{box-shadow:0 26px 54px rgba(20,10,50,.38),0 0 0 4px var(--nombreBg),0 0 0 10px color-mix(in srgb,var(--verde) 45%,transparent)}
+
+/* Notas a mano, con su flecha */
+.nota{position:absolute;left:0;top:0;z-index:15;margin:0;font-family:"Patrick Hand SC",sans-serif;font-size:22px;line-height:1.05;color:var(--nota);pointer-events:none;opacity:0;transition:opacity .8s,color .6s}
+.nota svg{position:absolute;overflow:visible}
+.nota path{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.escena.lista .nota{opacity:.95}
+.escena.tocada .nota-apps{opacity:0}
+.nota-nori svg{left:-64px;top:20px;width:56px;height:40px}
+.nota-apps svg{left:24px;top:-50px;width:50px;height:44px}
+
+/* La ficha que sale al pasar por una app */
+.ficha{position:absolute;z-index:25;width:260px;padding:16px 18px;border-radius:20px;background:var(--ficha);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  border:1px solid color-mix(in srgb,var(--tinta) 10%,transparent);box-shadow:0 20px 50px rgba(20,10,50,.25);pointer-events:none;opacity:0;visibility:hidden;transform:translateY(8px) scale(.96);transition:opacity .25s,transform .25s,visibility 0s .25s}
+.ficha.ver{opacity:1;visibility:visible;transform:none;transition:opacity .25s,transform .25s}
+.ficha b{display:block;font-family:"Patrick Hand SC",sans-serif;font-weight:400;font-size:24px;line-height:1.1}
+.ficha small{display:inline-block;margin:4px 0 6px;color:var(--verde);font-weight:700;font-size:13px}
+.ficha span{display:block;color:var(--suave);font-size:15px;line-height:1.4}
+
+/* El cursor: un aro suave que crece sobre las apps (solo con ratón) */
+.cursor{position:fixed;left:0;top:0;z-index:40;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:1.5px solid var(--tinta);opacity:0;pointer-events:none;
+  display:grid;place-items:center;font:700 12px Quicksand,sans-serif;color:var(--bg);transition:width .25s,height .25s,margin .25s,background .25s,opacity .3s}
+.cursor.ver{opacity:.5}
+.cursor.sobre{width:76px;height:76px;margin:-38px 0 0 -38px;background:var(--tinta);opacity:.92}
+.cursor span{opacity:0;transition:opacity .2s}.cursor.sobre span{opacity:1}
+
+.pie{position:absolute;left:0;right:0;bottom:18px;z-index:20;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;max-width:1240px;margin:0 auto;padding:0 24px;color:var(--suave);font-size:15px}
+.pie>div{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.pie button{font:inherit;font-weight:600;color:var(--tinta);background:var(--nombreBg);border:0;border-radius:999px;padding:10px 16px;min-height:44px;cursor:pointer;box-shadow:0 6px 16px rgba(20,10,50,.12)}
+.pie button:focus-visible{outline:3px solid var(--verde);outline-offset:2px}
+.estilos{display:flex;align-items:center;gap:2px}
+.estilos span{margin-right:6px}
+.estilos button{width:44px;height:44px;padding:0;border-radius:50%;display:grid;place-items:center;background:transparent;box-shadow:none}
+.estilos button i{width:24px;height:24px;border-radius:50%;box-shadow:0 0 0 2px var(--bg),0 0 0 3px color-mix(in srgb,var(--tinta) 30%,transparent)}
+.estilos button[aria-pressed=true] i{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--tinta)}
+.e-norday i{background:linear-gradient(135deg,#FFF6EA 50%,#C4B0F1 50%)}
+.e-dulce i{background:linear-gradient(135deg,#FFFCF5 50%,#FF6FA5 50%)}
+.e-profundidad i{background:linear-gradient(135deg,#070D19 50%,#27C76F 50%)}
+.e-neotokyo i{background:linear-gradient(135deg,#090614 50%,#FF2E88 50%)}
+
+/* La entrada: hasta que la danza empieza, el título y el pie esperan */
+.escena:not(.lista) .titulo,.escena:not(.lista) .pie{opacity:0;transform:translateY(12px)}
+.titulo,.pie{transition:opacity .9s ease,transform .9s cubic-bezier(.2,.8,.2,1)}
+
+.debajo{max-width:760px;margin:0 auto;padding:80px 24px 120px;text-align:center;color:var(--suave)}
+
+@media (max-width:640px){
+  .menu{gap:14px}
+  .menu a{font-size:14px}
+  .planeta .nombre{font-size:17px}
+  .ficha,.nota-nori,.cursor,.pista{display:none}
+  .nota{font-size:19px}
+  .pie{justify-content:center}
+}
+@media (prefers-reduced-motion:reduce){
+  .titulo,.pie,.ficha,.nota,body{transition:none}
+}
+
+/* El botón de descarga y el aviso de bajar */
+.boton{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:999px;background:var(--verde);color:var(--bg);font-weight:700;font-size:16px;text-decoration:none;
+  box-shadow:0 10px 26px color-mix(in srgb,var(--verde) 35%,transparent);transition:transform .2s,box-shadow .2s}
+.boton:hover{transform:translateY(-2px);box-shadow:0 14px 34px color-mix(in srgb,var(--verde) 45%,transparent)}
+.boton:focus-visible{outline:3px solid var(--tinta);outline-offset:3px}
+.bajar{position:absolute;left:50%;bottom:22px;z-index:20;width:26px;height:42px;margin-left:-13px;border-radius:14px;border:2px solid color-mix(in srgb,var(--tinta) 45%,transparent)}
+.bajar span{position:absolute;left:50%;top:8px;width:4px;height:8px;margin-left:-2px;border-radius:2px;background:var(--tinta);animation:bajar 1.8s ease-in-out infinite}
+@keyframes bajar{0%{transform:translateY(0);opacity:1}70%{transform:translateY(14px);opacity:0}100%{transform:translateY(0);opacity:0}}
+.escena:not(.lista) .bajar{opacity:0}
+.bajar{transition:opacity .9s}
+
+/* Las marcas del título se dibujan al entrar */
+.titulo h1 mark{background-repeat:no-repeat;background-size:100% 100%}
+.escena:not(.lista) .titulo h1 mark{background-size:0% 100%}
+.escena.lista .titulo h1 mark{animation:marcar .8s .35s cubic-bezier(.2,.8,.2,1) both}
+.escena.lista .titulo h1 .m2{animation-delay:.75s}
+@keyframes marcar{from{background-size:0% 100%}to{background-size:100% 100%}}
+@media (max-width:640px){.bajar{display:none}.pie>div:first-child{justify-content:center;width:100%}}
+@media (prefers-reduced-motion:reduce){.bajar span,.escena.lista .titulo h1 mark{animation:none}}
+/* En los móviles más estrechos, la nota «Toca una app» se montaba sobre el botón de descargar */
+@media (max-width:420px){.nota-apps{display:none}}
