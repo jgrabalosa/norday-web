@@ -40,6 +40,7 @@
     });
   });
   let adultoR = null, adultoIn = null, cargandoAdulto = false;
+  let relatoVisto = true;
   let agujero = null, eclosionR = null, eclosionIn = null, cargandoEclosion = false, eclosionT = -1e9;
   const tituloEl = document.querySelector('.titulo'), pieIzq = document.querySelector('.pie > div'), estilosEl = document.querySelector('.estilos');
   const clamp = (v, a = -1, b = 1) => Math.max(a, Math.min(b, v));
@@ -574,7 +575,12 @@
 
     // la bajada: cuánto se ha bajado, en pantallas (u), y la caída (c, de 0 a 1 en la primera 0,8)
     const cajaRelato = relato.getBoundingClientRect();
-    if (cajaRelato.bottom < 0) { if (!quieto) requestAnimationFrame(paso); return; }   // ya no se ve
+    const seVe = cajaRelato.bottom >= 0;
+    if (seVe !== relatoVisto) {                       // fuera de la vista, los Rive de arriba descansan
+      relatoVisto = seVe;
+      [nori, adultoR, eclosionR].forEach((r) => { if (r) { if (seVe) r.play(); else r.pause(); } });
+    }
+    if (!seVe) { if (!quieto) requestAnimationFrame(paso); return; }   // ya no se ve
     const u = Math.max(0, -cajaRelato.top / m.H);
     const c = quieto ? (u < 0.4 ? 0 : 1) : pasoCaida(ahora, u);      // la caída: una animación entera, nunca a medias
     const neo = estilo === 'neotokyo';

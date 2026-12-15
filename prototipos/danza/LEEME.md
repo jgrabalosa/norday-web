@@ -32,7 +32,11 @@ Los números de los fondos son los del core (`fondo_estelar.dart`, `fondo_ciudad
 | 1,8 – 2,8 | Nace: el mismo Nori de cría de arriba (con chispas), con «Y un día sale del cascarón» |
 | 2,8 – | Nori adulto, el de Rive de la web de ahora (`nori-riv.js`, que se carga al pasar de 2,3): te mira y, a los 15 s quieto, se duerme. «Crece contigo» se queda |
 
-Después, las secciones de la web de ahora con los mismos textos: la familia de apps, «Constancia, no perfección», las ideas de libros, «La hace una persona», el cierre y el pie. Las imágenes son las de `img/` de la raíz. Con «Reducir movimiento», sin agujero ni Rive: se pasa de una fase a otra sin animación.
+**La historia** («Día 1», «Y un día sale del cascarón», «Crece contigo»): a la izquierda, el texto (su titular se ilumina palabra a palabra); en medio, un móvil con la app que hace lo que cuenta (marcar tres hábitos, la experiencia que sube, un día sin marcar que solo baja un poco el ritmo, «¡Todo hecho por hoy!»; los hábitos y los avisos del móvil son de ejemplo, provisionales); y Nori al lado. Arriba, la barra «Día 1 · Semanas · Contigo». El huevo se abre en Rive (`eclosion-riv.js`, 173 KB, se carga al llegar): se agrieta, salta la tapa con el brote y sale Nori.
+
+**Las secciones de abajo** (`secciones.css` y `secciones.js`): los titulares se iluminan palabra a palabra al llegar. **Las apps**, en un bento: Habits a lo ancho con una demo que se puede tocar (marcas y Nori salta; con los tres, «¡Todo hecho por hoy!»), Focus con un foco de 25 minutos que corre deprisa y Ideas con un libro que pasa páginas; un brillo sigue al ratón por el borde y las celdas se inclinan. **La constancia**, día a día durante dos semanas (con un deslizador; solo, si no lo tocas): la racha de otras apps se rompe a 0 en rojo al irte unos días; tu ritmo en Norday baja un poco y Nori se pone triste, y al volver se alegra. **Las ideas**: la sección se queda fija, las piezas salen como una baraja, se abren y corren de lado, con «Ideas de libros · cada semana» enorme detrás. **La persona**: Nori adulto de Rive te mira (y se duerme) y la firma «Quim» (de la letra Caveat) se escribe sola. **El cierre**: Nori de cría de Rive mira el botón de Google Play y celebra cuando pasas por él; el botón se deja atraer por el ratón. **El pie**: NORDAY a todo el ancho, que sube letra a letra (de estrellas doradas en Profundidad; un letrero de neón que se enciende en Neotokyo+), con Nori dormido encima.
+
+Antes, las secciones de la web de ahora con los mismos textos: la familia de apps, «Constancia, no perfección», las ideas de libros, «La hace una persona», el cierre y el pie. Las imágenes son las de `img/` de la raíz. Con «Reducir movimiento», sin agujero ni Rive: se pasa de una fase a otra sin animación.
 
 No es la web y no se publica. Se prueba con un servidor estático en la raíz del repo:
 
@@ -45,6 +49,10 @@ y abriendo `http://localhost:8000/prototipos/danza/`.
 ## Cómo se rehacen los agujeros
 
 `python3 scripts/agujeros.py <carpeta>` escribe las cuatro escenas (`negro_atras`, `negro_delante`, `neon_atras` y `neon_delante`) para `riv_create` de rive-mcp-server 0.13.1. Cada agujero va en dos `.riv`, uno detrás de Nori y otro delante, con la máquina `Agujero` y dos entradas (0-100): `abierto`, que la mueve el scroll, y `fallo`. Los cuatro `.riv`, en base64, en `agujeros-riv.js` (`window.NORDAY_AGUJEROS`). Son unos 25 KB.
+
+## Cómo se rehace la eclosión
+
+`python3 scripts/eclosion.py ../../img/nori-huevo-exultante.webp <carpeta>` corta el huevo (la tapa con el brote y el resto, con un borde en zigzag), dibuja la grieta, saca seis trozos de cáscara y escribe la escena para `riv_create`: tablero `Eclosion`, máquina `Eclosion`, entrada `abierto` (bool). El `.riv`, en base64 en `eclosion-riv.js` (`window.NORI_ECLOSION`).
 
 ## Cómo se rehace Nori
 
