@@ -25,8 +25,22 @@
   const agAtras = $('agujeroAtras'), agDelante = $('agujeroDelante');
   const estela = $('estela'), ctxEstela = estela.getContext('2d');
   const pasos = [...document.querySelectorAll('.paso')];
+  // la historia: el móvil con la app, la barra de progreso, la eclosión y los titulares que se iluminan
+  const movil = $('movil'), progreso = $('progreso'), hilo = $('hilo'), eclosionC = $('eclosion');
+  const mNori = $('mNori'), mNivel = $('mNivel'), mXp = $('mXp'), mRitmo = $('mRitmo'), mAviso = $('mAviso');
+  const mHabitos = [$('mH0'), $('mH1'), $('mH2')], hitos = [...progreso.querySelectorAll('li')];
+  const palabras = pasos.map((p) => {
+    const h = p.querySelector('h2');
+    const trozos = h.textContent.trim().split(/\s+/);
+    h.textContent = '';
+    return trozos.map((t, i) => {
+      const s = document.createElement('span'); s.className = 'pal'; s.textContent = t;
+      h.append(s); if (i < trozos.length - 1) h.append(' ');
+      return s;
+    });
+  });
   let adultoR = null, adultoIn = null, cargandoAdulto = false;
-  let agujero = null;
+  let agujero = null, eclosionR = null, eclosionIn = null, cargandoEclosion = false, eclosionT = -1e9;
   const tituloEl = document.querySelector('.titulo'), pieIzq = document.querySelector('.pie > div'), estilosEl = document.querySelector('.estilos');
   const clamp = (v, a = -1, b = 1) => Math.max(a, Math.min(b, v));
   const mezcla = (a, b, t) => a + (b - a) * t;
@@ -117,6 +131,8 @@
     m.ah = m.nh * 1.3; m.aw = m.ah * 660 / 880;                       // Nori adulto (la escena de Rive es de 660 × 880)
     huevo.style.width = m.ew + 'px'; huevo.style.height = m.eh + 'px';
     adulto.style.width = m.aw + 'px'; adulto.style.height = m.ah + 'px';
+    eclosionC.style.width = m.ew + 'px'; eclosionC.style.height = m.eh + 'px';
+    { const d = Math.min(window.devicePixelRatio || 1, 2); eclosionC.width = Math.round(m.ew * d); eclosionC.height = Math.round(m.eh * d); if (eclosionR) eclosionR.resizeToCanvas(); }
     ajustaAdulto();
     esfera.style.width = esfera.style.height = m.esfera + 'px';
     halo.style.width = halo.style.height = m.esfera * 1.7 + 'px';
@@ -185,6 +201,28 @@
       }
     });
     if (ver !== agujero.corre) { agujero.corre = ver; partes.forEach((p) => { if (p.r) { if (ver) p.r.play(); else p.r.pause(); } }); }
+  }
+
+  /* ---------- La eclosión, en Rive (eclosion-riv.js): se carga cuando falta poco ---------- */
+  function cargaEclosion() {
+    if (cargandoEclosion || quieto || !window.rive) return;
+    cargandoEclosion = true;
+    const guion = document.createElement('script');
+    guion.src = 'eclosion-riv.js';
+    guion.onload = () => {
+      try {
+        const r = new rive.Rive({
+          buffer: Uint8Array.from(atob(window.NORI_ECLOSION), (c) => c.charCodeAt(0)).buffer,
+          canvas: eclosionC, stateMachines: 'Eclosion', autoplay: true,
+          layout: new rive.Layout({ fit: rive.Fit.Contain, alignment: rive.Alignment.BottomCenter }),
+          onLoad: () => {
+            eclosionR = r; r.resizeToCanvas();
+            eclosionIn = Object.fromEntries((r.stateMachineInputs('Eclosion') || []).map((i) => [i.name, i]));
+          }
+        });
+      } catch (e) { /* sin eclosión: el brinco de siempre */ }
+    };
+    document.head.appendChild(guion);
   }
 
   /* ---------- Nori adulto, en Rive: se carga cuando falta poco para verlo ---------- */
@@ -413,14 +451,46 @@
     estelaSucia = true;
   }
 
+  /* ---------- El móvil de la historia: lo que pasa en la app en cada momento ---------- */
+  const tel = { xp: 0.1, ritmo: 0.8, marcas: [false, false, false], aviso: '', nivel: '', img: '' };
+  let latidoT = -1e9;
+  function ponMovil(u, ahora, P) {
+    let marcas, xp, ritmo, aviso, nivel, img;
+    if (u < 1.8) {                                    // Día 1: marcas tres hábitos y el huevo gana experiencia
+      marcas = [u >= 1.0, u >= 1.2, u >= 1.4];
+      const n = marcas.filter(Boolean).length;
+      xp = u >= 1.6 ? 1 : 0.1 + n * 0.25; ritmo = 0.8; nivel = 'Nivel 1'; img = 'huevo-sonriente';
+      aviso = u >= 1.6 ? '¡Algo se mueve!' : n === 3 ? '¡Bien! Nori gana experiencia' : 'Marca lo que has hecho hoy';
+    } else if (u < 2.8) {                             // unas semanas después: un día sin marcar no rompe nada
+      const dia = u >= 2.05, vuelve = u >= 2.45;
+      marcas = [vuelve, false, false];
+      xp = vuelve ? 0.32 : 0.22; ritmo = !dia ? 0.84 : vuelve ? 0.72 : 0.62; nivel = 'Nivel 2'; img = 'cria-sonriente';
+      aviso = !dia ? '¡Nori ha salido del cascarón!' : vuelve ? 'Nori te esperaba' : 'Ayer no marcaste. No pasa nada';
+    } else {                                          // contigo
+      marcas = [true, true, true]; xp = 0.6; ritmo = 0.92; nivel = 'Nivel 12'; img = 'adulto-sonriente';
+      aviso = '¡Todo hecho por hoy!';
+    }
+    marcas.forEach((v, i) => {
+      if (v !== tel.marcas[i]) {
+        tel.marcas[i] = v; mHabitos[i].classList.toggle('hecho', v);
+        if (v && u < 1.8 && !quieto) { latidoT = ahora; chispazo(P.x, P.y - m.eh * 0.5, 6); }   // el huevo lo nota
+      }
+    });
+    tel.xp = mezcla(tel.xp, xp, quieto ? 1 : 0.12); tel.ritmo = mezcla(tel.ritmo, ritmo, quieto ? 1 : 0.06);
+    mXp.style.transform = `scaleX(${tel.xp.toFixed(3)})`; mRitmo.style.transform = `scaleX(${tel.ritmo.toFixed(3)})`;
+    if (aviso !== tel.aviso) { tel.aviso = aviso; mAviso.textContent = aviso; mAviso.classList.remove('nuevo'); void mAviso.offsetWidth; mAviso.classList.add('nuevo'); }
+    if (nivel !== tel.nivel) { tel.nivel = nivel; mNivel.textContent = nivel; }
+    if (img !== tel.img) { tel.img = img; mNori.src = `../../img/nori-${img}.webp`; }
+  }
+
   /* ---------- La bajada: las fases, las chispas y la mirada de Nori adulto ---------- */
   const ORDEN = { arriba: 0, cae: 1, huevo: 2, cria: 3, adulto: 4 };
   let faseAntes = 'arriba', popT = -1e9, ultimoScroll = 0;
   addEventListener('scroll', () => { ultimoScroll = performance.now(); if (quieto) paso(performance.now()); }, { passive: true });
-  function chispazo(x, y) {
+  function chispazo(x, y, n = 14) {
     if (quieto) return;
-    for (let i = 0; i < 14; i++) {
-      const e = document.createElement('i'), a = (i / 14) * Math.PI * 2 + azar() * 0.4, d = 50 + azar() * 80;
+    for (let i = 0; i < n; i++) {
+      const e = document.createElement('i'), a = (i / n) * Math.PI * 2 + azar() * 0.4, d = (n < 10 ? 30 : 50) + azar() * (n < 10 ? 40 : 80);
       e.style.left = x + 'px'; e.style.top = y + 'px';
       e.style.setProperty('--dx', (Math.cos(a) * d).toFixed(1) + 'px');
       e.style.setProperty('--dy', (Math.sin(a) * d * 0.8 - 24).toFixed(1) + 'px');
@@ -619,7 +689,18 @@
     estilosEl.style.visibility = m.movil && bajando && fuera >= 1 ? 'hidden' : '';
 
     // ---- la bajada: Nori cae por el agujero, sale el huevo y crece ----
-    const etapa = m.movil ? { x: m.W / 2, y: Math.min(m.H * 0.56, m.H - 250) } : { x: m.W * 0.68, y: m.H * 0.78 };
+    // el sitio de cada cosa en la historia: el texto a la izquierda, el móvil en medio y Nori al lado
+    const conMovil = m.movil || m.W >= 900;
+    let etapa, mov = null;
+    if (m.movil) {
+      mov = { w: 128, h: 262, x: 14, y: Math.max(document.querySelector('.arriba').offsetHeight + 52, m.H * 0.16) };
+      etapa = { x: m.W * 0.66, y: Math.min(m.H * 0.56, m.H - 250) };
+    } else if (conMovil) {
+      const bordeTexto = pasos[0].offsetLeft + pasos[0].offsetWidth;
+      const h = Math.min(m.H * 0.6, 560), w = h * 0.49;
+      mov = { w, h, x: bordeTexto + 48, y: (m.H - h) / 2 - 10 };
+      etapa = { x: Math.min(m.W - m.nw * 0.62, Math.max(mov.x + w + 50 + m.nw * 0.55, m.W * 0.8)), y: m.H * 0.78 };
+    } else etapa = { x: m.W * 0.68, y: m.H * 0.78 };
     const P = { x: mezcla(m.cx, etapa.x, kEtapa) + sx * 8, y: mezcla(m.cy, etapa.y, kEtapa) + sy * 5 };   // los pies
     const faseAhora = !bajando ? 'arriba' : c < 0.6 ? 'cae' : u < 1.8 ? 'huevo' : u < 2.8 ? 'cria' : 'adulto';
     if (faseAhora !== faseAntes) {
@@ -627,11 +708,16 @@
       if (ORDEN[faseAhora] >= 2 && ORDEN[faseAntes] >= 2) {                    // de una fase a otra: brinco y chispas
         popT = ahora;
         const alto = faseAhora === 'huevo' ? m.eh : faseAhora === 'cria' ? m.nh : m.ah;
-        chispazo(P.x, P.y - alto * 0.45);
+        if (faseAhora === 'cria' && faseAntes === 'huevo' && eclosionIn && eclosionIn.abierto) {
+          eclosionIn.abierto.value = true; eclosionT = ahora; popT = ahora + 330;   // salta la tapa y, después, sale Nori
+          setTimeout(() => chispazo(P.x, P.y - alto * 0.45), 330);
+        } else chispazo(P.x, P.y - alto * 0.45);
+        if (faseAhora !== 'cria' && eclosionIn && eclosionIn.abierto) eclosionIn.abierto.value = false;
       } else if (o > 0 && faseAhora === 'huevo' && !neo) chispazo(m.cx, centroEsfera);
       faseAntes = faseAhora;
     }
     if (u > 2.3) cargaAdulto();
+    if (u > 1.1) cargaEclosion();
     const pop = quieto ? 1 : conRebote((ahora - popT) / 600);
     let caraX = m.cx + sx * 10, caraY = m.cy - m.nh * 0.62;
 
@@ -640,7 +726,7 @@
     if (faseAhora === 'cria') {
       noriCaja.style.transformOrigin = '50% 100%';
       noriCaja.style.transform = `translate3d(${P.x - m.nw / 2}px, ${P.y - m.nh}px, 0) scale(${mezcla(0.35, 1, pop).toFixed(3)})`;
-      noriCaja.style.opacity = 1;
+      noriCaja.style.opacity = ahora < popT ? 0 : 1;
       caraX = P.x; caraY = P.y - m.nh * 0.62;
     } else if (faseAhora === 'cae' && neo && cae > 0 && cae < 1) {
       {                                                                          // cae por el suelo, con fallos
@@ -681,7 +767,7 @@
         if (u > 1.05) gira += Math.sin(ahora / 170) * 4;                                    // contento, se balancea
         if (u > 1.5) gira += Math.sin(ahora / 38) * 7 * clamp((u - 1.5) / 0.3, 0, 1);       // y antes de abrirse, tiembla
       }
-      const brinco = mezcla(0.35, 1, faseAntes === 'huevo' ? pop : 1);
+      const brinco = mezcla(0.35, 1, faseAntes === 'huevo' ? pop : 1) * (1 + 0.13 * Math.sin(Math.PI * clamp(1 - (ahora - latidoT) / 380, 0, 1)));   // + el latido al marcar
       if (neo) {                                                                 // sube por el agujero del suelo
         const baja = (1 - e) * m.eh;
         huevo.style.transformOrigin = '50% 100%';
@@ -696,6 +782,14 @@
       verHuevo = 1;
     }
     huevo.style.opacity = verHuevo;
+
+    // la eclosión: la tapa salta en Rive y, después, sale Nori
+    const desdeEclosion = ahora - eclosionT;
+    if (faseAhora === 'cria' && eclosionR && desdeEclosion < 1150) {
+      eclosionC.style.transformOrigin = '50% 100%';
+      eclosionC.style.transform = `translate3d(${P.x - m.ew / 2}px, ${P.y - m.eh}px, 0)`;
+      eclosionC.style.opacity = 1 - clamp((desdeEclosion - 800) / 350, 0, 1);
+    } else eclosionC.style.opacity = 0;
 
     // Nori adulto
     if (faseAhora === 'adulto') {
@@ -717,6 +811,28 @@
     // el agujero (en Rive): en Neotokyo+, con fallos mientras se abre, se cierra o cae Nori
     const fallo = neo ? (((abre > 0.02 && abre < 0.98) || (cierra > 0.02 && cierra < 0.98)) ? 1 : (cae > 0 && cae < 1 ? 0.45 : 0)) : 0;
     ponAgujero(abierto, fallo, destello, m.cx, neo ? m.cy : centroEsfera, neo);
+
+    // el móvil: la app hace lo que cuenta el texto (marcar, la experiencia, el ritmo)
+    if (mov) {
+      movil.style.width = mov.w + 'px'; movil.style.height = mov.h + 'px';
+      movil.style.setProperty('--esc', (mov.w / 270).toFixed(3));
+      movil.style.transform = `translate3d(${(mov.x + sx * 6).toFixed(1)}px, ${(mov.y + (1 - kEtapa) * 50 + sy * 4).toFixed(1)}px, 0) rotate(${(-3 + sx * 2).toFixed(2)}deg)`;
+      movil.style.opacity = kEtapa;
+      movil.style.visibility = kEtapa > 0.01 ? 'visible' : 'hidden';
+      ponMovil(u, ahora, P);
+    } else movil.style.visibility = 'hidden';
+
+    // la barra de progreso: Día 1 · Semanas · Contigo
+    progreso.style.opacity = kEtapa;
+    progreso.style.visibility = kEtapa > 0.01 ? 'visible' : 'hidden';
+    hilo.style.transform = `scaleX(${clamp((u - 1.0) / 1.8, 0, 1).toFixed(3)})`;
+    hitos.forEach((h, i) => h.classList.toggle('hecho', u >= [0.95, 1.8, 2.8][i]));
+
+    // los titulares: se iluminan palabra a palabra al llegar
+    palabras.forEach((ps, i) => {
+      const lp = quieto ? 1 : clamp((u - (1.25 + i) + 0.42) / 0.3, 0, 1);
+      ps.forEach((p, j) => { p.style.opacity = (0.16 + 0.84 * clamp(lp * ps.length - j, 0, 1)).toFixed(3); });
+    });
 
     // los textos de la historia: pasan por delante, de uno en uno
     pasos.forEach((el, i) => {

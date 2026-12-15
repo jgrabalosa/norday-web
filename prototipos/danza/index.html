@@ -40,6 +40,7 @@
         <canvas id="lienzo" width="560" height="720" role="img" aria-label="Nori, la mascota de Norday, te mira"></canvas>
       </div>
       <div class="criatura huevo" id="huevo" aria-hidden="true"><img src="../../img/nori-huevo-sonriente.webp" alt=""></div>
+      <canvas class="criatura eclosion" id="eclosion" aria-hidden="true"></canvas>
       <div class="criatura adulto" id="adulto" aria-hidden="true"><img src="../../img/nori-adulto-sonriente.webp" alt=""><canvas id="lienzoAdulto" width="660" height="880"></canvas></div>
       <svg class="anillo delante" id="anilloDelante" aria-hidden="true"><path class="brillo"/><path class="linea"/><path class="luz"/></svg>
       <canvas class="agujero delante" id="agujeroDelante" aria-hidden="true"></canvas>
@@ -60,6 +61,23 @@
         <span>Estilo</span>
         <button type="button" class="e-profundidad" data-estilo="profundidad" aria-pressed="true" aria-label="Profundidad"><i></i></button>
         <button type="button" class="e-neotokyo" data-estilo="neotokyo" aria-pressed="false" aria-label="Neotokyo+"><i></i></button>
+      </div>
+    </div>
+    <ol class="progreso" id="progreso" aria-hidden="true">
+      <li>Día 1</li><li>Semanas</li><li>Contigo</li>
+      <span class="hilo"><i id="hilo"></i></span>
+    </ol>
+    <div class="movil" id="movil" aria-hidden="true">
+      <div class="pantalla">
+        <div class="m-cab"><img id="mNori" src="../../img/nori-huevo-sonriente.webp" alt=""><span><b>Hoy</b><small id="mNivel">Nivel 1</small></span></div>
+        <div class="m-xp"><span>Experiencia</span><i><b id="mXp"></b></i></div>
+        <ul class="m-lista">
+          <li id="mH0"><b></b>Leer 10 páginas</li>
+          <li id="mH1"><b></b>Beber agua</li>
+          <li id="mH2"><b></b>Caminar 15 minutos</li>
+        </ul>
+        <div class="m-ritmo"><span>Tu ritmo</span><i><b id="mRitmo"></b></i></div>
+        <p class="m-aviso" id="mAviso">Marca lo que has hecho hoy</p>
       </div>
     </div>
     <div class="pasos" id="pasos">
