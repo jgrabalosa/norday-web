@@ -77,11 +77,13 @@
 .paso h2 .pal{will-change:opacity}
 .eclosion{opacity:0}
 
-/* ---------- Los textos de la historia ---------- */
+/* ---------- Los textos de la historia ----------
+   El cristal no desenfoca en vivo (backdrop-filter obliga al móvil a copiar y desenfocar lo de detrás en cada fotograma):
+   --vidrio es el fondo de detrás de la ficha, ya desenfocado, que danza.js pinta una vez. */
 .pasos{position:absolute;inset:0;z-index:15;pointer-events:none}
 .paso{position:absolute;left:max(24px,calc(50% - 580px));top:50%;width:min(450px,40vw);padding:30px 32px 32px;
   opacity:0;visibility:hidden;pointer-events:auto;will-change:transform,opacity;
-  background:var(--ficha);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
+  background:var(--ficha);
   border:1px solid color-mix(in srgb,var(--tinta) 12%,transparent);border-radius:26px;box-shadow:0 30px 70px rgba(0,0,0,.4)}
 .paso::before{content:"0" attr(data-paso) " / 03";display:block;font-size:12px;font-weight:700;letter-spacing:.2em;color:var(--suave);margin-bottom:14px}
 .paso .fase-txt{margin:0;color:var(--nota);font-size:12px;letter-spacing:.16em;text-transform:uppercase;font-weight:700}
@@ -159,7 +161,7 @@
 
 /* ================= Profundidad ================= */
 :root[data-estilo=profundidad] :is(.paso h2,.banda h2,.tarjeta h3,.pie-web .marca){font-family:"Space Grotesk",system-ui,sans-serif;font-weight:700;letter-spacing:-.02em}
-:root[data-estilo=profundidad] .paso{background:linear-gradient(160deg,rgba(43,64,104,.72),rgba(16,27,47,.78));border-color:rgba(163,179,201,.16);
+:root[data-estilo=profundidad] .paso{background:linear-gradient(160deg,rgba(43,64,104,.72),rgba(16,27,47,.78)),var(--vidrio,linear-gradient(#0A1220,#0A1220)) 0 0/100% 100% border-box;border-color:rgba(163,179,201,.16);
   box-shadow:0 30px 70px rgba(0,0,0,.5),inset 0 1px 0 rgba(238,242,246,.08)}
 :root[data-estilo=profundidad] .paso .fase-txt{color:#FFB020}
 /* el cielo sigue abajo: estrellas doradas y nebulosas suaves */
@@ -185,7 +187,7 @@
 :root[data-estilo=neotokyo] .banda h2 mark{color:#FF2E88;text-shadow:0 0 18px rgba(255,46,136,.6)}
 :root[data-estilo=neotokyo] :is(.paso,.tarjeta,.antes-despues){border-radius:0;border:0;background:rgba(17,11,33,.86);
   clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px);box-shadow:inset 0 0 0 1.2px rgba(255,46,136,.7)}
-:root[data-estilo=neotokyo] .paso{-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+:root[data-estilo=neotokyo] .paso{background:linear-gradient(rgba(17,11,33,.86),rgba(17,11,33,.86)),var(--vidrio,linear-gradient(#0B0716,#0B0716)) 0 0/100% 100% border-box}
 :root[data-estilo=neotokyo] .paso::before{color:#00E5FF}
 :root[data-estilo=neotokyo] .paso .fase-txt{color:#FFE347}
 :root[data-estilo=neotokyo] .tarjeta:hover{box-shadow:inset 0 0 0 1.5px #00E5FF;transform:translateY(-8px)}

@@ -54,6 +54,10 @@ h1{font-family:"Patrick Hand SC","Patrick Hand",system-ui,sans-serif;font-weight
   background:radial-gradient(55% 45% at var(--lx) var(--ly),color-mix(in srgb,var(--bg2) 80%,#fff 6%) 0%,transparent 70%),
              radial-gradient(90% 70% at 50% 115%,var(--bg2) 0%,transparent 65%),var(--bg)}
 .grano{position:absolute;inset:0;z-index:30;pointer-events:none;background:url(../img/grano.png);opacity:var(--grano);mix-blend-mode:var(--granoMezcla)}
+/* En los estilos oscuros el grano aclara (mezcla «screen»). Mezclar obliga al móvil a pintar la escena entera aparte y
+   leerla en cada fotograma. grano-luz.png es el mismo grano en blanco, con su brillo como transparencia: la cuenta da
+   exactamente lo mismo, b + a·g·(1 − b), y es una capa normal. */
+:root:is([data-estilo=profundidad],[data-estilo=neotokyo]) .grano{background-image:url(../img/grano-luz.png);mix-blend-mode:normal}
 .estrella{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;opacity:calc(var(--estrellasOp) * var(--o, .6));pointer-events:none;z-index:-2;transition:opacity .6s}
 .nube{position:absolute;z-index:-1;pointer-events:none;opacity:var(--nubeOp);transition:opacity .6s}
 .nube i{position:absolute;border-radius:50%;background:radial-gradient(circle at 40% 35%,var(--nube),color-mix(in srgb,var(--nube) 70%,transparent) 60%,transparent 72%)}
@@ -73,6 +77,7 @@ h1{font-family:"Patrick Hand SC","Patrick Hand",system-ui,sans-serif;font-weight
 /* El escenario: todo lo que se mueve con el ratón */
 .escenario{position:absolute;inset:0;z-index:1}
 .palabra{position:absolute;left:0;top:0;z-index:0;font-family:"Patrick Hand SC",sans-serif;line-height:.8;white-space:nowrap;color:var(--palabra);pointer-events:none;user-select:none;transition:color .6s}
+.halo,.palabra,.esfera,.anillo{will-change:transform}
 .halo{position:absolute;z-index:0;border-radius:50%;background:radial-gradient(closest-side,var(--halo),transparent);pointer-events:none}
 .esfera{position:absolute;border-radius:50%;z-index:1;
   background:radial-gradient(circle at var(--sx,38%) var(--sy,28%),var(--esfera1) 0%,var(--esfera2) 48%,var(--esfera3) 100%);

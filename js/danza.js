@@ -13,7 +13,7 @@
 
   const $ = (id) => document.getElementById(id);
   const escena = $('escena'), escenario = $('escenario'), fondo = $('fondo');
-  const esfera = $('esfera'), halo = $('halo'), palabra = $('palabra'), sombra = $('sombra');
+  const esfera = $('esfera'), $luz = $('luzEsfera'), halo = $('halo'), palabra = $('palabra'), sombra = $('sombra');
   const anilloAtras = $('anilloAtras'), anilloDelante = $('anilloDelante');
   const noriCaja = $('nori'), lienzo = $('lienzo'), navApps = $('apps'), ficha = $('ficha');
   const notaNori = $('notaNori'), notaApps = $('notaApps'), cursor = $('cursor');
@@ -152,7 +152,8 @@
     halo.style.width = halo.style.height = m.esfera * 1.7 + 'px';
     sombra.style.width = m.nw * 0.9 + 'px'; sombra.style.height = m.nw * 0.2 + 'px';
     palabra.style.fontSize = Math.min(W * 0.3, H * 0.42) + 'px';
-    [anilloAtras, anilloDelante].forEach((s) => s.setAttribute('viewBox', `0 0 ${W} ${H}`));
+    m.oy = m.cy - m.nh * 0.26;                                        // el centro de la órbita
+    [anilloAtras, anilloDelante].forEach((s) => { s.setAttribute('viewBox', `0 0 ${W} ${H}`); s.style.transformOrigin = `${m.cx}px ${m.oy}px`; });
     planetas.forEach((p) => { p.el.style.setProperty('--tam', m.tam + 'px'); p.el.style.transformOrigin = `50% ${m.tam / 2}px`; });
     m.relatoTop = relato.offsetTop; m.relatoH = relato.offsetHeight;
     sitios();
@@ -616,6 +617,24 @@
     : null;
   document.querySelectorAll('.aparece').forEach((el) => (vigia ? vigia.observe(el) : el.classList.add('ve')));
 
+  /* ---------- El cristal de las fichas de la historia: el fondo de detrás, desenfocado una sola vez ---------- */
+  let vidrioDe = '';
+  function ponVidrio() {
+    const quien = [estilo, m.W, m.H, m.d].join();
+    if (vidrioDe === quien) return;
+    vidrioDe = quien;
+    const E = 8, borr = document.createElement('canvas'), b = borr.getContext('2d');
+    borr.width = Math.ceil(m.W / E); borr.height = Math.ceil(m.H / E);
+    b.filter = `blur(${(estilo === 'neotokyo' ? 10 : 16) / E}px)`;
+    b.drawImage(fondoLienzo, 0, 0, borr.width, borr.height);
+    pasos.forEach((el) => {
+      const w = el.offsetWidth, h = el.offsetHeight, x = el.offsetLeft, y = el.offsetTop - (m.movil ? 0 : h / 2);
+      const c = document.createElement('canvas'); c.width = Math.max(2, Math.round(w / E)); c.height = Math.max(2, Math.round(h / E));
+      c.getContext('2d').drawImage(borr, x / E, y / E, w / E, h / E, 0, 0, c.width, c.height);
+      est(el, '--vidrio', `url(${c.toDataURL()})`);
+    });
+  }
+
   /* ---------- La danza ---------- */
   const t0 = performance.now();
   const VEL = 0.13;                                 // radianes por segundo
@@ -674,7 +693,11 @@
     for (const e of [esfera, halo, palabra]) est(e, 'visibility', seFue && (neo || e !== esfera || colapso >= 1) ? 'hidden' : '');
     est(esfera, 'transform', `translate3d(${m.cx - m.esfera / 2 - sx * 16}px, ${centroEsfera - m.esfera / 2 - sy * 12}px, 0) scale(${escEsfera.toFixed(4)})`);
     est(esfera, 'opacity', fEsfera * (neo ? 1 - fuera : 1));
-    est(esfera, '--sx', `${38 - sx * 12}%`); est(esfera, '--sy', `${28 - sy * 12}%`);
+    {                                                                        // la luz de la esfera, hacia donde miras
+      const lx = 0.38 - sx * 0.12, ly = 0.28 - sy * 0.12;
+      const r = Math.hypot(Math.max(lx, 1 - lx), Math.max(ly, 1 - ly));       // hasta la esquina más lejana, como un degradado de CSS
+      est($luz, 'transform', `translate3d(${(lx * m.esfera).toFixed(1)}px, ${(ly * m.esfera).toFixed(1)}px, 0) scale(${(r / 0.95).toFixed(3)})`);
+    }
     const tamHalo = m.esfera * 1.7;
     est(halo, 'transform', `translate3d(${m.cx - tamHalo / 2 - sx * 10}px, ${centroEsfera - tamHalo / 2 - sy * 8}px, 0)`);
     est(halo, 'opacity', fEsfera * (1 - fuera));
@@ -685,9 +708,10 @@
     const k = 0.2 + sy * 0.06, inclina = sx * 6 * Math.PI / 180;
     const ocx = m.cx + sx * 18, ocy = m.cy - m.nh * 0.26 + sy * 12;
     const fr = mezcla(0.4, 1, fAnillo) * (1 - colapso * 0.85);
-    const md = mitades(ocx, ocy, m.R * fr, m.R * k * fr, inclina);
+    const md = mitades(m.cx, m.oy, m.R * fr, m.R * k * fr, 0);               // se dibuja derecho; seguir al dedo es solo moverlo
     if (!seFue) { dibuja(anilloAtras, md.atras); dibuja(anilloDelante, md.delante); }
-    for (const an of [anilloAtras, anilloDelante]) { est(an, 'opacity', String(fAnillo * (1 - fuera))); est(an, 'visibility', seFue ? 'hidden' : ''); }
+    const giraAnillo = `translate3d(${(ocx - m.cx).toFixed(1)}px, ${(ocy - m.oy).toFixed(1)}px, 0) rotate(${(inclina * 180 / Math.PI).toFixed(2)}deg)`;
+    for (const an of [anilloAtras, anilloDelante]) { if (!seFue) est(an, 'transform', giraAnillo); est(an, 'opacity', String(fAnillo * (1 - fuera))); est(an, 'visibility', seFue ? 'hidden' : ''); }
 
     const nx = m.cx - m.nw / 2 + sx * 10, ny = m.cy - m.nh + sy * 6 + (1 - fNori) * 50;   // (también para la caída)
     const N = { transform: `translate3d(${nx.toFixed(2)}px, ${ny.toFixed(2)}px, 0) scale(${mezcla(0.5, 1, fNori).toFixed(4)})`, transformOrigin: '50% 100%', opacity: clamp(fNori * 2, 0, 1), clipPath: '', filter: '', zIndex: '' };
@@ -914,6 +938,7 @@
         fondoAntes = { sx, sy, estilo, W: m.W, H: m.H, d: m.d, intro: introFondo, cuando: ahora };
         fondoCtx.setTransform(m.d, 0, 0, m.d, 0, 0);
         window.NordayFondos.dibuja(fondoCtx, m.W, m.H, t, estilo, sx, sy, introFondo);
+        if (introFondo === 1 && !caida.anima) ponVidrio();
       }
     }
 
