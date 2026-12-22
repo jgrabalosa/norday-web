@@ -48,6 +48,13 @@
   const mezcla = (a, b, t) => a + (b - a) * t;
   const salida = (t) => 1 - Math.pow(1 - clamp(t, 0, 1), 3);
   const conRebote = (t) => { t = clamp(t, 0, 1); const c = 1.6; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
+  // Escribir un estilo, aunque sea el mismo, puede obligar al navegador a repasar la página: solo se escribe lo que cambia
+  const escrito = new WeakMap();
+  function est(el, k, v) {
+    let h = escrito.get(el); if (!h) escrito.set(el, h = {});
+    if (h[k] === v) return;
+    h[k] = v; if (k[0] === '-') el.style.setProperty(k, v); else el.style[k] = v;
+  }
   let semilla = 11;
   const azar = () => (semilla = (semilla * 9301 + 49297) % 233280) / 233280;
 
@@ -107,11 +114,12 @@
   const corriendo = new WeakMap();
   function corre(r, ver) { if (r === nori) { if (r && !ver) r.pausa(); return; } if (!r || corriendo.get(r) === ver) return; corriendo.set(r, ver); if (ver) r.play(); else r.pause(); }
   const seMuestra = (el) => (el.style.opacity === '' ? 1 : +el.style.opacity) > 0.01;
+  // Dar tamaño a un lienzo lo vacía y le pide memoria otra vez, aunque sea el mismo: solo si cambia
+  function tamano(c, w, h) { w = Math.round(w); h = Math.round(h); if (c.width === w && c.height === h) return false; c.width = w; c.height = h; return true; }
   function ajustaLienzo() {
     // a la resolución real de la pantalla
     const d = densidadRive(3);
-    const w = Math.round(m.nw * d), h = Math.round(m.nh * d);
-    if (lienzo.width !== w || lienzo.height !== h) { lienzo.width = w; lienzo.height = h; }
+    tamano(lienzo, m.nw * d, m.nh * d);
   }
   function mide() {
     const W = escena.clientWidth, H = escena.clientHeight;
@@ -120,9 +128,9 @@
     const cabecera = document.querySelector('.arriba'), titulo = document.querySelector('.titulo');
     titulo.style.top = cabecera.offsetHeight + 4 + 'px';
     m.d = Math.min(window.devicePixelRatio || 1, 2);
-    fondoLienzo.width = Math.round(W * m.d); fondoLienzo.height = Math.round(H * m.d);
+    tamano(fondoLienzo, W * m.d, H * m.d);
     if (agujero) agujero.tam = 0;                                     // se vuelve a medir en paso()
-    estela.width = Math.round(W * m.d); estela.height = Math.round(H * m.d);
+    tamano(estela, W * m.d, H * m.d);
     relato.style.height = Math.round(H * 4.55) + 'px';               // la escena se queda fija 3,55 pantallas
     const movil = W < 640; m.movil = movil;
     m.nh = movil ? clamp(Math.min(H * 0.3, W * 0.62), 170, 280) : clamp(H * 0.4, 200, 390);
@@ -138,7 +146,7 @@
     huevo.style.width = m.ew + 'px'; huevo.style.height = m.eh + 'px';
     adulto.style.width = m.aw + 'px'; adulto.style.height = m.ah + 'px';
     eclosionC.style.width = m.ew + 'px'; eclosionC.style.height = m.eh + 'px';
-    { const d = densidadRive(2); eclosionC.width = Math.round(m.ew * d); eclosionC.height = Math.round(m.eh * d); if (eclosionR) eclosionR.resizeToCanvas(); }
+    { const d = densidadRive(2); if (tamano(eclosionC, m.ew * d, m.eh * d) && eclosionR) eclosionR.resizeToCanvas(); }
     ajustaAdulto();
     esfera.style.width = esfera.style.height = m.esfera + 'px';
     halo.style.width = halo.style.height = m.esfera * 1.7 + 'px';
@@ -146,11 +154,30 @@
     palabra.style.fontSize = Math.min(W * 0.3, H * 0.42) + 'px';
     [anilloAtras, anilloDelante].forEach((s) => s.setAttribute('viewBox', `0 0 ${W} ${H}`));
     planetas.forEach((p) => { p.el.style.setProperty('--tam', m.tam + 'px'); p.el.style.transformOrigin = `50% ${m.tam / 2}px`; });
+    m.relatoTop = relato.offsetTop; m.relatoH = relato.offsetHeight;
+    sitios();
   }
-  addEventListener('resize', mide);
+  // El sitio de cada cosa en la historia: el texto a la izquierda, el móvil en medio y Nori al lado.
+  // Se mide aquí, y no en cada fotograma, porque preguntar por medidas obliga a recolocar la página entera.
+  function sitios() {
+    if (!m.W) return;
+    m.mov = null;
+    if (m.movil) {
+      m.mov = { w: 128, h: 262, x: 14, y: Math.max(document.querySelector('.arriba').offsetHeight + 52, m.H * 0.16) };
+      m.etapa = { x: m.W * 0.66, y: Math.min(m.H * 0.56, m.H - 250) };
+    } else if (m.W >= 900) {
+      const bordeTexto = pasos[0].offsetLeft + pasos[0].offsetWidth;
+      const h = Math.min(m.H * 0.6, 560), w = h * 0.49;
+      m.mov = { w, h, x: bordeTexto + 48, y: (m.H - h) / 2 - 10 };
+      m.etapa = { x: Math.min(m.W - m.nw * 0.62, Math.max(m.mov.x + w + 50 + m.nw * 0.55, m.W * 0.8)), y: m.H * 0.78 };
+    } else m.etapa = { x: m.W * 0.68, y: m.H * 0.78 };
+  }
+  // En el móvil, la barra de direcciones se esconde y vuelve al mover la página, y cada vez avisa de un cambio de tamaño.
+  // La escena mide lo mismo (100svh): no hay nada que volver a medir.
+  addEventListener('resize', () => { if (escena.clientWidth !== m.W || escena.clientHeight !== m.H || Math.min(window.devicePixelRatio || 1, 2) !== m.d) mide(); });
   // el alto de la cabecera (en el móvil puede ocupar dos líneas): la barra «Día 1 · Semanas · Contigo» va debajo
   const cabecera = escena.querySelector('.arriba');
-  const ponCab = () => document.documentElement.style.setProperty('--cab', cabecera.offsetHeight + 'px');
+  const ponCab = () => { document.documentElement.style.setProperty('--cab', cabecera.offsetHeight + 'px'); sitios(); };
   ponCab();
   if ('ResizeObserver' in window) new ResizeObserver(ponCab).observe(cabecera); else addEventListener('resize', ponCab);
   mide();
@@ -211,23 +238,23 @@
   function ponAgujero(abierto, fallo, destello, cx, cy, neo) {
     montaAgujero();
     if (!agujero) return;
-    const { def, partes } = agujero;
+    const { def, partes } = agujero, ver = abierto > 0.002;
+    if (!ver && !agujero.corre && agujero.tam) return;
     const esc = (neo ? m.nw * 0.85 : m.nh * 0.36) / def.radio;
     const cw = def.W * esc, ch = def.H * esc;
     if (Math.abs(agujero.tam - cw) > 0.5) {
       agujero.tam = cw;
       const d = densidadRive(2);
       partes.forEach((p) => {
-        p.lienzo.style.width = cw + 'px'; p.lienzo.style.height = ch + 'px';
+        est(p.lienzo, 'width', cw + 'px'); est(p.lienzo, 'height', ch + 'px');
         p.lienzo.width = Math.round(cw * d); p.lienzo.height = Math.round(ch * d);
         if (p.r) p.r.resizeToCanvas();
       });
     }
-    const ver = abierto > 0.002;
     const mueve = `translate3d(${(cx - def.ox * esc).toFixed(1)}px, ${(cy - def.oy * esc).toFixed(1)}px, 0)`;
     partes.forEach((p) => {
-      p.lienzo.style.transform = mueve;
-      p.lienzo.style.visibility = ver ? 'visible' : 'hidden';
+      est(p.lienzo, 'transform', mueve);
+      est(p.lienzo, 'visibility', ver ? 'visible' : 'hidden');
       if (p.in) {
         if (p.in.abierto && Math.abs(p.in.abierto.value - abierto * 100) > 0.05) p.in.abierto.value = abierto * 100;
         if (p.in.fallo && Math.abs(p.in.fallo.value - fallo * 100) > 0.5) p.in.fallo.value = fallo * 100;
@@ -259,9 +286,7 @@
   /* ---------- Nori adulto, en Rive: se carga cuando falta poco para verlo ---------- */
   function ajustaAdulto() {
     const d = densidadRive(3);
-    const w = Math.round(m.aw * d), h = Math.round(m.ah * d);
-    if (lienzoAdulto.width !== w || lienzoAdulto.height !== h) { lienzoAdulto.width = w; lienzoAdulto.height = h; }
-    if (adultoR) adultoR.resizeToCanvas();
+    if (tamano(lienzoAdulto, m.aw * d, m.ah * d) && adultoR) adultoR.resizeToCanvas();
   }
   function cargaAdulto() {
     if (cargandoAdulto || quieto) return;
@@ -273,7 +298,7 @@
           canvas: lienzoAdulto, stateMachine: 'Nori', autoplay: true,
           layout: new rive.Layout({ fit: rive.Fit.Contain, alignment: rive.Alignment.Center }),
           onLoad: () => {
-            adultoR = r; ajustaAdulto();
+            adultoR = r; ajustaAdulto(); r.resizeToCanvas();
             adultoIn = Object.fromEntries((r.stateMachineInputs('Nori') || []).map((i) => [i.name, i]));
             adulto.classList.add('rive');
           }
@@ -386,7 +411,8 @@
     const arco = (a, b) => `M${a[0].toFixed(1)} ${a[1].toFixed(1)} A${rx.toFixed(1)} ${ry.toFixed(1)} ${g} 0 1 ${b[0].toFixed(1)} ${b[1].toFixed(1)}`;
     return { atras: arco(L, D), delante: arco(D, L) };
   }
-  const dibuja = (svg, d) => svg.querySelectorAll('path').forEach((p) => p.setAttribute('d', d));
+  const trazos = new Map([anilloAtras, anilloDelante].map((a) => [a, { d: '', ps: [...a.querySelectorAll('path')] }]));
+  const dibuja = (svg, d) => { const t = trazos.get(svg); if (t.d === d) return; t.d = d; t.ps.forEach((p) => p.setAttribute('d', d)); };
 
   /* ---------- La absorción: el agujero negro se traga a Nori (como uno de verdad) ----------
      Nori no sale despedido: el agujero lo arrastra desde donde está, cada vez más deprisa y con un
@@ -412,12 +438,12 @@
     return { x: p.x, y: p.y, s: Math.pow(1 - e, 1.15) * 0.97 + 0.03, estira: Math.pow(e, 1.6) * 1.8,
              giro: e * 110, detras: false, th };                         // cae siempre por delante, hacia el horizonte
   }
-  function poneEnPose(el, p, w, h, H) {
+  function poneEnPose(N, p, w, h, H) {
     const phi = Math.atan2(H.y - p.y, H.x - p.x) * 180 / Math.PI;        // se estira hacia el agujero
-    el.style.transformOrigin = '50% 50%';
-    el.style.transform = `translate3d(${(p.x - w / 2).toFixed(1)}px, ${(p.y - h / 2).toFixed(1)}px, 0) rotate(${phi.toFixed(1)}deg) ` +
+    N.transformOrigin = '50% 50%';
+    N.transform = `translate3d(${(p.x - w / 2).toFixed(1)}px, ${(p.y - h / 2).toFixed(1)}px, 0) rotate(${phi.toFixed(1)}deg) ` +
       `scale(${(1 + p.estira).toFixed(3)}, ${(1 / (1 + p.estira * 0.7)).toFixed(3)}) rotate(${(-phi).toFixed(1)}deg) rotate(${p.giro.toFixed(1)}deg) scale(${p.s.toFixed(3)})`;
-    el.style.zIndex = p.detras ? 1 : '';                                   // por detrás, lo tapa el agujero
+    N.zIndex = p.detras ? 1 : '';                                   // por detrás, lo tapa el agujero
   }
   // Los restos: los arranca a lo largo de la caída y el agujero se los traga en espiral
   const motas = Array.from({ length: 80 }, (_, i) => ({
@@ -425,11 +451,12 @@
     col: ['#FFF4D6', '#FFD36E', '#FFB020', '#FF8A3D', '#27C76F', '#FFE7A3'][Math.floor(azar() * 6)]
   }));
   let estelaSucia = false;
-  function limpiaEstela() {
+  function limpiaEstela(usa) {
+    est(estela, 'visibility', usa ? '' : 'hidden');                       // vacía, no se compone
     if (estelaSucia) { ctxEstela.setTransform(1, 0, 0, 1, 0, 0); ctxEstela.clearRect(0, 0, estela.width, estela.height); estelaSucia = false; }
   }
   function dibujaEstela(e, arco, H, reposo, R) {
-    limpiaEstela();
+    limpiaEstela(true);
     if ((e <= 0 || e >= 1.6) && (arco <= 0 || arco >= 1)) return;
     ctxEstela.setTransform(m.d, 0, 0, m.d, 0, 0);
     ctxEstela.lineCap = 'round';
@@ -491,7 +518,7 @@
       }
     });
     tel.xp = mezcla(tel.xp, xp, quieto ? 1 : 0.12); tel.ritmo = mezcla(tel.ritmo, ritmo, quieto ? 1 : 0.06);
-    mXp.style.transform = `scaleX(${tel.xp.toFixed(3)})`; mRitmo.style.transform = `scaleX(${tel.ritmo.toFixed(3)})`;
+    est(mXp, 'transform', `scaleX(${tel.xp.toFixed(3)})`); est(mRitmo, 'transform', `scaleX(${tel.ritmo.toFixed(3)})`);
     if (aviso !== tel.aviso) { tel.aviso = aviso; mAviso.textContent = aviso; mAviso.classList.remove('nuevo'); void mAviso.offsetWidth; mAviso.classList.add('nuevo'); }
     if (nivel !== tel.nivel) { tel.nivel = nivel; mNivel.textContent = nivel; }
     if (img !== tel.img) { tel.img = img; mNori.src = `img/nori-${img}.webp`; }
@@ -587,14 +614,14 @@
     const t = quieto ? 1e9 : ahora - t0;
 
     // la bajada: cuánto se ha bajado, en pantallas (u), y la caída (c, de 0 a 1 en la primera 0,8)
-    const cajaRelato = relato.getBoundingClientRect();
-    const seVe = cajaRelato.bottom >= 0;
+    const arriba = m.relatoTop - scrollY;
+    const seVe = arriba + m.relatoH > 0;               // la escena, fija, se va cuando se acaba la historia
     if (seVe !== relatoVisto) {                       // fuera de la vista, los Rive de arriba descansan
       relatoVisto = seVe;
       if (!seVe) [nori, adultoR, eclosionR].forEach((r) => corre(r, false));   // al volver, los despierta paso()
     }
     if (!seVe) { if (!quieto) requestAnimationFrame(paso); return; }   // ya no se ve
-    const u = Math.max(0, -cajaRelato.top / m.H);
+    const u = Math.max(0, -arriba / m.H);
     const c = quieto ? (u < 0.4 ? 0 : 1) : pasoCaida(ahora, u);      // la caída: una animación entera, nunca a medias
     const neo = estilo === 'neotokyo';
     const fuera = quieto ? c : salida(c / 0.3);                              // lo de arriba se va
@@ -618,7 +645,10 @@
     const sigueRaton = ahora - raton.ultimo < 4000;
     suave.x = mezcla(suave.x, sigueRaton ? raton.nx : 0, 0.06);
     suave.y = mezcla(suave.y, sigueRaton ? raton.ny : 0, 0.06);
+    if (Math.abs(suave.x - (sigueRaton ? raton.nx : 0)) < 0.001) suave.x = sigueRaton ? raton.nx : 0;     // al llegar, se para de verdad
+    if (Math.abs(suave.y - (sigueRaton ? raton.ny : 0)) < 0.001) suave.y = sigueRaton ? raton.ny : 0;
     const sx = quieto ? 0 : suave.x, sy = quieto ? 0 : suave.y;
+    const seFue = fuera >= 1 && !quieto;               // lo de arriba (órbita, anillo, «NORDAY») ya no se ve: ni se mueve ni se pinta
 
     // la entrada: esfera, anillo, Nori y las apps, una a una
     const fEsfera = salida(t / 900), fAnillo = salida((t - 250) / 1000), fNori = conRebote((t - 400) / 750);
@@ -627,29 +657,27 @@
 
     const centroEsfera = m.cy - m.nh * 0.55;
     const escEsfera = mezcla(0.7, 1, fEsfera) * (neo ? 1 + fuera * 0.25 : Math.max(0.001, 1 - colapso));
-    esfera.style.transform = `translate3d(${m.cx - m.esfera / 2 - sx * 16}px, ${centroEsfera - m.esfera / 2 - sy * 12}px, 0) scale(${escEsfera.toFixed(4)})`;
-    esfera.style.opacity = fEsfera * (neo ? 1 - fuera : 1);
-    esfera.style.setProperty('--sx', `${38 - sx * 12}%`); esfera.style.setProperty('--sy', `${28 - sy * 12}%`);
+    for (const e of [esfera, halo, palabra]) est(e, 'visibility', seFue && (neo || e !== esfera || colapso >= 1) ? 'hidden' : '');
+    est(esfera, 'transform', `translate3d(${m.cx - m.esfera / 2 - sx * 16}px, ${centroEsfera - m.esfera / 2 - sy * 12}px, 0) scale(${escEsfera.toFixed(4)})`);
+    est(esfera, 'opacity', fEsfera * (neo ? 1 - fuera : 1));
+    est(esfera, '--sx', `${38 - sx * 12}%`); est(esfera, '--sy', `${28 - sy * 12}%`);
     const tamHalo = m.esfera * 1.7;
-    halo.style.transform = `translate3d(${m.cx - tamHalo / 2 - sx * 10}px, ${centroEsfera - tamHalo / 2 - sy * 8}px, 0)`;
-    halo.style.opacity = fEsfera * (1 - fuera);
-    palabra.style.transform = `translate3d(calc(${m.cx - sx * 34}px - 50%), ${centroEsfera - sy * 20}px, 0) translateY(-55%)`;
-    palabra.style.opacity = salida((t - 200) / 1200) * (1 - fuera);
-    escena.style.setProperty('--lx', `${50 + sx * 30}%`); escena.style.setProperty('--ly', `${35 + sy * 25}%`);
+    est(halo, 'transform', `translate3d(${m.cx - tamHalo / 2 - sx * 10}px, ${centroEsfera - tamHalo / 2 - sy * 8}px, 0)`);
+    est(halo, 'opacity', fEsfera * (1 - fuera));
+    est(palabra, 'transform', `translate3d(calc(${m.cx - sx * 34}px - 50%), ${centroEsfera - sy * 20}px, 0) translateY(-55%)`);
+    est(palabra, 'opacity', salida((t - 200) / 1200) * (1 - fuera));
 
     // el anillo, más alto y más plano: rodea a Nori a la altura de la tripa
     const k = 0.2 + sy * 0.06, inclina = sx * 6 * Math.PI / 180;
     const ocx = m.cx + sx * 18, ocy = m.cy - m.nh * 0.26 + sy * 12;
     const fr = mezcla(0.4, 1, fAnillo) * (1 - colapso * 0.85);
     const md = mitades(ocx, ocy, m.R * fr, m.R * k * fr, inclina);
-    dibuja(anilloAtras, md.atras); dibuja(anilloDelante, md.delante);
-    anilloAtras.style.opacity = anilloDelante.style.opacity = fAnillo * (1 - fuera);
+    if (!seFue) { dibuja(anilloAtras, md.atras); dibuja(anilloDelante, md.delante); }
+    for (const an of [anilloAtras, anilloDelante]) { est(an, 'opacity', String(fAnillo * (1 - fuera))); est(an, 'visibility', seFue ? 'hidden' : ''); }
 
     const nx = m.cx - m.nw / 2 + sx * 10, ny = m.cy - m.nh + sy * 6 + (1 - fNori) * 50;   // (también para la caída)
-    noriCaja.style.transform = `translate3d(${nx}px, ${ny}px, 0) scale(${mezcla(0.5, 1, fNori)})`;
-    noriCaja.style.transformOrigin = '50% 100%';
-    noriCaja.style.opacity = clamp(fNori * 2, 0, 1);
-    if (!bajando) sombra.style.transform = `translate3d(${m.cx - m.nw * 0.45 + sx * 6}px, ${m.cy - m.nw * 0.1}px, 0) scale(${mezcla(0.3, 1, fNori)})`;
+    const N = { transform: `translate3d(${nx.toFixed(2)}px, ${ny.toFixed(2)}px, 0) scale(${mezcla(0.5, 1, fNori).toFixed(4)})`, transformOrigin: '50% 100%', opacity: clamp(fNori * 2, 0, 1), clipPath: '', filter: '', zIndex: '' };
+    if (!bajando) est(sombra, 'transform', `translate3d(${m.cx - m.nw * 0.45 + sx * 6}px, ${m.cy - m.nw * 0.1}px, 0) scale(${mezcla(0.3, 1, fNori)})`);
 
     // las apps en órbita (al principio salen de Nori)
     const n = planetas.length;
@@ -681,45 +709,35 @@
           esc *= Math.max(0.02, 1 - tira); opa *= 1 - clamp((tira - 0.7) / 0.3, 0, 1);
         }
       }
-      p.el.style.transform = `translate3d(${p.x}px, ${p.y}px, 0) translate(-50%, ${-m.tam / 2}px) scale(${esc.toFixed(3)})`;
-      p.el.style.zIndex = p.prof > 0 || p === activa_ ? 5 : 2;
-      p.el.style.opacity = opa;
+      if (seFue) return;
+      est(p.el, 'transform', `translate3d(${p.x.toFixed(2)}px, ${p.y.toFixed(2)}px, 0) translate(-50%, ${-m.tam / 2}px) scale(${esc.toFixed(3)})`);
+      est(p.el, 'zIndex', p.prof > 0 || p === activa_ ? 5 : 2);
+      est(p.el, 'opacity', opa);
       p.el.classList.toggle('sin-nombre', m.movil && p.prof < 0.55 && p !== activa_);
-      p.el.style.filter = p.prof < 0 && p !== activa_ ? `blur(${(-p.prof * 1.6).toFixed(2)}px)` : 'none';
+      est(p.el, 'filter', p.prof < 0 && p !== activa_ ? `blur(${(-p.prof * 1.6).toFixed(2)}px)` : 'none');
     });
-    navApps.style.visibility = fuera >= 1 ? 'hidden' : '';
+    est(navApps, 'visibility', fuera >= 1 ? 'hidden' : '');
     if (activa_) {
       const izq = activa_.x > m.cx;
-      ficha.style.left = (izq ? activa_.x - m.tam * 0.7 - 260 : activa_.x + m.tam * 0.7) + 'px';
-      ficha.style.top = clamp(activa_.y - 60, 80, m.H - 180) + 'px';
+      est(ficha, 'left', (izq ? activa_.x - m.tam * 0.7 - 260 : activa_.x + m.tam * 0.7) + 'px');
+      est(ficha, 'top', clamp(activa_.y - 60, 80, m.H - 180) + 'px');
     }
 
     // las notas a mano: una junto a Nori y otra junto a la órbita
-    notaNori.style.transform = `translate3d(${m.cx + m.nw * 0.5 + 70 + sx * 14}px, ${m.cy - m.nh * 1.02 + sy * 10}px, 0)`;
-    notaApps.style.transform = `translate3d(${Math.max(16, ocx - m.R * (m.movil ? 0.9 : 0.78)) + sx * 22}px, ${ocy + m.R * k + m.tam * 0.6 + (m.movil ? 86 : 64) + sy * 14}px, 0)`;
+    est(notaNori, 'transform', `translate3d(${m.cx + m.nw * 0.5 + 70 + sx * 14}px, ${m.cy - m.nh * 1.02 + sy * 10}px, 0)`);
+    est(notaApps, 'transform', `translate3d(${Math.max(16, ocx - m.R * (m.movil ? 0.9 : 0.78)) + sx * 22}px, ${ocy + m.R * k + m.tam * 0.6 + (m.movil ? 86 : 64) + sy * 14}px, 0)`);
 
     // lo de arriba se va al bajar (y vuelve al subir)
     const deja = bajando ? String(1 - fuera) : '';
-    notaNori.style.opacity = notaApps.style.opacity = bajando ? String(0.95 * (1 - fuera)) : '';
-    tituloEl.style.opacity = deja; tituloEl.style.transform = bajando ? `translateY(${(-fuera * 40).toFixed(1)}px)` : '';
-    pieIzq.style.opacity = deja; pieIzq.style.visibility = bajando && fuera >= 1 ? 'hidden' : '';
-    bajar.style.opacity = deja;
-    estilosEl.style.opacity = m.movil ? deja : '';
-    estilosEl.style.visibility = m.movil && bajando && fuera >= 1 ? 'hidden' : '';
+    { const o = bajando ? String(0.95 * (1 - fuera)) : ''; est(notaNori, 'opacity', o); est(notaApps, 'opacity', o); }
+    est(tituloEl, 'opacity', deja); est(tituloEl, 'transform', bajando ? `translateY(${(-fuera * 40).toFixed(1)}px)` : '');
+    est(pieIzq, 'opacity', deja); est(pieIzq, 'visibility', bajando && fuera >= 1 ? 'hidden' : '');
+    est(bajar, 'opacity', deja);
+    est(estilosEl, 'opacity', m.movil ? deja : '');
+    est(estilosEl, 'visibility', m.movil && bajando && fuera >= 1 ? 'hidden' : '');
 
     // ---- la bajada: Nori cae por el agujero, sale el huevo y crece ----
-    // el sitio de cada cosa en la historia: el texto a la izquierda, el móvil en medio y Nori al lado
-    const conMovil = m.movil || m.W >= 900;
-    let etapa, mov = null;
-    if (m.movil) {
-      mov = { w: 128, h: 262, x: 14, y: Math.max(document.querySelector('.arriba').offsetHeight + 52, m.H * 0.16) };
-      etapa = { x: m.W * 0.66, y: Math.min(m.H * 0.56, m.H - 250) };
-    } else if (conMovil) {
-      const bordeTexto = pasos[0].offsetLeft + pasos[0].offsetWidth;
-      const h = Math.min(m.H * 0.6, 560), w = h * 0.49;
-      mov = { w, h, x: bordeTexto + 48, y: (m.H - h) / 2 - 10 };
-      etapa = { x: Math.min(m.W - m.nw * 0.62, Math.max(mov.x + w + 50 + m.nw * 0.55, m.W * 0.8)), y: m.H * 0.78 };
-    } else etapa = { x: m.W * 0.68, y: m.H * 0.78 };
+    const { etapa, mov } = m;
     const P = { x: mezcla(m.cx, etapa.x, kEtapa) + sx * 8, y: mezcla(m.cy, etapa.y, kEtapa) + sy * 5 };   // los pies
     const faseAhora = !bajando ? 'arriba' : c < 0.6 ? 'cae' : u < 1.8 ? 'huevo' : u < 2.8 ? 'cria' : 'adulto';
     if (faseAhora !== faseAntes) {
@@ -741,38 +759,37 @@
     let caraX = m.cx + sx * 10, caraY = m.cy - m.nh * 0.62;
 
     // Nori de cría: arriba, cayendo o, ya nacido, en su sitio
-    noriCaja.style.clipPath = ''; noriCaja.style.filter = '';
     if (faseAhora === 'cria') {
-      noriCaja.style.transformOrigin = '50% 100%';
-      noriCaja.style.transform = `translate3d(${P.x - m.nw / 2}px, ${P.y - m.nh}px, 0) scale(${mezcla(0.35, 1, pop).toFixed(3)})`;
-      noriCaja.style.opacity = ahora < popT ? 0 : 1;
+      N.transformOrigin = '50% 100%';
+      N.transform = `translate3d(${P.x - m.nw / 2}px, ${P.y - m.nh}px, 0) scale(${mezcla(0.35, 1, pop).toFixed(3)})`;
+      N.opacity = ahora < popT ? 0 : 1;
       caraX = P.x; caraY = P.y - m.nh * 0.62;
     } else if (faseAhora === 'cae' && neo && cae > 0 && cae < 1) {
       {                                                                          // cae por el suelo, con fallos
         const dy = cae * m.nh * 1.15, salto = Math.random() < 0.35 ? (Math.random() - 0.5) * 12 : 0;
-        noriCaja.style.transformOrigin = '50% 100%';
-        noriCaja.style.transform = `translate3d(${nx + salto}px, ${ny + dy}px, 0)`;
-        noriCaja.style.clipPath = `inset(0 0 ${Math.max(0, ny + dy + m.nh - m.cy).toFixed(1)}px 0)`;
-        noriCaja.style.filter = 'drop-shadow(4px 0 0 rgba(255,46,136,.75)) drop-shadow(-4px 0 0 rgba(0,229,255,.75))';
-        noriCaja.style.opacity = 1;
+        N.transformOrigin = '50% 100%';
+        N.transform = `translate3d(${nx + salto}px, ${ny + dy}px, 0)`;
+        N.clipPath = `inset(0 0 ${Math.max(0, ny + dy + m.nh - m.cy).toFixed(1)}px 0)`;
+        N.filter = 'drop-shadow(4px 0 0 rgba(255,46,136,.75)) drop-shadow(-4px 0 0 rgba(0,229,255,.75))';
+        N.opacity = 1;
       }
     } else if (faseAhora === 'cae' && !neo && tiron > 0 && caeBH < 1) {       // el agujero negro se lo traga
       const H = { x: m.cx, y: centroEsfera };
       const p = caeNori(eBH, H, { x: nx + m.nw / 2, y: ny + m.nh / 2 });
       const tiembla = tiron * (1 - clamp(eBH * 4, 0, 1));
       p.x += (Math.random() - 0.5) * 6 * tiembla; p.y += (Math.random() - 0.5) * 3 * tiembla;
-      poneEnPose(noriCaja, p, m.nw, m.nh, H);
+      poneEnPose(N, p, m.nw, m.nh, H);
       const r = Math.pow(eBH, 0.7);                                        // la luz se corre al rojo y se apaga
-      noriCaja.style.filter = r > 0.01
+      N.filter = r > 0.01
         ? `sepia(${Math.min(1, r * 1.4).toFixed(2)}) hue-rotate(${(-28 * r).toFixed(1)}deg) saturate(${(1 + 2.2 * r).toFixed(2)}) brightness(${(1 + 0.3 * r - 0.95 * Math.pow(r, 2.5)).toFixed(2)}) drop-shadow(0 0 ${(6 + 10 * r).toFixed(1)}px rgba(255,${Math.round(170 - 110 * r)},40,${(0.35 + 0.4 * r).toFixed(2)}))`
         : '';
-      noriCaja.style.opacity = 1 - clamp((eBH - 0.7) / 0.3, 0, 1);
-    } else if (faseAhora !== 'arriba' && !(faseAhora === 'cae' && (neo ? cae <= 0 : tiron <= 0))) noriCaja.style.opacity = 0;
-    if (!(faseAhora === 'cae' && !neo && tiron > 0 && caeBH < 1)) noriCaja.style.zIndex = '';
+      N.opacity = 1 - clamp((eBH - 0.7) / 0.3, 0, 1);
+    } else if (faseAhora !== 'arriba' && !(faseAhora === 'cae' && (neo ? cae <= 0 : tiron <= 0))) N.opacity = 0;
+    for (const k in N) est(noriCaja, k, k === 'opacity' ? String(N[k]) : N[k]);
 
     // los restos que se traga el agujero y la lente
     if (!neo && !quieto && faseAhora === 'cae') dibujaEstela(eSin, arcoBH, { x: m.cx, y: centroEsfera }, { x: nx + m.nw / 2, y: ny + m.nh / 2 }, m.nh * 0.36);
-    else limpiaEstela();
+    else limpiaEstela(false);
     miraForzada = !neo && tiron > 0 && caeBH < 1 ? { x: m.cx, y: centroEsfera } : null;
 
     // el huevo: sale del agujero y espera en su sitio
@@ -789,48 +806,47 @@
       const brinco = mezcla(0.35, 1, faseAntes === 'huevo' ? pop : 1) * (1 + 0.13 * Math.sin(Math.PI * clamp(1 - (ahora - latidoT) / 380, 0, 1)));   // + el latido al marcar
       if (neo) {                                                                 // sube por el agujero del suelo
         const baja = (1 - e) * m.eh;
-        huevo.style.transformOrigin = '50% 100%';
-        huevo.style.transform = `translate3d(${P.x - m.ew / 2}px, ${P.y - m.eh + baja}px, 0) rotate(${gira.toFixed(2)}deg) scale(${brinco.toFixed(3)})`;
-        huevo.style.clipPath = baja > 0.5 ? `inset(0 0 ${baja.toFixed(1)}px 0)` : '';
+        est(huevo, 'transformOrigin', '50% 100%');
+        est(huevo, 'transform', `translate3d(${P.x - m.ew / 2}px, ${P.y - m.eh + baja}px, 0) rotate(${gira.toFixed(2)}deg) scale(${brinco.toFixed(3)})`);
+        est(huevo, 'clipPath', baja > 0.5 ? `inset(0 0 ${baja.toFixed(1)}px 0)` : '');
       } else {                                                                   // nace del agujero negro y baja a su sitio
         const cy = mezcla(centroEsfera, P.y - m.eh / 2, e);
-        huevo.style.transformOrigin = '50% 50%';
-        huevo.style.transform = `translate3d(${P.x - m.ew / 2}px, ${cy - m.eh / 2}px, 0) rotate(${gira.toFixed(2)}deg) scale(${(mezcla(0.05, 1, quieto ? 1 : conRebote(sale)) * brinco).toFixed(3)})`;
-        huevo.style.clipPath = '';
+        est(huevo, 'transformOrigin', '50% 50%');
+        est(huevo, 'transform', `translate3d(${P.x - m.ew / 2}px, ${cy - m.eh / 2}px, 0) rotate(${gira.toFixed(2)}deg) scale(${(mezcla(0.05, 1, quieto ? 1 : conRebote(sale)) * brinco).toFixed(3)})`);
+        est(huevo, 'clipPath', '');
       }
       verHuevo = 1;
     }
-    huevo.style.opacity = verHuevo;
+    est(huevo, 'opacity', verHuevo);
 
     // la eclosión: la tapa salta en Rive y, después, sale Nori
     const desdeEclosion = ahora - eclosionT;
     if (faseAhora === 'cria' && eclosionR && desdeEclosion < 1150) {
-      eclosionC.style.transformOrigin = '50% 100%';
-      eclosionC.style.transform = `translate3d(${P.x - m.ew / 2}px, ${P.y - m.eh}px, 0)`;
-      eclosionC.style.opacity = 1 - clamp((desdeEclosion - 800) / 350, 0, 1);
-    } else eclosionC.style.opacity = 0;
+      est(eclosionC, 'transformOrigin', '50% 100%');
+      est(eclosionC, 'transform', `translate3d(${P.x - m.ew / 2}px, ${P.y - m.eh}px, 0)`);
+      est(eclosionC, 'opacity', 1 - clamp((desdeEclosion - 800) / 350, 0, 1));
+    } else est(eclosionC, 'opacity', 0);
 
     // Nori adulto
     if (faseAhora === 'adulto') {
-      adulto.style.transformOrigin = '50% 100%';
-      adulto.style.transform = `translate3d(${P.x - m.aw / 2}px, ${P.y - m.ah}px, 0) scale(${mezcla(0.35, 1, pop).toFixed(3)})`;
-      adulto.style.opacity = 1;
+      est(adulto, 'transformOrigin', '50% 100%');
+      est(adulto, 'transform', `translate3d(${P.x - m.aw / 2}px, ${P.y - m.ah}px, 0) scale(${mezcla(0.35, 1, pop).toFixed(3)})`);
+      est(adulto, 'opacity', 1);
       miraAdulto(ahora, P.x, P.y - m.ah * (1 - 0.444));
-    } else adulto.style.opacity = 0;
+    } else est(adulto, 'opacity', 0);
     // cada Nori de Rive, en marcha solo si se ve: la escena en pantalla y él a la vista
-    const escenaVe = escena.getBoundingClientRect().bottom > 0;
-    corre(nori, escenaVe && seMuestra(noriCaja));
-    corre(eclosionR, escenaVe && seMuestra(eclosionC));
-    corre(adultoR, escenaVe && seMuestra(adulto));
+    corre(nori, seMuestra(noriCaja));
+    corre(eclosionR, seMuestra(eclosionC));
+    corre(adultoR, seMuestra(adulto));
     caraPos.x = caraX; caraPos.y = caraY;
 
     // la sombra, bajo quien esté
     if (bajando) {
       const ancho = faseAhora === 'adulto' ? m.aw * 0.7 : faseAhora === 'cria' ? m.nw * 0.9 : m.ew * 1.05;
       const vis = faseAhora === 'cae' ? (sale > 0 ? salida(sale) : 1 - clamp((neo ? cae : tiron) * 3, 0, 1)) : 1;
-      sombra.style.transform = `translate3d(${P.x - m.nw * 0.45}px, ${P.y - m.nw * 0.1}px, 0) scale(${(ancho / (m.nw * 0.9)).toFixed(3)})`;
-      sombra.style.opacity = vis;
-    } else sombra.style.opacity = '';
+      est(sombra, 'transform', `translate3d(${P.x - m.nw * 0.45}px, ${P.y - m.nw * 0.1}px, 0) scale(${(ancho / (m.nw * 0.9)).toFixed(3)})`);
+      est(sombra, 'opacity', vis);
+    } else est(sombra, 'opacity', '');
 
     // el agujero (en Rive): en Neotokyo+, con fallos mientras se abre, se cierra o cae Nori
     const fallo = neo ? (((abre > 0.02 && abre < 0.98) || (cierra > 0.02 && cierra < 0.98)) ? 1 : (cae > 0 && cae < 1 ? 0.45 : 0)) : 0;
@@ -838,24 +854,24 @@
 
     // el móvil: la app hace lo que cuenta el texto (marcar, la experiencia, el ritmo)
     if (mov) {
-      movil.style.width = mov.w + 'px'; movil.style.height = mov.h + 'px';
-      movil.style.setProperty('--esc', (mov.w / 270).toFixed(3));
-      movil.style.transform = `translate3d(${(mov.x + sx * 6).toFixed(1)}px, ${(mov.y + (1 - kEtapa) * 50 + sy * 4).toFixed(1)}px, 0) rotate(${(-3 + sx * 2).toFixed(2)}deg)`;
-      movil.style.opacity = kEtapa;
-      movil.style.visibility = kEtapa > 0.01 ? 'visible' : 'hidden';
+      est(movil, 'width', mov.w + 'px'); est(movil, 'height', mov.h + 'px');
+      est(movil, '--esc', (mov.w / 270).toFixed(3));
+      est(movil, 'transform', `translate3d(${(mov.x + sx * 6).toFixed(1)}px, ${(mov.y + (1 - kEtapa) * 50 + sy * 4).toFixed(1)}px, 0) rotate(${(-3 + sx * 2).toFixed(2)}deg)`);
+      est(movil, 'opacity', kEtapa);
+      est(movil, 'visibility', kEtapa > 0.01 ? 'visible' : 'hidden');
       ponMovil(u, ahora, P);
-    } else movil.style.visibility = 'hidden';
+    } else est(movil, 'visibility', 'hidden');
 
     // la barra de progreso: Día 1 · Semanas · Contigo
-    progreso.style.opacity = kEtapa;
-    progreso.style.visibility = kEtapa > 0.01 ? 'visible' : 'hidden';
-    hilo.style.transform = `scaleX(${clamp((u - 1.0) / 1.8, 0, 1).toFixed(3)})`;
+    est(progreso, 'opacity', kEtapa);
+    est(progreso, 'visibility', kEtapa > 0.01 ? 'visible' : 'hidden');
+    est(hilo, 'transform', `scaleX(${clamp((u - 1.0) / 1.8, 0, 1).toFixed(3)})`);
     hitos.forEach((h, i) => h.classList.toggle('hecho', u >= [0.95, 1.8, 2.8][i]));
 
     // los titulares: se iluminan palabra a palabra al llegar
     palabras.forEach((ps, i) => {
       const lp = quieto ? 1 : clamp((u - (1.25 + i) + 0.42) / 0.3, 0, 1);
-      ps.forEach((p, j) => { p.style.opacity = (0.16 + 0.84 * clamp(lp * ps.length - j, 0, 1)).toFixed(3); });
+      ps.forEach((p, j) => { est(p, 'opacity', (0.16 + 0.84 * clamp(lp * ps.length - j, 0, 1)).toFixed(3)); });
     });
 
     // los textos de la historia: pasan por delante, de uno en uno
@@ -864,21 +880,20 @@
       if (i === pasos.length - 1) d = Math.min(d, 0);                     // el último se queda
       const o = quieto ? (Math.abs(d) < 0.5 ? 1 : 0) : clamp(1.7 - Math.abs(d) * 3.4, 0, 1);
       const ty = quieto ? 0 : -d * m.H * 0.3;
-      el.style.opacity = o; el.style.visibility = o > 0.02 ? 'visible' : 'hidden';
-      el.style.transform = m.movil ? `translateY(${ty.toFixed(1)}px)` : `translateY(calc(-50% + ${ty.toFixed(1)}px))`;
+      est(el, 'opacity', o); est(el, 'visibility', o > 0.02 ? 'visible' : 'hidden');
+      est(el, 'transform', m.movil ? `translateY(${ty.toFixed(1)}px)` : `translateY(calc(-50% + ${ty.toFixed(1)}px))`);
     });
 
     // el fondo, en capas
-    fondo.style.transform = `translate3d(${-sx * 8}px, ${-sy * 6}px, 0)`;
     esporas.forEach((s) => {
       const dx = s.x * m.W + sx * 26 * s.prof, dy = s.y * m.H + sy * 18 * s.prof + Math.sin(t / 1000 * s.vel + s.fase) * 10;
-      s.el.style.transform = `translate3d(${dx}px, ${dy}px, 0)`;
-      s.el.style.opacity = salida((t - 600) / 1500);
+      est(s.el, 'transform', `translate3d(${dx}px, ${dy}px, 0)`);
+      est(s.el, 'opacity', salida((t - 600) / 1500));
     });
 
     // el fondo de la identidad (cielo, ciudad o burbujas), en su lienzo; solo mientras se ve la escena,
     // que al bajar a «Una familia de apps» ya ha subido entera y el fondo queda fuera (15-dic)
-    if (window.NordayFondos && escenaVe) {
+    if (window.NordayFondos) {
       fondoCtx.setTransform(m.d, 0, 0, m.d, 0, 0);
       const introFondo = quieto ? 1 : salida((ahora - estiloDesde - 200) / 2600);
       window.NordayFondos.dibuja(fondoCtx, m.W, m.H, (quieto ? 0 : ahora) / 1000, estilo, sx, sy, introFondo);
@@ -886,7 +901,7 @@
 
     // el cursor: un aro que sigue al ratón con un poco de retraso
     cur.x = mezcla(cur.x, raton.cx, 0.25); cur.y = mezcla(cur.y, raton.cy, 0.25);
-    cursor.style.transform = `translate3d(${cur.x}px, ${cur.y}px, 0)`;
+    if (!tactil) est(cursor, 'transform', `translate3d(${cur.x.toFixed(1)}px, ${cur.y.toFixed(1)}px, 0)`);
 
     // los ojos llegan antes; la cabeza, después
     const obj = t < 400 ? { x: 0, y: 0 } : objetivo(ahora);
@@ -899,7 +914,7 @@
       pon('ojosX', 50 + 50 * clamp(ojos.x * 0.55 + (ojos.x - cabeza.x) * 1.4));
       pon('ojosY', 50 + 50 * clamp(ojos.y * 0.55 + (ojos.y - cabeza.y) * 1.4));
     }
-    if (nori && escenaVe && seMuestra(noriCaja)) nori.pinta(ahora);
+    if (nori && seMuestra(noriCaja)) nori.pinta(ahora);
 
     if (!listo && t > 1100 + n * 230 + 500) { listo = true; escena.classList.add('lista'); }
     if (!quieto) requestAnimationFrame(paso);

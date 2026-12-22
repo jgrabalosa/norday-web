@@ -93,14 +93,17 @@
   // El reloj de Focus: un foco de 25 minutos, a toda prisa, mientras se ve
   const aro = $('relojAro'), relojTxt = $('relojTxt');
   if (aro) {
-    let corre = false, t0 = 0;
+    let corre = false, t0 = 0, tPinta = 0;
     const L = 2 * Math.PI * 52;
     const paso = (t) => {
       if (!corre) return;
       const k = ((t - t0) / 12000) % 1;                     // 25 minutos en 12 s
       const resta = Math.ceil(25 * 60 * (1 - k));
-      relojTxt.textContent = `${String(Math.floor(resta / 60)).padStart(2, '0')}:${String(resta % 60).padStart(2, '0')}`;
-      aro.style.strokeDashoffset = (L * k).toFixed(1);
+      if (t - tPinta > 30) {                                 // 30 veces por segundo: el aro avanza menos de 1 px cada vez
+        tPinta = t;
+        relojTxt.textContent = `${String(Math.floor(resta / 60)).padStart(2, '0')}:${String(resta % 60).padStart(2, '0')}`;
+        aro.style.strokeDashoffset = (L * k).toFixed(1);
+      }
       requestAnimationFrame(paso);
     };
     alVer(aro.closest('.celda'), (si) => {
@@ -154,12 +157,17 @@
   const galeria = $('ideas'), pista = $('gfPista'), marquesina = $('marquesina');
   if (galeria && pista && !quieto) {
     const piezas = [...pista.children];
+    // las medidas se toman al cambiar el tamaño, y se pinta una vez por fotograma como mucho
+    let med = null, pedido = false;
+    const mideG = () => { med = { W: innerWidth, H: innerHeight, alto: galeria.offsetHeight, cw: piezas[0].offsetWidth, mq: marquesina.offsetWidth }; };
     const pinta = () => {
-      const W = innerWidth, caja = galeria.getBoundingClientRect();
-      const total = galeria.offsetHeight - innerHeight;
-      const p = clamp(-caja.top / total, 0, 1);
+      pedido = false;
+      const caja = galeria.getBoundingClientRect();
       if (caja.bottom < -50 || caja.top > innerHeight + 50) return;
-      const cw = piezas[0].offsetWidth, hueco = cw * (W < 640 ? 0.24 : 0.16), giroMax = W < 640 ? 9 : 22;
+      if (!med) mideG();
+      const { W, cw } = med, total = med.alto - innerHeight;
+      const p = clamp(-caja.top / total, 0, 1);
+      const hueco = cw * (W < 640 ? 0.24 : 0.16), giroMax = W < 640 ? 9 : 22;
       const x0 = Math.max(24, (W - 1160) / 2 + 24);
       const ultimo = x0 + (piezas.length - 1) * (cw + hueco) + cw;
       const corre = Math.max(0, ultimo - W + x0) * salida(clamp((p - 0.22) / 0.7, 0, 1));
@@ -174,10 +182,12 @@
         el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) perspective(900px) rotateY(${inclina.toFixed(2)}deg) rotate(${giro.toFixed(2)}deg)`;
         el.style.zIndex = abre < 0.5 ? 10 - Math.abs(i - 2) : '';
       });
-      marquesina.style.transform = `translate3d(${(-p * 0.45 * marquesina.offsetWidth).toFixed(1)}px, 0, 0)`;
+      marquesina.style.transform = `translate3d(${(-p * 0.45 * med.mq).toFixed(1)}px, 0, 0)`;
     };
-    addEventListener('scroll', pinta, { passive: true });
-    addEventListener('resize', pinta);
+    const pide = () => { if (!pedido) { pedido = true; requestAnimationFrame(pinta); } };
+    addEventListener('scroll', pide, { passive: true });
+    addEventListener('resize', () => { med = null; pide(); });
+    if ('ResizeObserver' in window) new ResizeObserver(() => { med = null; pide(); }).observe(marquesina);   // al llegar la letra o cambiar el estilo
     pinta();
   }
 
@@ -190,15 +200,19 @@
   addEventListener('pointermove', (e) => { raton.x = e.clientX; raton.y = e.clientY; raton.t = performance.now(); }, { passive: true });
 
   function enRive(caja, lienzo, buffer, maquina, alinea, alCargar) {
-    const d = Math.min(window.devicePixelRatio || 1, 2);
-    const mide = () => { lienzo.width = Math.round(caja.clientWidth * d); lienzo.height = Math.round(caja.clientHeight * d); };
+    const d = Math.min(window.devicePixelRatio || 1, 3);
+    const mide = () => {                                                    // solo si cambia: dar tamaño a un lienzo lo vacía
+      const w = Math.round(caja.clientWidth * d), h = Math.round(caja.clientHeight * d);
+      if (lienzo.width === w && lienzo.height === h) return false;
+      lienzo.width = w; lienzo.height = h; return true;
+    };
     mide();
     const r = new rive.Rive({
       buffer, canvas: lienzo, stateMachines: maquina, autoplay: true,
       layout: new rive.Layout({ fit: rive.Fit.Contain, alignment: alinea }),
       onLoad: () => { r.resizeToCanvas(); caja.classList.add('rive'); alCargar(Object.fromEntries((r.stateMachineInputs(maquina) || []).map((i) => [i.name, i]))); }
     });
-    addEventListener('resize', () => { mide(); r.resizeToCanvas(); });
+    addEventListener('resize', () => { if (mide()) r.resizeToCanvas(); });
     alVer(caja, (si) => { if (si) r.play(); else r.pause(); }, '100px');
     return r;
   }
@@ -213,6 +227,7 @@
       if (!window.NORI_RIV) return;
       enRive(qCaja, qLienzo, deB64(window.NORI_RIV), 'Nori', rive.Alignment.Center, (i) => { ins = i; });
       const mira = () => {
+        if (!qVisible) return;
         if (ins) {
           const b = qLienzo.getBoundingClientRect(), fx = b.left + b.width * 0.503, fy = b.top + b.height * 0.444;
           const q = performance.now() - raton.t;
@@ -225,9 +240,9 @@
         }
         requestAnimationFrame(mira);
       };
-      requestAnimationFrame(mira);
+      alVer(qCaja, (si) => { const era = qVisible; qVisible = si; if (si && !era) requestAnimationFrame(mira); }, '100px');
     };
-    let pedido = false;
+    let pedido = false, qVisible = false;
     alVer(qCaja, (si) => {
       if (!si || pedido) return;
       pedido = true;
@@ -242,7 +257,10 @@
     let ins = null, alegre = false;
     if (!quieto && window.NoriTitere) {
       let titere = null, visible = false;
-      const mideFin = () => { const d = Math.min(window.devicePixelRatio || 1, 3); fLienzo.width = Math.round(fCaja.clientWidth * d); fLienzo.height = Math.round(fCaja.clientHeight * d); };
+      const mideFin = () => {
+        const d = Math.min(window.devicePixelRatio || 1, 3), w = Math.round(fCaja.clientWidth * d), h = Math.round(fCaja.clientHeight * d);
+        if (fLienzo.width !== w || fLienzo.height !== h) { fLienzo.width = w; fLienzo.height = h; }
+      };
       alVer(fCaja, (si) => {
         const era = visible; visible = si;
         if (titere) { if (si && !era) requestAnimationFrame(mira); return; }
