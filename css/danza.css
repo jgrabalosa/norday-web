@@ -146,10 +146,9 @@ h1{font-family:"Patrick Hand SC","Patrick Hand",system-ui,sans-serif;font-weight
 .e-profundidad i{background:linear-gradient(135deg,#070D19 50%,#27C76F 50%)}
 .e-neotokyo i{background:linear-gradient(135deg,#090614 50%,#FF2E88 50%)}
 
-/* Ligera: lo que se quita si el móvil no llega (lo decide js/calidad.js). Solo adornos, y se van poco a poco */
+/* Ligera: lo que se quita si el móvil no llega (lo decide js/calidad.js). Solo adornos.
+   El grano se queda: es una capa quieta, y sin él la escena se oscurecería de golpe. */
 canvas[hidden],.criatura[hidden]{display:none!important}
-.grano{transition:opacity 1.2s}
-[data-ligera] .grano{opacity:0!important}
 [data-ligera] .espora{opacity:0!important;transition:opacity 1.2s}
 [data-ligera] .anillo .brillo{filter:none;opacity:.45}
 [data-ligera] .ilumina:not(.ve) .pal{filter:none!important}

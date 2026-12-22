@@ -3,7 +3,7 @@
    1. A 60 por segundo: en pantallas de 120 o más, las escenas se pintan un fotograma sí y otro no. 60 constantes se ven
       mejor que 120 a ratos, y es la mitad de trabajo y de calor. (Bajar la página sigue yendo a lo que dé la pantalla.)
    2. Si el móvil no llega: se mira el tiempo entre fotogramas mientras se ve la portada. Si uno de cada cuatro llega
-      tarde, se pone data-ligera en <html> y se van, poco a poco, los adornos caros (css/danza.css, «ligera») y el fondo
+      tarde, se pone data-ligera en <html> y se van los adornos caros que menos se notan (css/danza.css, «ligera») y el fondo
       parpadea más despacio. La nitidez no se toca nunca, y no hay vuelta atrás: que no vaya y venga.
 
    Con ?prueba en la dirección carga además el panel de pruebas (js/prueba.js), que apaga piezas con `sin`. */
@@ -11,7 +11,7 @@
   'use strict';
   const raiz = document.documentElement;
   const C = window.NordayCalidad = {
-    ligera: false, tope: true, red: true, hz: 60, sin: {}, oye: null,
+    ligera: false, tope: true, red: true, hz: 60, sin: {},
     // ¿toca pintar en este fotograma? Todas las escenas preguntan lo mismo y van a la vez
     toca(t) {
       if (t === ultimo) return vale;
