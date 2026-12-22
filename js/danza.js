@@ -242,16 +242,21 @@
     if (!ver && !agujero.corre && agujero.tam) return;
     const esc = (neo ? m.nw * 0.85 : m.nh * 0.36) / def.radio;
     const cw = def.W * esc, ch = def.H * esc;
+    // el tablero es más ancho que la pantalla del móvil: el lienzo solo cubre lo que se ve, y Rive pinta desplazado
+    const bx = cx - def.ox * esc, by = cy - def.oy * esc;
+    const x0 = Math.floor(Math.max(0, bx)), y0 = Math.floor(Math.max(0, by));
+    const x1 = Math.ceil(Math.min(m.W, bx + cw)), y1 = Math.ceil(Math.min(m.H, by + ch));
     if (Math.abs(agujero.tam - cw) > 0.5) {
       agujero.tam = cw;
       const d = densidadRive(2);
       partes.forEach((p) => {
-        est(p.lienzo, 'width', cw + 'px'); est(p.lienzo, 'height', ch + 'px');
-        p.lienzo.width = Math.round(cw * d); p.lienzo.height = Math.round(ch * d);
-        if (p.r) p.r.resizeToCanvas();
+        est(p.lienzo, 'width', x1 - x0 + 'px'); est(p.lienzo, 'height', y1 - y0 + 'px');
+        tamano(p.lienzo, (x1 - x0) * d, (y1 - y0) * d);
+        if (p.r) p.r.layout = new rive.Layout({ fit: rive.Fit.Contain, alignment: rive.Alignment.Center,
+          minX: (bx - x0) * d, minY: (by - y0) * d, maxX: (bx - x0 + cw) * d, maxY: (by - y0 + ch) * d });
       });
     }
-    const mueve = `translate3d(${(cx - def.ox * esc).toFixed(1)}px, ${(cy - def.oy * esc).toFixed(1)}px, 0)`;
+    const mueve = `translate3d(${x0}px, ${y0}px, 0)`;
     partes.forEach((p) => {
       est(p.lienzo, 'transform', mueve);
       est(p.lienzo, 'visibility', ver ? 'visible' : 'hidden');
@@ -562,15 +567,18 @@
   });
 
   /* ---------- La caída, como animación: se dispara al empezar a bajar y llega sola hasta el huevo;
-     al subir, se deshace entera. Mientras dura, la rueda, el dedo y las teclas no mueven la página. ---------- */
+     al subir, se deshace entera. Mientras dura, la rueda, el dedo y las teclas no mueven la historia.
+     La escena está fija mientras tanto, así que la página no se mueve con ella: se coloca una sola vez, al acabar.
+     (Antes se movía con scrollTo en cada fotograma y se peleaba con el dedo: Chrome no deja frenar un gesto en marcha.) */
   // k: el avance de toda la animación (0-1). Hasta KF, la caída (1,9 s); de KF a 1, el huevo se aparta y sale «Día 1».
   const KF = 0.86, U1 = 0.8, U2 = 1.25, DURA = 1900 / KF;
-  const caida = { k: 0, objetivo: 0, anima: false, t0: 0, dur: 1, k0: 0, u0: 0, conScroll: true };
+  const caida = { k: 0, objetivo: 0, anima: false, t0: 0, dur: 1, k0: 0, u0: 0, u: null, conScroll: true };
   const enS = (t) => { t = clamp(t, 0, 1); return t < 0.5 ? 2 * t * t : 1 - Math.pow(2 - 2 * t, 2) / 2; };
   function lanzaCaida(objetivo, ahora, conScroll) {
     caida.objetivo = objetivo; caida.anima = true; caida.t0 = ahora; caida.k0 = caida.k;
-    caida.u0 = Math.max(0, (scrollY - relato.offsetTop) / m.H); caida.conScroll = conScroll;
+    caida.u0 = caida.u ?? Math.max(0, (scrollY - m.relatoTop) / m.H); caida.conScroll = conScroll;
     caida.dur = DURA * (objetivo ? 1 : 0.7) * Math.abs(objetivo - caida.k);
+    frena(true);
   }
   function uDe(k) {                    // dónde está la página en cada momento de la animación (en pantallas)
     if (caida.objetivo === 1) return k <= KF ? mezcla(caida.u0, U1, enS(k / KF)) : mezcla(U1, U2, enS((k - KF) / (1 - KF)));
@@ -586,14 +594,18 @@
     if (caida.anima) {
       const t = caida.dur > 0 ? clamp((ahora - caida.t0) / caida.dur, 0, 1) : 1;
       caida.k = mezcla(caida.k0, caida.objetivo, t);
-      if (caida.conScroll) scrollTo({ top: Math.round(relato.offsetTop + uDe(caida.k) * m.H), behavior: 'instant' });
-      if (t >= 1) caida.anima = false;
-    }
+      caida.u = caida.conScroll ? uDe(caida.k) : u;                          // por dónde va la historia, sin mover la página
+      const lejos = scrollY - m.relatoTop > m.H * 3.3;                        // un tirón muy fuerte la sacaría de la escena
+      if (t >= 1) { caida.anima = false; frena(false); }
+      if (caida.conScroll && (t >= 1 || lejos)) scrollTo({ top: Math.round(m.relatoTop + uDe(t >= 1 ? caida.k : 1) * m.H), behavior: 'instant' });
+    } else caida.u = null;
     return Math.min(1, caida.k / KF);
   }
-  const quietaDurante = (e) => { if (caida.anima) e.preventDefault(); };
-  addEventListener('wheel', quietaDurante, { passive: false });
-  addEventListener('touchmove', quietaDurante, { passive: false });
+  // Solo mientras dura: escuchar siempre el dedo «por si acaso» obliga al móvil a esperar a la página en cada gesto
+  const quietaDurante = (e) => { if (e.cancelable) e.preventDefault(); };
+  function frena(si) {
+    for (const ev of ['wheel', 'touchmove']) (si ? addEventListener : removeEventListener)(ev, quietaDurante, { passive: false });
+  }
   addEventListener('keydown', (e) => {
     if (caida.anima && ['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', ' ', 'Home', 'End'].includes(e.key)) e.preventDefault();
   });
@@ -607,7 +619,7 @@
   /* ---------- La danza ---------- */
   const t0 = performance.now();
   const VEL = 0.13;                                 // radianes por segundo
-  let antes = t0, vel = quieto ? 0 : VEL, listo = false;
+  let prepara_ = false, antes = t0, vel = quieto ? 0 : VEL, listo = false;
   const cur = { x: -100, y: -100 };
   let fondoAntes = {};
   function paso(ahora) {
@@ -622,8 +634,9 @@
       if (!seVe) [nori, adultoR, eclosionR].forEach((r) => corre(r, false));   // al volver, los despierta paso()
     }
     if (!seVe) { if (!quieto) requestAnimationFrame(paso); return; }   // ya no se ve
-    const u = Math.max(0, -arriba / m.H);
+    let u = Math.max(0, -arriba / m.H);
     const c = quieto ? (u < 0.4 ? 0 : 1) : pasoCaida(ahora, u);      // la caída: una animación entera, nunca a medias
+    if (caida.u !== null) u = caida.u;
     const neo = estilo === 'neotokyo';
     const fuera = quieto ? c : salida(c / 0.3);                              // lo de arriba se va
     const abre = salida((c - 0.08) / 0.24), cierra = salida((c - 0.8) / 0.18);
@@ -754,8 +767,8 @@
       } else if (o > 0 && faseAhora === 'huevo' && !neo) chispazo(m.cx, centroEsfera);
       faseAntes = faseAhora;
     }
-    if (u > 2.3) cargaAdulto();
-    if (u > 1.1) cargaEclosion();
+    // la eclosión y Nori adulto se preparan al llegar a «Día 1», en ratos libres: ni durante la caída ni al ir a verlos
+    if (u > 1.1 && !caida.anima && !prepara_) { prepara_ = true; enUnRato(() => { cargaEclosion(); setTimeout(() => enUnRato(cargaAdulto), 700); }); }
     const pop = quieto ? 1 : conRebote((ahora - popT) / 600);
     let caraX = m.cx + sx * 10, caraY = m.cy - m.nh * 0.62;
 
