@@ -1,0 +1,5 @@
+# Se puede leer y citar todo: buscadores y asistentes de IA incluidos.
+User-agent: *
+Allow: /
+
+Sitemap: https://norday.app/sitemap.xml
