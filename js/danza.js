@@ -14,7 +14,7 @@
   const $ = (id) => document.getElementById(id);
   const escena = $('escena'), escenario = $('escenario'), fondo = $('fondo');
   const esfera = $('esfera'), $luz = $('luzEsfera'), halo = $('halo'), palabra = $('palabra'), sombra = $('sombra');
-  const anilloAtras = $('anilloAtras'), anilloDelante = $('anilloDelante');
+  const anilloAtras = $('anilloAtras'), anilloDelante = $('anilloDelante'), anilloLuz = $('anilloLuz'), luzAnillo = anilloLuz.firstElementChild;
   const noriCaja = $('nori'), lienzo = $('lienzo'), navApps = $('apps'), ficha = $('ficha');
   const notaNori = $('notaNori'), notaApps = $('notaApps'), cursor = $('cursor');
   const fondoLienzo = $('fondoLienzo'), fondoCtx = fondoLienzo.getContext('2d');
@@ -153,7 +153,7 @@
     sombra.style.width = m.nw * 0.9 + 'px'; sombra.style.height = m.nw * 0.2 + 'px';
     palabra.style.fontSize = Math.min(W * 0.3, H * 0.42) + 'px';
     m.oy = m.cy - m.nh * 0.26;                                        // el centro de la órbita
-    [anilloAtras, anilloDelante].forEach((s) => { s.setAttribute('viewBox', `0 0 ${W} ${H}`); s.style.transformOrigin = `${m.cx}px ${m.oy}px`; });
+    [anilloAtras, anilloDelante, anilloLuz].forEach((s) => { s.setAttribute('viewBox', `0 0 ${W} ${H}`); s.style.transformOrigin = `${m.cx}px ${m.oy}px`; });
     planetas.forEach((p) => { p.el.style.setProperty('--tam', m.tam + 'px'); p.el.style.transformOrigin = `50% ${m.tam / 2}px`; });
     m.relatoTop = relato.offsetTop; m.relatoH = relato.offsetHeight;
     sitios();
@@ -191,7 +191,11 @@
   window.NordayRive = () => promesaRive || (promesaRive = guion('rive.js').then(() => {
     rive.Rive.suppressDeprecationWarnings = ['state-machine-inputs', 'state-machines-param'];
     rive.RuntimeLoader.setWasmUrl('rive.wasm');
-    return rive.RuntimeLoader.awaitInstance();
+    return rive.RuntimeLoader.awaitInstance().then((R) => {                  // al mismo paso que el resto (calidad.js)
+      const pide = R.requestAnimationFrame;
+      R.requestAnimationFrame = (f) => pide(function va(t) { if (window.NordayCalidad.toca(t)) f(t); else pide(va); });
+      return R;
+    });
   }));
   // de base64 a los bytes de la escena, sin una llamada por letra
   window.NordayB64 = (t) => {
@@ -239,7 +243,7 @@
   function ponAgujero(abierto, fallo, destello, cx, cy, neo) {
     montaAgujero();
     if (!agujero) return;
-    const { def, partes } = agujero, ver = abierto > 0.002;
+    const { def, partes } = agujero, ver = abierto > 0.002 && !calidad.sin.agujeros;
     if (!ver && !agujero.corre && agujero.tam) return;
     const esc = (neo ? m.nw * 0.85 : m.nh * 0.36) / def.radio;
     const cw = def.W * esc, ch = def.H * esc;
@@ -417,7 +421,7 @@
     const arco = (a, b) => `M${a[0].toFixed(1)} ${a[1].toFixed(1)} A${rx.toFixed(1)} ${ry.toFixed(1)} ${g} 0 1 ${b[0].toFixed(1)} ${b[1].toFixed(1)}`;
     return { atras: arco(L, D), delante: arco(D, L) };
   }
-  const trazos = new Map([anilloAtras, anilloDelante].map((a) => [a, { d: '', ps: [...a.querySelectorAll('path')] }]));
+  const trazos = new Map([anilloAtras, anilloDelante, anilloLuz].map((a) => [a, { d: '', ps: [...a.querySelectorAll('path')] }]));
   const dibuja = (svg, d) => { const t = trazos.get(svg); if (t.d === d) return; t.d = d; t.ps.forEach((p) => p.setAttribute('d', d)); };
 
   /* ---------- La absorción: el agujero negro se traga a Nori (como uno de verdad) ----------
@@ -641,6 +645,15 @@
   let prepara_ = false, antes = t0, vel = quieto ? 0 : VEL, listo = false;
   const cur = { x: -100, y: -100 };
   let fondoAntes = {};
+  const calidad = window.NordayCalidad;
+  let dormida = false;
+  function bucle(ahora) {
+    if (calidad.toca(ahora)) paso(ahora);
+    if (!dormida) requestAnimationFrame(bucle);
+  }
+  addEventListener('scroll', () => { if (dormida && !quieto && m.relatoTop - scrollY + m.relatoH > 0) { dormida = false; requestAnimationFrame(bucle); } }, { passive: true });
+  // quita de la vista lo que el panel de pruebas apaga
+  function apagado(k, el) { const si = !!calidad.sin[k]; if (si || el.hidden) el.hidden = si; return si; }
   function paso(ahora) {
     const dt = Math.min(0.05, (ahora - antes) / 1000); antes = ahora;
     const t = quieto ? 1e9 : ahora - t0;
@@ -652,10 +665,11 @@
       relatoVisto = seVe;
       if (!seVe) [nori, adultoR, eclosionR].forEach((r) => corre(r, false));   // al volver, los despierta paso()
     }
-    if (!seVe) { if (!quieto) requestAnimationFrame(paso); return; }   // ya no se ve
+    if (!seVe) { dormida = true; return; }            // ya no se ve: el bucle para hasta que se vuelva a subir
     let u = Math.max(0, -arriba / m.H);
     const c = quieto ? (u < 0.4 ? 0 : 1) : pasoCaida(ahora, u);      // la caída: una animación entera, nunca a medias
     if (caida.u !== null) u = caida.u;
+    calidad.cayendo = caida.anima;
     const neo = estilo === 'neotokyo';
     const fuera = quieto ? c : salida(c / 0.3);                              // lo de arriba se va
     const abre = salida((c - 0.08) / 0.24), cierra = salida((c - 0.8) / 0.18);
@@ -710,8 +724,9 @@
     const fr = mezcla(0.4, 1, fAnillo) * (1 - colapso * 0.85);
     const md = mitades(m.cx, m.oy, m.R * fr, m.R * k * fr, 0);               // se dibuja derecho; seguir al dedo es solo moverlo
     if (!seFue) { dibuja(anilloAtras, md.atras); dibuja(anilloDelante, md.delante); }
+    if (neo && !seFue && !quieto && !calidad.ligera) { dibuja(anilloLuz, md.delante); est(luzAnillo, 'strokeDashoffset', (-548 * (t / 4000 % 1)).toFixed(1)); }
     const giraAnillo = `translate3d(${(ocx - m.cx).toFixed(1)}px, ${(ocy - m.oy).toFixed(1)}px, 0) rotate(${(inclina * 180 / Math.PI).toFixed(2)}deg)`;
-    for (const an of [anilloAtras, anilloDelante]) { if (!seFue) est(an, 'transform', giraAnillo); est(an, 'opacity', String(fAnillo * (1 - fuera))); est(an, 'visibility', seFue ? 'hidden' : ''); }
+    for (const an of [anilloAtras, anilloDelante, anilloLuz]) { if (!seFue) est(an, 'transform', giraAnillo); est(an, 'opacity', String(fAnillo * (1 - fuera))); est(an, 'visibility', seFue ? 'hidden' : ''); }
 
     const nx = m.cx - m.nw / 2 + sx * 10, ny = m.cy - m.nh + sy * 6 + (1 - fNori) * 50;   // (también para la caída)
     const N = { transform: `translate3d(${nx.toFixed(2)}px, ${ny.toFixed(2)}px, 0) scale(${mezcla(0.5, 1, fNori).toFixed(4)})`, transformOrigin: '50% 100%', opacity: clamp(fNori * 2, 0, 1), clipPath: '', filter: '', zIndex: '' };
@@ -752,7 +767,7 @@
       est(p.el, 'zIndex', p.prof > 0 || p === activa_ ? 5 : 2);
       est(p.el, 'opacity', opa);
       p.el.classList.toggle('sin-nombre', m.movil && p.prof < 0.55 && p !== activa_);
-      est(p.el, 'filter', p.prof < 0 && p !== activa_ ? `blur(${(-p.prof * 1.6).toFixed(2)}px)` : 'none');
+      est(p.el, 'filter', p.prof < 0 && p !== activa_ && !calidad.ligera ? `blur(${(-p.prof * 1.6).toFixed(2)}px)` : 'none');
     });
     est(navApps, 'visibility', fuera >= 1 ? 'hidden' : '');
     if (activa_) {
@@ -874,8 +889,8 @@
     } else est(adulto, 'opacity', 0);
     // cada Nori de Rive, en marcha solo si se ve: la escena en pantalla y él a la vista
     corre(nori, seMuestra(noriCaja));
-    corre(eclosionR, seMuestra(eclosionC));
-    corre(adultoR, seMuestra(adulto));
+    corre(eclosionR, !apagado('eclosion', eclosionC) && seMuestra(eclosionC));
+    corre(adultoR, !apagado('adulto', adulto) && seMuestra(adulto));
     caraPos.x = caraX; caraPos.y = caraY;
 
     // la sombra, bajo quien esté
@@ -931,10 +946,10 @@
 
     // el fondo de la identidad (cielo, ciudad o burbujas), en su lienzo. Lo que se mueve solo es muy lento (parpadeos de 3 a 7 s): con 30 veces por segundo se ve igual y el móvil
     // descansa. Si la escena sigue al dedo, se está encendiendo o pasa la estrella fugaz, a todos los fotogramas.
-    if (window.NordayFondos) {
+    if (window.NordayFondos && !apagado('fondo', fondoLienzo)) {
       const introFondo = quieto ? 1 : salida((ahora - estiloDesde - 200) / 2600), t = quieto ? 0 : ahora / 1000;
       const f = fondoAntes, igual = f.sx === sx && f.sy === sy && f.estilo === estilo && f.W === m.W && f.H === m.H && f.d === m.d && introFondo === 1 && f.intro === 1;
-      if (quieto || !igual || ahora - f.cuando > 30 || window.NordayFondos.deprisa(t, estilo)) {
+      if (quieto || !igual || ahora - f.cuando > (calidad.ligera ? 95 : 30) || window.NordayFondos.deprisa(t, estilo)) {
         fondoAntes = { sx, sy, estilo, W: m.W, H: m.H, d: m.d, intro: introFondo, cuando: ahora };
         fondoCtx.setTransform(m.d, 0, 0, m.d, 0, 0);
         window.NordayFondos.dibuja(fondoCtx, m.W, m.H, t, estilo, sx, sy, introFondo);
@@ -957,11 +972,10 @@
       pon('ojosX', 50 + 50 * clamp(ojos.x * 0.55 + (ojos.x - cabeza.x) * 1.4));
       pon('ojosY', 50 + 50 * clamp(ojos.y * 0.55 + (ojos.y - cabeza.y) * 1.4));
     }
-    if (nori && seMuestra(noriCaja)) nori.pinta(ahora);
+    if (nori && !apagado('cria', lienzo) && seMuestra(noriCaja)) nori.pinta(ahora);
 
     if (!listo && t > 1100 + n * 230 + 500) { listo = true; escena.classList.add('lista'); }
-    if (!quieto) requestAnimationFrame(paso);
   }
   if (quieto) { paso(performance.now()); addEventListener('resize', () => paso(performance.now())); }
-  else requestAnimationFrame(paso);
+  else requestAnimationFrame(bucle);
 })();

@@ -280,7 +280,7 @@
           pon(ins.mirarX, 50 + 50 * clamp(lento.x * 0.9)); pon(ins.mirarY, 50 + 50 * clamp(lento.y * 0.8));
           pon(ins.ojosX, 50 + 50 * clamp(ojos.x * 0.55 + (ojos.x - lento.x) * 1.4)); pon(ins.ojosY, 50 + 50 * clamp(ojos.y * 0.55 + (ojos.y - lento.y) * 1.4));
           ins.alegre.value = alegre;
-          titere.pinta(ahora);
+          if (window.NordayCalidad.toca(ahora)) titere.pinta(ahora);
         }
         requestAnimationFrame(mira);
       };

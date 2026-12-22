@@ -1,0 +1,15 @@
+/* El panel de pruebas: solo con ?prueba */
+.prueba{position:fixed;right:8px;top:96px;z-index:99;width:196px;padding:8px 10px;border-radius:12px;background:#000c;color:#fff;font:500 12px/1.35 system-ui,sans-serif;touch-action:manipulation}
+.prueba button{font:inherit;font-weight:700;color:#fff;background:#fff2;border:0;border-radius:8px;min-height:32px;padding:4px 8px;cursor:pointer}
+.prueba .cifras{display:grid;grid-template-columns:1fr auto;gap:1px 6px;margin:0}
+.prueba .cifras b{font-variant-numeric:tabular-nums;text-align:right}
+.prueba .cifras .grande{font-size:20px;line-height:1.1}
+.prueba label{display:flex;align-items:center;gap:6px;min-height:28px}
+.prueba input{width:18px;height:18px;margin:0;accent-color:#27C76F}
+.prueba table{width:100%;border-collapse:collapse;font-size:11px;margin:4px 0;font-variant-numeric:tabular-nums}
+.prueba td,.prueba th{text-align:right;padding:1px 0}
+.prueba td:first-child,.prueba th:first-child{text-align:left}
+.prueba .botones{display:flex;gap:6px;margin-top:6px}
+.prueba.cerrado .mas{display:none}
+html[data-sin-desenfoque] :is(*,*::before,*::after){filter:none!important}
+html[data-sin-desenfoque] .nori{filter:none!important}
