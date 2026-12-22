@@ -642,6 +642,7 @@
   /* ---------- La danza ---------- */
   const t0 = performance.now();
   const VEL = 0.13;                                 // radianes por segundo
+  const caras = [];                                 // las caras del móvil y del huevo, pedidas antes de que hagan falta
   let prepara_ = false, antes = t0, vel = quieto ? 0 : VEL, listo = false;
   const cur = { x: -100, y: -100 };
   let fondoAntes = {};
@@ -807,7 +808,7 @@
       faseAntes = faseAhora;
     }
     // la eclosión y Nori adulto se preparan al llegar a «Día 1», en ratos libres: ni durante la caída ni al ir a verlos
-    if (u > 1.1 && !caida.anima && !prepara_) { prepara_ = true; enUnRato(() => { cargaEclosion(); setTimeout(() => enUnRato(cargaAdulto), 700); }); }
+    if (u > 1.1 && !caida.anima && !prepara_) { prepara_ = true; enUnRato(() => { ['huevo-exultante', 'cria-sonriente', 'adulto-sonriente'].forEach((n) => { const i = new Image(); i.src = `img/nori-${n}.webp`; caras.push(i); }); cargaEclosion(); setTimeout(() => enUnRato(cargaAdulto), 700); }); }
     const pop = quieto ? 1 : conRebote((ahora - popT) / 600);
     let caraX = m.cx + sx * 10, caraY = m.cy - m.nh * 0.62;
 

@@ -14,9 +14,10 @@ que hay hoy en `norday.app` es la landing antigua, que vive en el backend
 | Ruta | Qué es | ¿Es la web? |
 |---|---|---|
 | `index.html` | La portada, la única página por ahora. Las apps de la órbita bajan a su tarjeta (`#app-…`) hasta que tengan página | Sí |
-| `css/` y `js/` | `danza`, `identidades`, `relato` y `secciones`; `fondos.js` y las escenas de Rive en base64 (`*-riv.js`) | Sí |
+| `css/` y `js/` | `danza`, `identidades`, `relato` y `secciones`; `fondos.js`, Nori de cría (`nori-titere.js`), la red de seguridad (`calidad.js`), el panel de `?prueba` (`prueba.js`) y las escenas de Rive en base64 (`*-riv.js`) | Sí |
 | `fonts/` | Las letras de los dos estilos, propias | Sí |
-| `rive.js`, `rive.wasm`, `nori-riv.js` | El motor de Rive y Nori adulto (en base64) | Sí |
+| `rive.js`, `rive.wasm`, `nori-riv.js` | El motor de Rive y Nori adulto (en base64); se cargan después de abrir | Sí |
+| `tools/` | Comprobar la CSP, medir la fluidez (`medir.mjs`), juntar la portada en un fichero y las piezas de Nori de cría | No |
 | `img/`, `media/` | Imágenes (`media/`, el vídeo del borrador, sin usar) | Sí |
 | `prototipos/danza/` | El prototipo de la portada y `scripts/`, que generan sus escenas de Rive (rive-mcp-server). Archivo | No |
 | `prototipos/borrador-v1/` | Las páginas del borrador v1 (`habits`, `apps`, `ideas`, `focus`, `prensa` y la portada de antes). Base para las páginas de cada app; sus rutas ya no funcionan | No |
@@ -62,7 +63,7 @@ primero:** mirar también a 360 px de ancho.
 - **Las letras son propias** (`fonts/`, de Fontsource): nada de Google Fonts.
 - **Ligera y móvil primero.** Casi todo el tráfico llega desde las redes, en el
   móvil. Imágenes en `webp`; las escenas grandes de Rive (la eclosión y Nori adulto)
-  se cargan al bajar, no al abrir.
+  se cargan al bajar, no al abrir. Antes de añadir algo que se mueva, «Que vaya fluida» en el `README.md`.
 - **«Reducir movimiento»** (`prefers-reduced-motion`) para todas las
   animaciones, y Rive no se carga.
 - **Accesible:** textos alternativos, botones con nombre, contraste suficiente.
