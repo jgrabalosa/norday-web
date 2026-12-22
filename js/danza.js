@@ -609,6 +609,7 @@
   const VEL = 0.13;                                 // radianes por segundo
   let antes = t0, vel = quieto ? 0 : VEL, listo = false;
   const cur = { x: -100, y: -100 };
+  let fondoAntes = {};
   function paso(ahora) {
     const dt = Math.min(0.05, (ahora - antes) / 1000); antes = ahora;
     const t = quieto ? 1e9 : ahora - t0;
@@ -891,12 +892,16 @@
       est(s.el, 'opacity', salida((t - 600) / 1500));
     });
 
-    // el fondo de la identidad (cielo, ciudad o burbujas), en su lienzo; solo mientras se ve la escena,
-    // que al bajar a «Una familia de apps» ya ha subido entera y el fondo queda fuera (15-dic)
+    // el fondo de la identidad (cielo, ciudad o burbujas), en su lienzo. Lo que se mueve solo es muy lento (parpadeos de 3 a 7 s): con 30 veces por segundo se ve igual y el móvil
+    // descansa. Si la escena sigue al dedo, se está encendiendo o pasa la estrella fugaz, a todos los fotogramas.
     if (window.NordayFondos) {
-      fondoCtx.setTransform(m.d, 0, 0, m.d, 0, 0);
-      const introFondo = quieto ? 1 : salida((ahora - estiloDesde - 200) / 2600);
-      window.NordayFondos.dibuja(fondoCtx, m.W, m.H, (quieto ? 0 : ahora) / 1000, estilo, sx, sy, introFondo);
+      const introFondo = quieto ? 1 : salida((ahora - estiloDesde - 200) / 2600), t = quieto ? 0 : ahora / 1000;
+      const f = fondoAntes, igual = f.sx === sx && f.sy === sy && f.estilo === estilo && f.W === m.W && f.H === m.H && f.d === m.d && introFondo === 1 && f.intro === 1;
+      if (quieto || !igual || ahora - f.cuando > 30 || window.NordayFondos.deprisa(t, estilo)) {
+        fondoAntes = { sx, sy, estilo, W: m.W, H: m.H, d: m.d, intro: introFondo, cuando: ahora };
+        fondoCtx.setTransform(m.d, 0, 0, m.d, 0, 0);
+        window.NordayFondos.dibuja(fondoCtx, m.W, m.H, t, estilo, sx, sy, introFondo);
+      }
     }
 
     // el cursor: un aro que sigue al ratón con un poco de retraso

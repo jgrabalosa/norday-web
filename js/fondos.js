@@ -69,7 +69,7 @@
     cp.strokeStyle = 'rgba(39,199,111,.55)'; cp.lineWidth = 2; cp.beginPath(); cp.arc(cxp, cyp, R, Math.PI * 1.2, Math.PI * 1.8); cp.stroke();
     cp.shadowColor = 'rgba(120,160,255,.8)'; cp.strokeStyle = 'rgba(160,190,255,.25)'; cp.lineWidth = 6; cp.beginPath(); cp.arc(cxp, cyp, R + 4, Math.PI * 1.25, Math.PI * 1.75); cp.stroke();
     cp.restore();
-    capas = { w, h, d, lejos, planeta, cima, an, al, alP };
+    capas = { w, h, d, lejos, planeta, cima, an, al, alP }; capasCiudad = null;
   }
   function cielo(c, w, h, t, sx, sy) {
     const d = c.getTransform().a || 1;
@@ -118,41 +118,58 @@
     [0.8186, 0.0771, 0.4694], [0.9041, 0.1018, 0.6084]];
   const r2 = azarCon(23);
   const umbral = Array.from({ length: 4000 }, () => r2());
-  function ciudad(c, w, h, t, sx, sy, intro) {
-    c.fillStyle = '#090614'; c.fillRect(0, 0, w, h);
-    // el resplandor del horizonte
+  // lo de detrás: el cielo, el resplandor del horizonte y las estrellas tenues
+  function ciudadLejos(c, w, h, de, a, dx) {
     const banda = h * 0.42, base = h, cima = base - banda;
-    let g = c.createLinearGradient(0, cima - h * 0.25, 0, base);
+    c.fillStyle = '#090614'; c.fillRect(de, 0, a - de, h);
+    const g = c.createLinearGradient(0, cima - h * 0.25, 0, base);
     g.addColorStop(0, 'rgba(255,46,136,0)'); g.addColorStop(0.55, 'rgba(255,46,136,.16)'); g.addColorStop(1, 'rgba(0,229,255,.10)');
-    c.fillStyle = g; c.fillRect(0, cima - h * 0.25, w, banda + h * 0.25);
-    // estrellas tenues arriba
+    c.fillStyle = g; c.fillRect(de, cima - h * 0.25, a - de, banda + h * 0.25);
     c.fillStyle = '#F5EEFF';
-    for (let i = 0; i < 60; i++) { c.globalAlpha = 0.15 + umbral[i] * 0.35; c.fillRect(umbral[i + 100] * w - sx * 6, umbral[i + 200] * cima * 0.9, 1.2, 1.2); }
+    for (let i = 0; i < 60; i++) { c.globalAlpha = 0.15 + umbral[i] * 0.35; c.fillRect(umbral[i + 100] * w + dx, umbral[i + 200] * cima * 0.9, 1.2, 1.2); }
     c.globalAlpha = 1;
-    const dx = -sx * 18, dy = -sy * 6;
+  }
+  // los edificios, con sus ventanas (4 x 6 px cada 10 x 14), que se encienden con la entrada
+  function ciudadBloques(c, w, h, dx, dy, intro) {
+    const banda = h * 0.42, base = h;
     let k = 300;
     for (const [bx, bw, bh] of bloques) {
       const x = bx * w + dx, ww = bw * w, alto = bh * banda, y = base - alto + dy;
       c.fillStyle = '#160F28'; c.fillRect(x, y, ww, alto + 20);
       c.fillStyle = 'rgba(255,46,136,.55)'; c.fillRect(x, y, ww, 1.2);                      // el filo de neón
-      // las ventanas: 4 x 6 px cada 10 x 14, que se encienden con la entrada
       for (let vy = y + 8; vy < base - 6; vy += 14) {
         for (let vx = x + 5; vx < x + ww - 9; vx += 10) {
-          const u = umbral[k++ % umbral.length];
-          const encendida = u < 0.34 * intro;
-          const parpadeo = u > 0.985 ? (Math.sin(t * 2 + u * 40) > 0.6 ? 0 : 1) : 1;
-          if (encendida && parpadeo) {
+          if (umbral[k++ % umbral.length] < 0.34 * intro) {
             c.fillStyle = 'rgba(255,227,71,.10)'; c.fillRect(vx - 2, vy - 2, 8, 10);
             c.fillStyle = 'rgba(255,227,71,.62)'; c.fillRect(vx, vy, 4, 6);
           } else { c.fillStyle = 'rgba(255,227,71,.04)'; c.fillRect(vx, vy, 4, 6); }
         }
       }
-      // la luz de la antena, en las torres altas
-      if (bh > 0.85) {
-        const p = 0.5 + 0.5 * Math.sin(t * 3 + bx * 20);
-        c.fillStyle = `rgba(255,46,136,${(0.45 * p).toFixed(2)})`; c.beginPath(); c.arc(x + ww / 2, y - 6, 3, 0, 7); c.fill();
-        c.fillStyle = '#160F28'; c.fillRect(x + ww / 2 - 0.6, y - 6, 1.2, 6);
+    }
+  }
+  /* Con las ventanas ya encendidas, la ciudad no cambia: se pinta una vez en dos lienzos aparte, como el cielo, y en
+     cada fotograma solo se coloca. Encima van las luces de las antenas, los coches y la bruma, que sí se mueven. */
+  let capasCiudad = null;
+  function ciudad(c, w, h, t, sx, sy, intro) {
+    const banda = h * 0.42, base = h, cima = base - banda, dx = -sx * 18, dy = -sy * 6;
+    if (intro < 1) { ciudadLejos(c, w, h, 0, w, -sx * 6); ciudadBloques(c, w, h, dx, dy, intro); }
+    else {
+      const d = c.getTransform().a || 1, an = w + MARGEN * 2;
+      if (!capasCiudad || capasCiudad.w !== w || capasCiudad.h !== h || capasCiudad.d !== d) {
+        const [lejos, cl] = lienzoAparte(an, h, d), alB = Math.ceil(banda + 20);
+        cl.translate(MARGEN, 0); ciudadLejos(cl, w, h, -MARGEN, w + MARGEN, 0);
+        const [cerca, cc] = lienzoAparte(an, alB, d);
+        cc.translate(MARGEN, alB - 8 - h); ciudadBloques(cc, w, h, 0, 0, 1);
+        capasCiudad = { w, h, d, lejos, cerca, alB }; capas = null;
       }
+      c.drawImage(capasCiudad.lejos, -MARGEN - sx * 6, 0, an, h);
+      c.drawImage(capasCiudad.cerca, -MARGEN + dx, h - capasCiudad.alB + 8 + dy, an, capasCiudad.alB);
+    }
+    // la luz de la antena, en las torres altas
+    for (const [bx, bw, bh] of bloques) if (bh > 0.85) {
+      const x = bx * w + dx, ww = bw * w, y = base - bh * banda + dy, p = 0.5 + 0.5 * Math.sin(t * 3 + bx * 20);
+      c.fillStyle = `rgba(255,46,136,${(0.45 * p).toFixed(2)})`; c.beginPath(); c.arc(x + ww / 2, y - 6, 3, 0, 7); c.fill();
+      c.fillStyle = '#160F28'; c.fillRect(x + ww / 2 - 0.6, y - 6, 1.2, 6);
     }
     // los coches voladores: dos luces que cruzan la ciudad de vez en cuando, con su estela
     for (let k = 0; k < 3; k++) {
@@ -166,12 +183,9 @@
       c.fillStyle = '#fff'; c.beginPath(); c.arc(x, y, 2, 0, 7); c.fill();
     }
     // la bruma de abajo: que el texto del pie se lea sobre la ciudad
-    g = c.createLinearGradient(0, base - 160, 0, base);
+    const g = c.createLinearGradient(0, base - 160, 0, base);
     g.addColorStop(0, 'rgba(9,6,20,0)'); g.addColorStop(1, 'rgba(9,6,20,.85)');
     c.fillStyle = g; c.fillRect(0, base - 160, w, 160);
-    // el suelo con la rejilla
-    c.strokeStyle = 'rgba(0,229,255,.10)'; c.lineWidth = 1;
-    for (let i = -10; i <= 10; i++) { c.beginPath(); c.moveTo(w / 2 + i * 60 + dx, base); c.lineTo(w / 2 + i * 180 + dx * 2, base + 200); c.stroke(); }
   }
 
   /* ---------- Dulce: las burbujas a lápiz y los garabatos ---------- */
@@ -264,6 +278,8 @@
   }
 
   window.NordayFondos = {
+    // ¿hay algo que corra tanto que se note si se pinta a la mitad de fotogramas? Solo la estrella fugaz
+    deprisa: (t, estilo) => estilo === 'profundidad' && t >= fugaz.cuando && t <= fugaz.cuando + 0.9,
     dibuja(c, w, h, t, estilo, sx, sy, intro) {
       if (estilo === 'profundidad') cielo(c, w, h, t, sx, sy);
       else if (estilo === 'neotokyo') ciudad(c, w, h, t, sx, sy, intro);
