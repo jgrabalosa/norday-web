@@ -7,6 +7,8 @@
      node tools/medir.mjs --apaga fondo,cria      (apaga piezas para saber cuánto cuesta cada una)
      node tools/medir.mjs --raiz /otra/copia --json salida.json --fases quieta,caida
 
+   Mide sin la red de seguridad (js/calidad.js), para comparar lo mismo con lo mismo; con --red, la deja puesta.
+
    Node 22 y Chrome; sin dependencias (habla con Chrome por su protocolo). Sirve la carpeta con la CSP de
    producción y con gzip, baja con el dedo (gestos de verdad, no scrollTo) y guarda una traza por tramo.
 
@@ -101,7 +103,7 @@ export async function movil(nav, { ancho = 412, alto = 915, dpr = 3, cpu = 1, ta
 /* Lo que se puede apagar, para atribuir el coste */
 export const APAGA = {
   fondo: { js: "Object.defineProperty(window,'NordayFondos',{set(){},get(){}});" },
-  cria: { js: "Object.defineProperty(window,'NORI_CRIA_RIV',{set(){},get(){}});" },
+  cria: { js: "Object.defineProperty(window,'NORI_CRIA_RIV',{set(){},get(){}});Object.defineProperty(window,'NoriTitere',{set(){},get(){}});" },
   adulto: { js: "Object.defineProperty(window,'NORI_RIV',{set(){},get(){return ''}});" },
   eclosion: { js: "Object.defineProperty(window,'NORI_ECLOSION',{set(){},get(){return ''}});" },
   agujeros: { js: "Object.defineProperty(window,'NORDAY_AGUJEROS',{set(){},get(){}});" },
@@ -197,7 +199,7 @@ async function baja(p, desde, hasta) {                                     // co
 
 async function corrida(o) {
   const srv = await servidor(path.resolve(o.raiz)), nav = await chrome();
-  const antes = apagado(o.apaga) + (o.estilo ? `try{localStorage.setItem('norday-estilo','${o.estilo}')}catch(e){}` : '');
+  const antes = (o.red ? '' : "addEventListener('DOMContentLoaded',()=>{if(window.NordayCalidad)NordayCalidad.red=false});") + apagado(o.apaga) + (o.estilo ? `try{localStorage.setItem('norday-estilo','${o.estilo}')}catch(e){}` : '');
   const p = await movil(nav, { ancho: o.ancho, alto: o.alto, dpr: o.dpr, cpu: o.cpu, antes });
   const res = {};
   const abrir = await traza(nav, async () => { await p.abre(srv.url + (o.consulta || '')); await duerme(3500); });
@@ -221,7 +223,7 @@ const mediana = (v) => v.slice().sort((a, b) => a - b)[v.length >> 1];
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const a = process.argv.slice(2), v = (k, d) => { const i = a.indexOf('--' + k); return i < 0 ? d : a[i + 1]; };
   const o = { raiz: v('raiz', path.join(path.dirname(fileURLToPath(import.meta.url)), '..')), ancho: +v('ancho', 412), alto: +v('alto', 915), dpr: +v('dpr', 3), cpu: +v('cpu', 4), estilo: v('estilo', ''), consulta: v('consulta', ''),
-    apaga: v('apaga', '').split(',').filter(Boolean), fases: v('fases', Object.keys(FASES).join(',')).split(','), veces: +v('veces', 1), json: v('json', ''), trazas: v('trazas', '') };
+    apaga: v('apaga', '').split(',').filter(Boolean), fases: v('fases', Object.keys(FASES).join(',')).split(','), veces: +v('veces', 1), json: v('json', ''), trazas: v('trazas', ''), red: a.includes('--red') };
   const mal = o.apaga.filter((k) => !APAGA[k]); if (mal.length) { console.error('No sé apagar: ' + mal + '. Se puede: ' + Object.keys(APAGA)); process.exit(2); }
   const cs = []; for (let i = 0; i < o.veces; i++) cs.push(await corrida(o));
   const res = {}; for (const f of Object.keys(cs[0].res)) { res[f] = {}; for (const k of Object.keys(cs[0].res[f])) res[f][k] = +mediana(cs.map((c) => c.res[f][k])).toFixed(1); }
