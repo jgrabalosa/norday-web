@@ -80,12 +80,9 @@ p{margin:0;text-wrap:pretty}
 @keyframes titila{50%{opacity:.25}}
 @keyframes coche{to{transform:translateX(calc(100vw + 120px))}}
 @supports (animation-timeline:scroll()){
-  @media (prefers-reduced-motion:no-preference){.cielo::before{animation:lejos linear both;animation-timeline:scroll();animation-range:0 900px}}
+  @media (prefers-reduced-motion:no-preference) and (min-width:861px){.cielo::before{animation:lejos linear both;animation-timeline:scroll();animation-range:0 900px}}
 }
 @keyframes lejos{to{transform:translateY(60px)}}
-
-/* Fuera de la vista, todo quieto (la clase la pone paginas.js) */
-.en-pausa :is(i,b,img),.en-pausa .toca::after{animation-play-state:paused!important}
 
 /* ---------- La primera pantalla de cada página ---------- */
 .migas{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px;color:var(--suave)}

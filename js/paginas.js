@@ -36,8 +36,13 @@
     } else llegan.forEach((el) => el.classList.add('ve'));
 
     /* ---------- Lo que se mueve arriba, en pausa cuando ya no se ve ---------- */
+    // (con la API de animaciones y no con una clase: así no se recalculan los estilos al bajar)
     const hero = uno('.hero'), cielo = uno('.cielo');
-    if (hero && conVista) new IntersectionObserver((es) => es.forEach((e) => [hero, cielo].forEach((x) => x.classList.toggle('en-pausa', !e.isIntersecting)))).observe(hero);
+    if (hero && conVista && hero.getAnimations) {
+      new IntersectionObserver((es) => es.forEach((e) => [hero, cielo].forEach((x) => x.getAnimations({ subtree: true }).forEach((an) => {
+        if (an.effect.getTiming().iterations === Infinity) { if (e.isIntersecting) an.play(); else an.pause(); }
+      })))).observe(hero);
+    }
 
     /* ---------- La barra de descarga: solo cuando no se ve ninguna de las dos insignias de la página ---------- */
     const barra = uno('.barra');
