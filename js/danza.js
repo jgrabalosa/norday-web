@@ -101,20 +101,17 @@
   /* ---------- Medidas: se recalculan al cambiar el tamaño ---------- */
   const m = {};
   let nori = null;
-  // Los lienzos de Rive, a la resolución de antes (16-dic): los Nori hasta 3 veces su tamaño; la eclosión y los
-  // agujeros, hasta 2. Bajarlos a 1,5 (15-dic) no quitó los tirones y Nori se veía borroso.
+  // Los lienzos: los Nori, hasta 3 veces su tamaño; la eclosión y los agujeros, hasta 2.
   const densidadRive = (tope) => Math.min(window.devicePixelRatio || 1, tope);
   // Y cada Rive solo trabaja mientras se ve
   const corriendo = new WeakMap();
-  function corre(r, ver) { if (!r || corriendo.get(r) === ver) return; corriendo.set(r, ver); if (ver) r.play(); else r.pause(); }
+  function corre(r, ver) { if (r === nori) { if (r && !ver) r.pausa(); return; } if (!r || corriendo.get(r) === ver) return; corriendo.set(r, ver); if (ver) r.play(); else r.pause(); }
   const seMuestra = (el) => (el.style.opacity === '' ? 1 : +el.style.opacity) > 0.01;
   function ajustaLienzo() {
-    // A la resolución real de la pantalla (resizeDrawingSurfaceToCanvas mide con la transformación
-    // de la entrada, a media escala, y Nori salía borroso).
+    // a la resolución real de la pantalla
     const d = densidadRive(3);
     const w = Math.round(m.nw * d), h = Math.round(m.nh * d);
     if (lienzo.width !== w || lienzo.height !== h) { lienzo.width = w; lienzo.height = h; }
-    if (nori) nori.resizeToCanvas();
   }
   function mide() {
     const W = escena.clientWidth, H = escena.clientHeight;
@@ -158,6 +155,30 @@
   if ('ResizeObserver' in window) new ResizeObserver(ponCab).observe(cabecera); else addEventListener('resize', ponCab);
   mide();
 
+  /* ---------- Rive, solo cuando hace falta: los agujeros, la eclosión y Nori adulto ----------
+     La portada se abre sin él (Nori de cría es nori-titere.js). Se pide al acabar de cargar la página, y quien lo
+     necesita espera a esta promesa. Su .wasm se compila fuera del hilo principal. */
+  const guion = (src) => new Promise((ok, mal) => { const g = document.createElement('script'); g.src = src; g.onload = ok; g.onerror = mal; document.head.appendChild(g); });
+  let promesaRive = null;
+  window.NordayRive = () => promesaRive || (promesaRive = guion('rive.js').then(() => {
+    rive.Rive.suppressDeprecationWarnings = ['state-machine-inputs', 'state-machines-param'];
+    rive.RuntimeLoader.setWasmUrl('rive.wasm');
+    return rive.RuntimeLoader.awaitInstance();
+  }));
+  // de base64 a los bytes de la escena, sin una llamada por letra
+  window.NordayB64 = (t) => {
+    if (Uint8Array.fromBase64) return Uint8Array.fromBase64(t).buffer;
+    const s = atob(t), b = new Uint8Array(s.length);
+    for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i);
+    return b.buffer;
+  };
+  const deB64 = window.NordayB64;
+  const enUnRato = (f) => (window.requestIdleCallback ? requestIdleCallback(f, { timeout: 1500 }) : setTimeout(f, 200));
+  if (!quieto) {
+    const pideRive = () => enUnRato(() => { window.NordayRive().catch(() => {}); guion('js/agujeros-riv.js').catch(() => {}); });
+    if (document.readyState === 'complete') pideRive(); else addEventListener('load', pideRive);
+  }
+
   /* ---------- Los agujeros, en Rive (agujeros-riv.js): uno detrás de Nori y otro delante ---------- */
   const AGUJEROS = {
     profundidad: { nombre: 'negro', W: 900, H: 900, ox: 450, oy: 450, radio: 110 },   // el agujero negro
@@ -168,14 +189,13 @@
     if (agujero) agujero.partes.forEach((p) => { try { if (p.r) p.r.cleanup(); } catch (e) { /* nada */ } });
     agujero = null;
     const def = AGUJEROS[estilo];
-    if (!def || quieto || !window.rive || !window.NORDAY_AGUJEROS) return;
-    rive.RuntimeLoader.setWasmUrl('rive.wasm');
+    if (!def || quieto || !window.rive || !rive.RuntimeLoader.runtime || !window.NORDAY_AGUJEROS) return;
     const a = { estilo, def, partes: [], tam: 0, corre: false };
     [['atras', agAtras], ['delante', agDelante]].forEach(([parte, lienzoA]) => {
       const p = { lienzo: lienzoA, r: null, in: null };
       a.partes.push(p);
       try {
-        const datos = Uint8Array.from(atob(window.NORDAY_AGUJEROS[`${def.nombre}_${parte}`]), (c) => c.charCodeAt(0)).buffer;
+        const datos = deB64(window.NORDAY_AGUJEROS[`${def.nombre}_${parte}`]);
         const r = new rive.Rive({
           buffer: datos, canvas: lienzoA, stateMachines: 'Agujero', autoplay: false,
           layout: new rive.Layout({ fit: rive.Fit.Contain, alignment: rive.Alignment.Center }),
@@ -219,14 +239,12 @@
 
   /* ---------- La eclosión, en Rive (eclosion-riv.js): se carga cuando falta poco ---------- */
   function cargaEclosion() {
-    if (cargandoEclosion || quieto || !window.rive) return;
+    if (cargandoEclosion || quieto) return;
     cargandoEclosion = true;
-    const guion = document.createElement('script');
-    guion.src = 'js/eclosion-riv.js';
-    guion.onload = () => {
+    Promise.all([window.NordayRive(), guion('js/eclosion-riv.js')]).then(() => {
       try {
         const r = new rive.Rive({
-          buffer: Uint8Array.from(atob(window.NORI_ECLOSION), (c) => c.charCodeAt(0)).buffer,
+          buffer: deB64(window.NORI_ECLOSION),
           canvas: eclosionC, stateMachines: 'Eclosion', autoplay: true,
           layout: new rive.Layout({ fit: rive.Fit.Contain, alignment: rive.Alignment.BottomCenter }),
           onLoad: () => {
@@ -235,8 +253,7 @@
           }
         });
       } catch (e) { /* sin eclosión: el brinco de siempre */ }
-    };
-    document.head.appendChild(guion);
+    }).catch(() => {});
   }
 
   /* ---------- Nori adulto, en Rive: se carga cuando falta poco para verlo ---------- */
@@ -247,14 +264,12 @@
     if (adultoR) adultoR.resizeToCanvas();
   }
   function cargaAdulto() {
-    if (cargandoAdulto || quieto || !conWebGL || !window.rive) return;
+    if (cargandoAdulto || quieto) return;
     cargandoAdulto = true;
-    const guion = document.createElement('script');
-    guion.src = 'nori-riv.js';
-    guion.onload = () => {
+    Promise.all([window.NordayRive(), guion('nori-riv.js')]).then(() => {
       try {
         const r = new rive.Rive({
-          buffer: Uint8Array.from(atob(window.NORI_RIV), (c) => c.charCodeAt(0)).buffer,
+          buffer: deB64(window.NORI_RIV),
           canvas: lienzoAdulto, stateMachine: 'Nori', autoplay: true,
           layout: new rive.Layout({ fit: rive.Fit.Contain, alignment: rive.Alignment.Center }),
           onLoad: () => {
@@ -264,33 +279,18 @@
           }
         });
       } catch (e) { /* se queda la imagen */ }
-    };
-    document.head.appendChild(guion);
+    }).catch(() => {});
   }
 
-  /* ---------- Nori en Rive (o la imagen, si no hay movimiento o WebGL) ---------- */
+  /* ---------- Nori de cría (nori-titere.js), o la imagen, si no hay movimiento o WebGL ---------- */
   let entradas = null;
-  const conWebGL = (() => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { return false; } })();
   function imagenFija() {
     const img = document.createElement('img'); img.src = 'img/nori-cria.webp'; img.alt = 'Nori, la mascota de Norday';
     lienzo.replaceWith(img);
   }
-  if (quieto || !conWebGL || !window.rive || !window.NORI_CRIA_RIV) imagenFija();
+  if (quieto || !window.NoriTitere) imagenFija();
   else {
-    try {
-      const datos = Uint8Array.from(atob(window.NORI_CRIA_RIV), (c) => c.charCodeAt(0)).buffer;
-      rive.RuntimeLoader.setWasmUrl('rive.wasm');
-      const r = new rive.Rive({
-        buffer: datos, canvas: lienzo, stateMachine: 'Nori', autoplay: true,
-        layout: new rive.Layout({ fit: rive.Fit.Contain, alignment: rive.Alignment.BottomCenter }),
-        onLoad: () => {
-          nori = r; ajustaLienzo();
-          const ins = r.stateMachineInputs('Nori') || [];
-          entradas = Object.fromEntries(ins.map((i) => [i.name, i]));
-        },
-        onLoadError: imagenFija
-      });
-    } catch (e) { imagenFija(); }
+    const t = window.NoriTitere(lienzo, { alCargar: () => { nori = t; entradas = t.entradas; }, alFallar: imagenFija });
   }
 
   /* ---------- Entrada: el ratón, el dedo, el giroscopio ---------- */
@@ -899,6 +899,7 @@
       pon('ojosX', 50 + 50 * clamp(ojos.x * 0.55 + (ojos.x - cabeza.x) * 1.4));
       pon('ojosY', 50 + 50 * clamp(ojos.y * 0.55 + (ojos.y - cabeza.y) * 1.4));
     }
+    if (nori && escenaVe && seMuestra(noriCaja)) nori.pinta(ahora);
 
     if (!listo && t > 1100 + n * 230 + 500) { listo = true; escena.classList.add('lista'); }
     if (!quieto) requestAnimationFrame(paso);

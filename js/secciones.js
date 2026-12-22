@@ -9,7 +9,7 @@
   const clamp = (v, a = -1, b = 1) => Math.max(a, Math.min(b, v));
   const mezcla = (a, b, t) => a + (b - a) * t;
   const salida = (t) => 1 - Math.pow(1 - clamp(t, 0, 1), 3);
-  const conRive = !quieto && !!window.rive;
+  const conRive = !quieto && !!window.NordayRive;
 
   /* ---------- Los titulares: cada palabra en su caja, para que se iluminen una tras otra ---------- */
   document.querySelectorAll('.ilumina').forEach((h) => {
@@ -202,7 +202,7 @@
     alVer(caja, (si) => { if (si) r.play(); else r.pause(); }, '100px');
     return r;
   }
-  const deB64 = (b) => Uint8Array.from(atob(b), (c) => c.charCodeAt(0)).buffer;
+  const deB64 = window.NordayB64;
   const pon = (e, v) => { if (e && Math.abs(e.value - v) > 0.05) e.value = v; };
 
   // Nori adulto, en «La hace una persona»: te mira y, quieto un rato, se duerme
@@ -231,8 +231,8 @@
     alVer(qCaja, (si) => {
       if (!si || pedido) return;
       pedido = true;
-      if (window.NORI_RIV) arranca();
-      else { const s = document.createElement('script'); s.src = 'nori-riv.js'; s.onload = arranca; document.head.appendChild(s); }
+      const datos = window.NORI_RIV ? null : new Promise((ok, mal) => { const s = document.createElement('script'); s.src = 'nori-riv.js'; s.onload = ok; s.onerror = mal; document.head.appendChild(s); });
+      Promise.all([window.NordayRive(), datos]).then(arranca).catch(() => {});
     }, '300px 0px 300px 0px');
   }
 
@@ -240,27 +240,32 @@
   const fCaja = document.querySelector('.f-nori'), fLienzo = $('finRive'), insignia = $('insignia');
   if (fCaja && insignia) {
     let ins = null, alegre = false;
-    if (conRive && window.NORI_CRIA_RIV) {
-      let empezado = false;
+    if (!quieto && window.NoriTitere) {
+      let titere = null, visible = false;
+      const mideFin = () => { const d = Math.min(window.devicePixelRatio || 1, 3); fLienzo.width = Math.round(fCaja.clientWidth * d); fLienzo.height = Math.round(fCaja.clientHeight * d); };
       alVer(fCaja, (si) => {
-        if (!si || empezado) return;
-        empezado = true;
-        enRive(fCaja, fLienzo, deB64(window.NORI_CRIA_RIV), 'Nori', rive.Alignment.BottomCenter, (i) => { ins = i; });
-        const lento = { x: 0, y: 0 }, ojos = { x: 0, y: 0 };
-        const mira = () => {
-          if (ins) {
-            const b = fLienzo.getBoundingClientRect(), fx = b.left + b.width / 2, fy = b.top + b.height * 0.38;
-            const ox = clamp((raton.x - fx) / (innerWidth * 0.42)), oy = clamp((raton.y - fy) / (innerHeight * 0.5));
-            ojos.x = mezcla(ojos.x, ox, 0.22); ojos.y = mezcla(ojos.y, oy, 0.22);
-            lento.x = mezcla(lento.x, ox, 0.05); lento.y = mezcla(lento.y, oy, 0.05);
-            pon(ins.mirarX, 50 + 50 * clamp(lento.x * 0.9)); pon(ins.mirarY, 50 + 50 * clamp(lento.y * 0.8));
-            pon(ins.ojosX, 50 + 50 * clamp(ojos.x * 0.55 + (ojos.x - lento.x) * 1.4)); pon(ins.ojosY, 50 + 50 * clamp(ojos.y * 0.55 + (ojos.y - lento.y) * 1.4));
-            if (ins.alegre && ins.alegre.value !== alegre) ins.alegre.value = alegre;
-          }
-          requestAnimationFrame(mira);
-        };
+        const era = visible; visible = si;
+        if (titere) { if (si && !era) requestAnimationFrame(mira); return; }
+        if (!si) return;
+        mideFin(); addEventListener('resize', mideFin);
+        titere = window.NoriTitere(fLienzo, { alCargar: () => { ins = titere.entradas; fCaja.classList.add('rive'); } });
         requestAnimationFrame(mira);
       }, '200px 0px 200px 0px');
+      const lento = { x: 0, y: 0 }, ojos = { x: 0, y: 0 };
+      const mira = (ahora) => {
+        if (!visible) { titere.pausa(); return; }
+        if (ins) {
+          const b = fLienzo.getBoundingClientRect(), fx = b.left + b.width / 2, fy = b.top + b.height * 0.38;
+          const ox = clamp((raton.x - fx) / (innerWidth * 0.42)), oy = clamp((raton.y - fy) / (innerHeight * 0.5));
+          ojos.x = mezcla(ojos.x, ox, 0.22); ojos.y = mezcla(ojos.y, oy, 0.22);
+          lento.x = mezcla(lento.x, ox, 0.05); lento.y = mezcla(lento.y, oy, 0.05);
+          pon(ins.mirarX, 50 + 50 * clamp(lento.x * 0.9)); pon(ins.mirarY, 50 + 50 * clamp(lento.y * 0.8));
+          pon(ins.ojosX, 50 + 50 * clamp(ojos.x * 0.55 + (ojos.x - lento.x) * 1.4)); pon(ins.ojosY, 50 + 50 * clamp(ojos.y * 0.55 + (ojos.y - lento.y) * 1.4));
+          ins.alegre.value = alegre;
+          titere.pinta(ahora);
+        }
+        requestAnimationFrame(mira);
+      };
     }
     const celebra = (si) => {
       alegre = si;
