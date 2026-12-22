@@ -71,7 +71,7 @@ cuerpo += f'<script>{arranque}</script>\n'
 primero = html.index('<script src="js/')
 html = html[:primero] + cuerpo + re.sub(r'<script src="(js/[^"]+)"></script>', lambda m: f'<script>{guion(m.group(1))}</script>', html[primero:])
 
-quedan = [x for x in re.findall(r'(?:src|href)="((?!data:|#|https?:|mailto:)[^"]+)"', html.split('id="dentro"')[0]) if x != 'index.html']
+quedan = [x for x in re.findall(r'(?:src|href)="((?!data:|#|https?:|mailto:|/(?:habits|focus|conocimiento|ideas|prensa)")[^"]+)"', html.split('id="dentro"')[0]) if x != 'index.html']
 if quedan:
     sys.exit(f'Se han quedado fuera: {quedan}')
 html = html.replace('href="index.html"', 'href="#escena"')

@@ -1,14 +1,14 @@
 /* La danza de la portada: Nori de cría en el centro, las apps girando a su alrededor
    y toda la escena siguiendo al ratón, al dedo o al giroscopio.
    Las apps salen de APPS: añadir una es añadir una línea.
-   Mientras no tengan página propia, cada una baja a su tarjeta de «Una familia de apps» (#app-…). */
+   Cada una lleva a su página. */
 (() => {
   'use strict';
 
   const APPS = [
-    { id: 'habits', nombre: 'Norday Habits', estado: 'En Google Play', frase: 'Marca lo que has hecho hoy y ya está. Constancia, no perfección.', icono: 'img/icono_habits.webp', pagina: '#app-habits' },
-    { id: 'focus', nombre: 'Norday Focus', estado: 'En camino', frase: 'Para concentrarte sin pelearte con el móvil. Todavía está en el huevo.', icono: 'img/icono_focus.webp', pagina: '#app-focus' },
-    { id: 'ideas', nombre: 'Norday Ideas', estado: 'Más adelante', frase: 'Las ideas de los libros, de una en una y fáciles de llevar a tu día.', icono: 'img/icono_ideas.webp', pagina: '#app-ideas' }
+    { id: 'habits', nombre: 'Norday Habits', estado: 'En Google Play', frase: 'Marca lo que has hecho hoy y ya está. Constancia, no perfección.', icono: 'img/icono_habits.webp', pagina: '/habits' },
+    { id: 'focus', nombre: 'Norday Focus', estado: 'Muy pronto', frase: 'Para concentrarte sin pelearte con el móvil. Todavía está en el huevo.', icono: 'img/icono_focus.webp', pagina: '/focus' },
+    { id: 'ideas', nombre: 'Norday Conocimiento', estado: 'Más adelante', frase: 'Lecturas de unos minutos, con preguntas que vuelven días después para que no se te olviden.', icono: 'img/icono_ideas.webp', pagina: '/conocimiento' }
   ];
 
   const $ = (id) => document.getElementById(id);

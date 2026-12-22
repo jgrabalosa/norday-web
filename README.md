@@ -8,7 +8,7 @@ HTML, CSS y JavaScript estáticos, sin compilar. La servirá Caddy desde el VPS.
 ## Verla en local
 
 ```
-python3 -m http.server 8000
+python3 tools/servir.py 8000
 ```
 
 en la raíz del repo, y abrir `http://localhost:8000/`. Con `file://` no

@@ -156,7 +156,8 @@
   /* ---------- Las ideas: la baraja se abre y la galería corre de lado ---------- */
   const galeria = $('ideas'), pista = $('gfPista'), marquesina = $('marquesina');
   if (galeria && pista && !quieto) {
-    const piezas = [...pista.children];
+    const piezas = [...pista.children], pies = piezas.map((el) => el.querySelector('figcaption'));
+    let pie = -1;
     // las medidas se toman al cambiar el tamaño, y se pinta una vez por fotograma como mucho
     let med = null, pedido = false;
     const mideG = () => { med = { W: innerWidth, H: innerHeight, alto: galeria.offsetHeight, cw: piezas[0].offsetWidth, mq: marquesina.offsetWidth }; };
@@ -172,6 +173,9 @@
       const ultimo = x0 + (piezas.length - 1) * (cw + hueco) + cw;
       const corre = Math.max(0, ultimo - W + x0) * salida(clamp((p - 0.22) / 0.7, 0, 1));
       const abre = salida(clamp(p / 0.2, 0, 1));
+      // los pies, amontonados, no se leen: salen al abrirse la baraja
+      const verPie = clamp((abre - 0.6) / 0.4, 0, 1);
+      if (verPie !== pie) { pie = verPie; pies.forEach((f) => { if (f) f.style.opacity = pie.toFixed(2); }); }
       piezas.forEach((el, i) => {
         const fila = x0 + i * (cw + hueco) - corre;
         const baraja = W / 2 - cw / 2 + (i - 2) * 7;

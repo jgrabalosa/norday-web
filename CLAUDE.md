@@ -1,7 +1,7 @@
 # norday-web — la web de Norday (`norday.app`)
 
 La web de Norday: la casa de las apps de Norday (Norday Habits, Norday Focus
-y, más adelante, Norday Ideas), con Nori como protagonista. Es HTML, CSS y
+y, más adelante, Norday Conocimiento), con Nori como protagonista. Es HTML, CSS y
 JavaScript **estáticos, sin compilar y sin framework** (Astro, descartado).
 La servirá **Caddy directamente** desde el VPS, fuera del backend.
 
@@ -13,7 +13,8 @@ que hay hoy en `norday.app` es la landing antigua, que vive en el backend
 
 | Ruta | Qué es | ¿Es la web? |
 |---|---|---|
-| `index.html` | La portada, la única página por ahora. Las apps de la órbita bajan a su tarjeta (`#app-…`) hasta que tengan página | Sí |
+| `index.html` | La portada. Las apps de la órbita llevan a su página | Sí |
+| `habits`, `focus`, `conocimiento`, `ideas`, `prensa` y `404` (`.html`) | Las páginas interiores, con `css/paginas.css`, `js/paginas.js`, `img/pag`, `img/og` e `img/prensa`. No comparten css con la portada: un color que cambie, en los dos sitios. Se enlazan sin `.html` | Sí |
 | `css/` y `js/` | `danza`, `identidades`, `relato` y `secciones`; `fondos.js`, Nori de cría (`nori-titere.js`), la red de seguridad (`calidad.js`), el panel de `?prueba` (`prueba.js`) y las escenas de Rive en base64 (`*-riv.js`) | Sí |
 | `fonts/` | Las letras de los dos estilos, propias | Sí |
 | `rive.js`, `rive.wasm`, `nori-riv.js` | El motor de Rive y Nori adulto (en base64); se cargan después de abrir | Sí |
@@ -38,7 +39,7 @@ Con un servidor estático en la raíz del repo (con `file://` el `.wasm` no
 carga):
 
 ```
-python3 -m http.server 8000
+python3 tools/servir.py 8000
 ```
 
 y abrir `http://localhost:8000/`. Sin errores en la consola. **Móvil
@@ -73,7 +74,7 @@ primero:** mirar también a 360 px de ancho.
 - **Nori es chico** («Nori está contento», «él»). La moneda se llama
   **monedas** (siempre la palabra entera).
 - La web es de **Norday**, no solo de Norday Habits, y **sí habla de las otras
-  apps** (Norday Focus y Norday Ideas, provisional).
+  apps** (Norday Focus y Norday Conocimiento).
 - **La web no dice dónde están los datos** («se quedan en Europa» ni nada
   parecido). **Sin promesas científicas** ni valoraciones inventadas.
 - **La insignia de Google Play, oficial y sin cambiar**, con los enlaces cortos
