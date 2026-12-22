@@ -171,7 +171,7 @@
       const hueco = cw * (W < 640 ? 0.24 : 0.16), giroMax = W < 640 ? 9 : 22;
       const x0 = Math.max(24, (W - 1160) / 2 + 24);
       const ultimo = x0 + (piezas.length - 1) * (cw + hueco) + cw;
-      const corre = Math.max(0, ultimo - W + x0) * salida(clamp((p - 0.22) / 0.7, 0, 1));
+      const corre = Math.max(0, ultimo - W + x0) * avance(clamp((p - 0.22) / 0.7, 0, 1));
       const abre = salida(clamp(p / 0.2, 0, 1));
       // los pies, amontonados, no se leen: salen al abrirse la baraja
       const verPie = clamp((abre - 0.6) / 0.4, 0, 1);
@@ -188,8 +188,25 @@
       });
       marquesina.style.transform = `translate3d(${(-p * 0.45 * med.mq).toFixed(1)}px, 0, 0)`;
     };
+    // en el móvil, el mismo recorrido del dedo para cada pieza; en pantallas grandes, frena al final
+    const avance = (t) => (med.W < 640 ? t : salida(t)), alReves = (c) => (med.W < 640 ? c : 1 - Math.cbrt(1 - c));
     const pide = () => { if (!pedido) { pedido = true; requestAnimationFrame(pinta); } };
     addEventListener('scroll', pide, { passive: true });
+    /* Al parar, se posa sola en una pieza (o en la baraja cerrada): nunca se queda con dos a medias */
+    window.NordayAlParar(() => {
+      const caja = galeria.getBoundingClientRect(), total = galeria.offsetHeight - innerHeight, y = -caja.top;
+      if (y <= 2 || y >= total - 2) return;
+      if (!med) mideG();
+      const { W, cw } = med, hueco = cw * (W < 640 ? 0.24 : 0.16), x0 = Math.max(24, (W - 1160) / 2 + 24);
+      const max = Math.max(1, 2 * x0 + (piezas.length - 1) * (cw + hueco) + cw - W);
+      // en qué punto de la bajada queda centrada cada una: la cuenta de `corre`, al revés
+      const sitios = [0, ...piezas.map((_, j) => 0.22 + 0.7 * alReves(clamp((x0 + j * (cw + hueco) - (W - cw) / 2) / max, 0, 1))), 1];
+      // la siguiente en el sentido del gesto; si apenas se ha movido, vuelve a la que estaba
+      const p = y / total, k = Math.max(0, sitios.findLastIndex((x) => x <= p)), a = sitios[k], b = sitios[Math.min(k + 1, sitios.length - 1)], va = b > a ? (p - a) / (b - a) : 0;
+      const cerca = window.NordayBaja() ? (va > 0.12 ? b : a) : (va < 0.88 ? a : b);
+      if (Math.abs(cerca - p) * total < 3) return;
+      scrollTo({ top: Math.round(scrollY + (cerca - p) * total), behavior: 'smooth' });
+    });
     addEventListener('resize', () => { med = null; pide(); });
     if ('ResizeObserver' in window) new ResizeObserver(() => { med = null; pide(); }).observe(marquesina);   // al llegar la letra o cambiar el estilo
     pinta();

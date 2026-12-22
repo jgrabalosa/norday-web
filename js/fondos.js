@@ -15,15 +15,11 @@
   }));
   const destacadas = Array.from({ length: 9 }, () => ({ x: 0.06 + r1() * 0.88, y: 0.05 + r1() * 0.8, fase: r1(), ciclo: 4 + r1() * 3 }));
   const constelacion = [[0.74, 0.16], [0.79, 0.12], [0.85, 0.15], [0.88, 0.22], [0.82, 0.25]];
-  let fugaz = { cuando: 6 + r1() * 6, x: 0, y: 0 };
+  r1();                                                // (el azar de la fugaz de antes: que las demás estrellas no cambien de sitio)
   // la vía láctea: polvo de estrellas a lo largo de una banda en diagonal
   const gauss = () => (r1() + r1() + r1() - 1.5) / 1.5;
   const lactea = Array.from({ length: 700 }, () => { const u = r1(); return { u, v: gauss() * 0.08, r: 0.3 + r1() * 0.7, a: 0.2 + r1() * 0.55 }; });
-  /* Lo que no cambia de un fotograma a otro (el fondo con las nebulosas y la vía láctea, y el planeta con su
-     resplandor) se pinta una vez en dos lienzos aparte y en cada fotograma solo se coloca, con su paralaje.
-     Así el móvil no repite cada vez cientos de trazos, degradados a pantalla completa y el desenfoque del
-     planeta, que es lo más caro (15-dic). Lo que se mueve (las estrellas que parpadean, las destacadas,
-     la constelación y la fugaz) se sigue dibujando en cada fotograma, igual que antes. */
+  /* Lo quieto (el fondo con las nebulosas y la vía láctea, y el planeta con su resplandor) se pinta una vez en dos lienzos aparte. */
   const MARGEN = 24;                                   // px de más por cada lado, para el paralaje (como mucho 20)
   let capas = null;
   function lienzoAparte(an, al, d) {
@@ -50,7 +46,7 @@
     c.save(); c.translate((bx0 + bx1) / 2, (by0 + by1) / 2); c.rotate(Math.atan2(by1 - by0, bx1 - bx0));
     const gb = c.createLinearGradient(0, -h * 0.16, 0, h * 0.16);
     gb.addColorStop(0, 'rgba(120,150,230,0)'); gb.addColorStop(0.5, 'rgba(190,175,220,.14)'); gb.addColorStop(1, 'rgba(120,150,230,0)');
-    c.fillStyle = gb; c.fillRect(-w, -h * 0.16, w * 2, h * 0.32); c.restore();
+    c.fillStyle = gb; c.fillRect(-w - h, -h * 0.16, (w + h) * 2, h * 0.32); c.restore();
     c.fillStyle = '#FFF1CF';
     for (const p of lactea) {
       const x = bx0 + (bx1 - bx0) * p.u + nx / nl * p.v * h, y = by0 + (by1 - by0) * p.u + ny / nl * p.v * h;
@@ -69,47 +65,7 @@
     cp.strokeStyle = 'rgba(39,199,111,.55)'; cp.lineWidth = 2; cp.beginPath(); cp.arc(cxp, cyp, R, Math.PI * 1.2, Math.PI * 1.8); cp.stroke();
     cp.shadowColor = 'rgba(120,160,255,.8)'; cp.strokeStyle = 'rgba(160,190,255,.25)'; cp.lineWidth = 6; cp.beginPath(); cp.arc(cxp, cyp, R + 4, Math.PI * 1.25, Math.PI * 1.75); cp.stroke();
     cp.restore();
-    capas = { w, h, d, lejos, planeta, cima, an, al, alP }; capasCiudad = null;
-  }
-  function cielo(c, w, h, t, sx, sy) {
-    const d = c.getTransform().a || 1;
-    if (!capas || capas.w !== w || capas.h !== h || capas.d !== d) preparaCielo(w, h, d);
-    // el fondo lejano, con el paralaje medio de lo que lleva (nebulosas de 8 a 14 px; la vía láctea, 8)
-    c.globalAlpha = 1;
-    c.drawImage(capas.lejos, -MARGEN - sx * 10, -MARGEN - sy * 7, capas.an, capas.al);
-    for (const e of estrellas) {
-      const p = 0.75 + 0.25 * (0.5 + 0.5 * Math.sin((t / e.ciclo + e.fase) * Math.PI * 2));
-      c.globalAlpha = e.a * p; c.fillStyle = e.col;
-      c.beginPath(); c.arc(e.x * w - sx * 12 * e.capa, e.y * h - sy * 8 * e.capa, e.r, 0, 7); c.fill();
-    }
-    for (const d of destacadas) {
-      const x = d.x * w - sx * 16, y = d.y * h - sy * 10;
-      const p = 0.85 + 0.15 * Math.sin((t / d.ciclo + d.fase) * Math.PI * 2);
-      const g = c.createRadialGradient(x, y, 0, x, y, 14);
-      g.addColorStop(0, 'rgba(255,190,70,.6)'); g.addColorStop(1, 'rgba(255,176,32,0)');
-      c.globalAlpha = p; c.fillStyle = g; c.beginPath(); c.arc(x, y, 14, 0, 7); c.fill();
-      c.globalAlpha = 0.6 * p; c.strokeStyle = '#FFD36E'; c.lineWidth = 0.8;
-      c.beginPath(); c.moveTo(x - 9, y); c.lineTo(x + 9, y); c.moveTo(x, y - 9); c.lineTo(x, y + 9); c.stroke();
-      c.globalAlpha = p; c.fillStyle = '#FFF4D6'; c.beginPath(); c.arc(x, y, 1.7, 0, 7); c.fill();
-    }
-    // la constelación del día
-    c.globalAlpha = 0.35; c.strokeStyle = '#FFB020'; c.lineWidth = 0.8; c.beginPath();
-    constelacion.forEach(([x, y], i) => { const px = x * w - sx * 16, py = y * h - sy * 10; i ? c.lineTo(px, py) : c.moveTo(px, py); });
-    c.stroke(); c.globalAlpha = 0.95; c.fillStyle = '#FFD36E';
-    constelacion.forEach(([x, y]) => { c.beginPath(); c.arc(x * w - sx * 16, y * h - sy * 10, 1.8, 0, 7); c.fill(); });
-    // la estrella fugaz, cada 14 a 22 s
-    if (t > fugaz.cuando + 0.9) { fugaz = { cuando: t + 14 + r1() * 8, x: 0.15 + r1() * 0.6, y: 0.05 + r1() * 0.25 }; }
-    const f = (t - fugaz.cuando) / 0.9;
-    if (f >= 0 && f <= 1) {
-      const x = (fugaz.x + f * 0.22) * w, y = (fugaz.y + f * 0.12) * h;
-      const g = c.createLinearGradient(x, y, x - 70 * 0.88, y - 70 * 0.48);
-      g.addColorStop(0, 'rgba(255,236,170,.95)'); g.addColorStop(1, 'rgba(255,176,32,0)');
-      c.globalAlpha = Math.sin(f * Math.PI); c.strokeStyle = g; c.lineWidth = 1.6;
-      c.beginPath(); c.moveTo(x, y); c.lineTo(x - 70 * 0.88, y - 70 * 0.48); c.stroke();
-    }
-    // el horizonte del planeta, ya pintado, con su paralaje (20 y 10)
-    c.globalAlpha = 1;
-    c.drawImage(capas.planeta, -MARGEN - sx * 20, capas.cima - MARGEN - sy * 10, capas.an, capas.alP);
+    capas = { w, h, d, lejos, planeta, cima, an, al, alP };
   }
 
   /* ---------- Neotokyo+: la ciudad ---------- */
@@ -146,46 +102,6 @@
         }
       }
     }
-  }
-  /* Con las ventanas ya encendidas, la ciudad no cambia: se pinta una vez en dos lienzos aparte, como el cielo, y en
-     cada fotograma solo se coloca. Encima van las luces de las antenas, los coches y la bruma, que sí se mueven. */
-  let capasCiudad = null;
-  function ciudad(c, w, h, t, sx, sy, intro) {
-    const banda = h * 0.42, base = h, cima = base - banda, dx = -sx * 18, dy = -sy * 6;
-    if (intro < 1) { ciudadLejos(c, w, h, 0, w, -sx * 6); ciudadBloques(c, w, h, dx, dy, intro); }
-    else {
-      const d = c.getTransform().a || 1, an = w + MARGEN * 2;
-      if (!capasCiudad || capasCiudad.w !== w || capasCiudad.h !== h || capasCiudad.d !== d) {
-        const [lejos, cl] = lienzoAparte(an, h, d), alB = Math.ceil(banda + 20);
-        cl.translate(MARGEN, 0); ciudadLejos(cl, w, h, -MARGEN, w + MARGEN, 0);
-        const [cerca, cc] = lienzoAparte(an, alB, d);
-        cc.translate(MARGEN, alB - 8 - h); ciudadBloques(cc, w, h, 0, 0, 1);
-        capasCiudad = { w, h, d, lejos, cerca, alB }; capas = null;
-      }
-      c.drawImage(capasCiudad.lejos, -MARGEN - sx * 6, 0, an, h);
-      c.drawImage(capasCiudad.cerca, -MARGEN + dx, h - capasCiudad.alB + 8 + dy, an, capasCiudad.alB);
-    }
-    // la luz de la antena, en las torres altas
-    for (const [bx, bw, bh] of bloques) if (bh > 0.85) {
-      const x = bx * w + dx, ww = bw * w, y = base - bh * banda + dy, p = 0.5 + 0.5 * Math.sin(t * 3 + bx * 20);
-      c.fillStyle = `rgba(255,46,136,${(0.45 * p).toFixed(2)})`; c.beginPath(); c.arc(x + ww / 2, y - 6, 3, 0, 7); c.fill();
-      c.fillStyle = '#160F28'; c.fillRect(x + ww / 2 - 0.6, y - 6, 1.2, 6);
-    }
-    // los coches voladores: dos luces que cruzan la ciudad de vez en cuando, con su estela
-    for (let k = 0; k < 3; k++) {
-      const periodo = 7 + k * 3.3, f = ((t + k * 2.7) % periodo) / periodo * 1.6 - 0.3;
-      if (f < -0.1 || f > 1.1) continue;
-      const dir = k % 2 ? -1 : 1, x = dir > 0 ? f * w : (1 - f) * w, y = cima + banda * (0.18 + k * 0.14) + dy;
-      const col = k === 1 ? '0,229,255' : '255,46,136';
-      const eg = c.createLinearGradient(x, y, x - dir * 120, y);
-      eg.addColorStop(0, `rgba(${col},.85)`); eg.addColorStop(1, `rgba(${col},0)`);
-      c.strokeStyle = eg; c.lineWidth = 2; c.beginPath(); c.moveTo(x, y); c.lineTo(x - dir * 120, y); c.stroke();
-      c.fillStyle = '#fff'; c.beginPath(); c.arc(x, y, 2, 0, 7); c.fill();
-    }
-    // la bruma de abajo: que el texto del pie se lea sobre la ciudad
-    const g = c.createLinearGradient(0, base - 160, 0, base);
-    g.addColorStop(0, 'rgba(9,6,20,0)'); g.addColorStop(1, 'rgba(9,6,20,.85)');
-    c.fillStyle = g; c.fillRect(0, base - 160, w, 160);
   }
 
   /* ---------- Dulce: las burbujas a lápiz y los garabatos ---------- */
@@ -277,14 +193,64 @@
     c.globalAlpha = 1;
   }
 
+  /* ---------- El fondo por capas (Profundidad y Neotokyo+) ----------
+     Repintar el lienzo entero en cada fotograma era más de la mitad del trabajo de la gráfica en la portada (23-dic), y casi todo estaba quieto.
+     Lo quieto se pinta una vez, en capas que solo se mueven con el paralaje; lo que brilla o pasa son piezas pequeñas con animaciones de CSS
+     (css/identidades.css, «El fondo por capas»), que van solas en el compositor: ni el guion ni el pintado trabajan con el fondo parado. */
+  const pieza = (caja, clase, vars = {}) => { const e = document.createElement('i'); e.className = clase; for (const k in vars) e.style.setProperty('--' + k, vars[k]); caja.appendChild(e); return e; };
+  const coloca = (caja, lienzo, x, y, an, al, clase) => {
+    lienzo.className = 'f-capa ' + (clase || ''); Object.assign(lienzo.style, { left: x + 'px', top: y + 'px', width: an + 'px', height: al + 'px' });
+    caja.appendChild(lienzo); return lienzo;
+  };
+  function montaCielo(caja, w, h, d) {
+    preparaCielo(w, h, d);
+    const { lejos, planeta, cima, an, al, alP } = capas; capas = null;
+    const c = lejos.getContext('2d');                                          // las estrellas, a su brillo medio; las más grandes, aparte
+    c.setTransform(d, 0, 0, d, MARGEN * d, MARGEN * d);
+    const grandes = estrellas.slice().sort((a, b) => b.r - a.r).slice(0, 12);
+    for (const e of estrellas) { if (grandes.includes(e)) continue; c.globalAlpha = e.a * 0.88; c.fillStyle = e.col; c.beginPath(); c.arc(e.x * w, e.y * h, e.r, 0, 7); c.fill(); }
+    c.globalAlpha = 0.35; c.strokeStyle = '#FFB020'; c.lineWidth = 0.8; c.beginPath();      // la constelación del día
+    constelacion.forEach(([x, y], i) => { i ? c.lineTo(x * w, y * h) : c.moveTo(x * w, y * h); }); c.stroke();
+    c.globalAlpha = 0.95; c.fillStyle = '#FFD36E'; constelacion.forEach(([x, y]) => { c.beginPath(); c.arc(x * w, y * h, 1.8, 0, 7); c.fill(); });
+    coloca(caja, lejos, -MARGEN, -MARGEN, an, al);
+    const luces = document.createElement('div'); luces.className = 'f-capa f-luces'; caja.appendChild(luces);
+    for (const e of grandes) pieza(luces, 'f-estrella', { x: e.x * w + 'px', y: e.y * h + 'px', r: e.r * 2 + 'px', col: e.col, a: e.a, ciclo: e.ciclo + 's', fase: -e.fase * e.ciclo + 's' });
+    for (const e of destacadas) pieza(luces, 'f-destello', { x: e.x * w + 'px', y: e.y * h + 'px', ciclo: e.ciclo + 's', fase: -e.fase * e.ciclo + 's' });
+    pieza(luces, 'f-fugaz', { x: w * 0.24 + 'px', y: h * 0.1 + 'px', dx: w * 0.22 + 'px', dy: h * 0.12 + 'px', ciclo: '19s', fase: '-11s' });
+    pieza(luces, 'f-fugaz', { x: w * 0.58 + 'px', y: h * 0.2 + 'px', dx: w * 0.22 + 'px', dy: h * 0.12 + 'px', ciclo: '31s', fase: '-9s' });
+    const suelo = coloca(caja, planeta, -MARGEN, cima - MARGEN, an, alP);
+    return [[lejos, 10, 7], [luces, 16, 10], [suelo, 20, 10]];
+  }
+  function montaCiudad(caja, w, h, d) {
+    const banda = h * 0.42, cima = h - banda, an = w + MARGEN * 2, alB = Math.ceil(banda + 20);
+    const [lejos, cl] = lienzoAparte(an, h, d); cl.translate(MARGEN, 0); ciudadLejos(cl, w, h, -MARGEN, w + MARGEN, 0);
+    const bloquesCon = (intro) => { const [k, c] = lienzoAparte(an, alB, d); c.translate(MARGEN, alB - 8 - h); ciudadBloques(c, w, h, 0, 0, intro); return k; };
+    coloca(caja, lejos, -MARGEN, 0, an, h);
+    const cerca = document.createElement('div'); cerca.className = 'f-capa'; caja.appendChild(cerca);
+    const apagada = coloca(cerca, bloquesCon(0), -MARGEN, h - alB + 8, an, alB);
+    coloca(cerca, bloquesCon(1), -MARGEN, h - alB + 8, an, alB, 'f-enciende').addEventListener('animationend', () => apagada.remove());   // las ventanas se encienden
+    for (const [bx, bw, bh] of bloques) if (bh > 0.85) pieza(cerca, 'f-antena', { x: (bx + bw / 2) * w + 'px', y: h - bh * banda - 6 + 'px', fase: -bx * 6 + 's' });
+    for (let k = 0; k < 3; k++) pieza(cerca, 'f-coche' + (k % 2 ? ' vuelve' : ''), { y: cima + banda * (0.18 + k * 0.14) + 'px', w: w + 'px', ciclo: 7 + k * 3.3 + 's', fase: -k * 2.7 + 's', col: k === 1 ? '#00E5FF' : '#FF2E88' });
+    const bruma = document.createElement('div'); bruma.className = 'f-bruma'; caja.appendChild(bruma);
+    return [[lejos, 6, 0], [cerca, 18, 6]];
+  }
+
   window.NordayFondos = {
-    // ¿hay algo que corra tanto que se note si se pinta a la mitad de fotogramas? Solo la estrella fugaz
-    deprisa: (t, estilo) => estilo === 'profundidad' && t >= fugaz.cuando && t <= fugaz.cuando + 0.9,
-    dibuja(c, w, h, t, estilo, sx, sy, intro) {
-      if (estilo === 'profundidad') cielo(c, w, h, t, sx, sy);
-      else if (estilo === 'neotokyo') ciudad(c, w, h, t, sx, sy, intro);
-      else if (estilo === 'dulce') burbujasDulce(c, w, h, t, sx, sy, intro);
-      else c.clearRect(0, 0, w, h);
-    }
+    /* Monta las capas del estilo en `caja`. Devuelve { mueve(sx, sy), copia(ctx, w, h) }, o null si ese estilo se dibuja en el lienzo (`dibuja`) */
+    monta(caja, estilo, w, h, d) {
+      caja.textContent = '';
+      const hace = { profundidad: montaCielo, neotokyo: montaCiudad }[estilo];
+      if (!hace) return null;
+      const capasF = hace(caja, w, h, d);
+      return {
+        mueve(sx, sy) { for (const [el, kx, ky] of capasF) el.style.transform = `translate3d(${(-sx * kx).toFixed(1)}px, ${(-sy * ky).toFixed(1)}px, 0)`; },
+        copia(c, cw, ch) {                                                     // lo quieto, en pequeño: para el cristal de las fichas
+          const k = cw / w;
+          caja.querySelectorAll('canvas').forEach((z) => c.drawImage(z, parseFloat(z.style.left) * k, parseFloat(z.style.top) * k, parseFloat(z.style.width) * k, parseFloat(z.style.height) * k));
+        }
+      };
+    },
+    // Dulce, el único que se sigue dibujando en el lienzo
+    dibuja(c, w, h, t, estilo, sx, sy, intro) { if (estilo === 'dulce') burbujasDulce(c, w, h, t, sx, sy, intro); else c.clearRect(0, 0, w, h); }
   };
 })();

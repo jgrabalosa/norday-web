@@ -35,10 +35,10 @@ html = html.replace('</head>', f'<style>{estilo("css/prueba.css")}</style>\n</he
 
 # las imágenes, una sola vez: el HTML y los guiones las piden por su nombre y la tabla las sirve
 fotos = {f: dato(f) for f in sorted(os.path.relpath(x, RAIZ) for x in glob.glob(os.path.join(RAIZ, 'img', '**', '*.*'), recursive=True))
-         if re.search(r'img/(icono_|idea-(arrancar|quien|capitulo|rindes)|nori-|insignia)', f)}
+         if re.search(r'img/(icono_|agujeros/|idea-(arrancar|quien|capitulo|rindes)|nori-|insignia)', f)}
 html = re.sub(r'<img([^>]*?) src="(img/[^"]+)"', lambda m: f'<img{m.group(1)} data-foto="{m.group(2)}"', html)
 
-tarde = ['rive.js', 'js/agujeros-riv.js', 'js/eclosion-riv.js', 'nori-riv.js']   # la portada los pide cuando le hacen falta
+tarde = ['rive.js', 'js/eclosion-riv.js', 'nori-riv.js']   # la portada los pide cuando le hacen falta
 tabla = {**fotos, 'rive.wasm': base64.b64encode(open(os.path.join(RAIZ, 'rive.wasm'), 'rb').read()).decode()}
 arranque = """
 window.DENTRO = JSON.parse(document.getElementById('dentro').textContent);

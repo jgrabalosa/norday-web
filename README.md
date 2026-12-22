@@ -38,8 +38,14 @@ del propio comprobador: `python3 -m unittest discover -s tools`.
 
 Lo que no se hace, porque es lo que daba tirones: `mix-blend-mode` o `backdrop-filter` sobre algo que se mueve; preguntar
 medidas (`offsetHeight`, `getBoundingClientRect`) dentro del bucle; escribir un estilo que no ha cambiado (`est()`);
-mover la página con `scrollTo` en cada fotograma; escuchar siempre `touchmove` sin `passive`; y dar tamaño a un lienzo
+mover la página con `scrollTo` en cada fotograma; repintar en cada fotograma un lienzo del tamaño de la pantalla (el fondo de
+estrellas era más de la mitad del trabajo de la gráfica: ahora son capas quietas, `monta()` en `js/fondos.js`); pintar en directo
+con Rive algo casi tan grande como la pantalla (los agujeros son imágenes que se mueven, `tools/agujeros/exporta.mjs`); atar lo
+que se ve a por dónde va el dedo; escuchar siempre `touchmove` sin `passive`; y dar tamaño a un lienzo
 en cada `resize` (en el móvil, la barra de direcciones lo dispara al bajar).
+
+**Nada se queda a medias.** Cada gesto (dedo, rueda o tecla) lleva entero a la escena siguiente de la historia (`PARADAS` y `gesto()`
+en `js/danza.js`); entre «Contigo» y las apps, y en la galería de ideas, la página se posa sola al parar (`NordayAlParar`).
 
 ## Las páginas
 
@@ -53,7 +59,7 @@ Las páginas de cada app vendrán después; mientras, cada app de la órbita baj
 |---|---|
 | `css/`, `js/` | Los estilos y el comportamiento de la portada |
 | `fonts/` | Las letras, propias (Google Fonts, licencia OFL, de Fontsource): no se carga nada de Google |
-| `rive.js`, `rive.wasm` | El motor de Rive (se carga después de abrir); `js/agujeros-riv.js`, `js/eclosion-riv.js` y `nori-riv.js`, las escenas en base64. Nori de cría no usa Rive: `js/nori-titere.js` y `img/nori-piezas/` |
+| `rive.js`, `rive.wasm` | El motor de Rive (se carga después de abrir); `js/eclosion-riv.js` y `nori-riv.js`, las escenas en base64. Nori de cría no usa Rive: `js/nori-titere.js` y `img/nori-piezas/` |
 | `img/`, `media/` | Imágenes (y el vídeo del borrador, sin usar ahora) |
 
 ## Qué no es la web

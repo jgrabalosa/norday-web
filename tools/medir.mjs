@@ -106,7 +106,7 @@ export const APAGA = {
   cria: { js: "Object.defineProperty(window,'NORI_CRIA_RIV',{set(){},get(){}});Object.defineProperty(window,'NoriTitere',{set(){},get(){}});" },
   adulto: { js: "Object.defineProperty(window,'NORI_RIV',{set(){},get(){return ''}});" },
   eclosion: { js: "Object.defineProperty(window,'NORI_ECLOSION',{set(){},get(){return ''}});" },
-  agujeros: { js: "Object.defineProperty(window,'NORDAY_AGUJEROS',{set(){},get(){}});" },
+  agujeros: { css: '.agujero,.agujero-luz{display:none!important}' },
   rive: { js: "Object.defineProperty(window,'rive',{set(){},get(){}});" },
   cristal: { css: '*{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}' },
   grano: { css: '.grano{display:none!important}' },

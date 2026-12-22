@@ -12,7 +12,7 @@
   const mas = crea('div', '', 'mas');
   const tabla = crea('table', '', '', mas);
 
-  const PIEZAS = [['fondo', 'Fondo'], ['cria', 'Nori de cría'], ['agujeros', 'Agujero (Rive)'], ['eclosion', 'Eclosión (Rive)'], ['adulto', 'Nori adulto (Rive)'], ['desenfoque', 'Desenfoques'], ['tope', 'Tope de 60'], ['red', 'Red de seguridad']];
+  const PIEZAS = [['fondo', 'Fondo'], ['cria', 'Nori de cría'], ['agujeros', 'Agujero'], ['eclosion', 'Eclosión (Rive)'], ['adulto', 'Nori adulto (Rive)'], ['desenfoque', 'Desenfoques'], ['tope', 'Tope de 60'], ['red', 'Red de seguridad']];
   PIEZAS.forEach(([k, nombre]) => {
     const l = crea('label', '', '', mas), i = document.createElement('input');
     i.type = 'checkbox'; i.checked = true; l.append(i, nombre);

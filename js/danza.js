@@ -23,7 +23,7 @@
   // la bajada: el agujero, el huevo, Nori adulto y los textos que pasan
   const relato = $('relato'), huevo = $('huevo'), huevoImg = huevo.querySelector('img');
   const adulto = $('adulto'), lienzoAdulto = $('lienzoAdulto'), chispas = $('chispas'), bajar = $('bajar');
-  const agAtras = $('agujeroAtras'), agDelante = $('agujeroDelante');
+  const agAtras = $('agujeroAtras'), agDelante = $('agujeroDelante'), agLuz = $('agujeroLuz');
   const estela = $('estela'), ctxEstela = estela.getContext('2d');
   const pasos = [...document.querySelectorAll('.paso')];
   // la historia: el móvil con la app, la barra de progreso, la eclosión y los titulares que se iluminan
@@ -42,7 +42,7 @@
   });
   let adultoR = null, adultoIn = null, cargandoAdulto = false;
   let relatoVisto = true;
-  let agujero = null, eclosionR = null, eclosionIn = null, cargandoEclosion = false, eclosionT = -1e9;
+  let caido = 0, agujero = null, eclosionR = null, eclosionIn = null, cargandoEclosion = false, eclosionT = -1e9;
   const tituloEl = document.querySelector('.titulo'), pieIzq = document.querySelector('.pie > div'), estilosEl = document.querySelector('.estilos');
   const clamp = (v, a = -1, b = 1) => Math.max(a, Math.min(b, v));
   const mezcla = (a, b, t) => a + (b - a) * t;
@@ -108,7 +108,7 @@
   /* ---------- Medidas: se recalculan al cambiar el tamaño ---------- */
   const m = {};
   let nori = null;
-  // Los lienzos: los Nori, hasta 3 veces su tamaño; la eclosión y los agujeros, hasta 2.
+  // Los lienzos: los Nori, hasta 3 veces su tamaño; la eclosión, hasta 2.
   const densidadRive = (tope) => Math.min(window.devicePixelRatio || 1, tope);
   // Y cada Rive solo trabaja mientras se ve
   const corriendo = new WeakMap();
@@ -128,7 +128,6 @@
     const cabecera = document.querySelector('.arriba'), titulo = document.querySelector('.titulo');
     titulo.style.top = cabecera.offsetHeight + 4 + 'px';
     m.d = Math.min(window.devicePixelRatio || 1, 2);
-    tamano(fondoLienzo, W * m.d, H * m.d);
     if (agujero) agujero.tam = 0;                                     // se vuelve a medir en paso()
     tamano(estela, W * m.d, H * m.d);
     relato.style.height = Math.round(H * 4.55) + 'px';               // la escena se queda fija 3,55 pantallas
@@ -175,7 +174,7 @@
   }
   // En el móvil, la barra de direcciones se esconde y vuelve al mover la página, y cada vez avisa de un cambio de tamaño.
   // La escena mide lo mismo (100svh): no hay nada que volver a medir.
-  addEventListener('resize', () => { if (escena.clientWidth !== m.W || escena.clientHeight !== m.H || Math.min(window.devicePixelRatio || 1, 2) !== m.d) mide(); });
+  addEventListener('resize', () => { if (escena.clientWidth !== m.W || escena.clientHeight !== m.H || Math.min(window.devicePixelRatio || 1, 2) !== m.d) { const dentro = m.H && !quieto && uReal() > 0 && uReal() <= PARADAS[3] + 0.3; mide(); if (dentro) scrollTo({ top: Math.round(m.relatoTop + PARADAS[hist.i] * m.H), behavior: 'instant' }); } });
   // el alto de la cabecera (en el móvil puede ocupar dos líneas): la barra «Día 1 · Semanas · Contigo» va debajo
   const cabecera = escena.querySelector('.arriba');
   const ponCab = () => { document.documentElement.style.setProperty('--cab', cabecera.offsetHeight + 'px'); sitios(); };
@@ -183,7 +182,7 @@
   if ('ResizeObserver' in window) new ResizeObserver(ponCab).observe(cabecera); else addEventListener('resize', ponCab);
   mide();
 
-  /* ---------- Rive, solo cuando hace falta: los agujeros, la eclosión y Nori adulto ----------
+  /* ---------- Rive, solo cuando hace falta: la eclosión y Nori adulto ----------
      La portada se abre sin él (Nori de cría es nori-titere.js). Se pide al acabar de cargar la página, y quien lo
      necesita espera a esta promesa. Su .wasm se compila fuera del hilo principal. */
   const guion = (src) => new Promise((ok, mal) => { const g = document.createElement('script'); g.src = src; g.onload = ok; g.onerror = mal; document.head.appendChild(g); });
@@ -207,71 +206,53 @@
   const deB64 = window.NordayB64;
   const enUnRato = (f) => (window.requestIdleCallback ? requestIdleCallback(f, { timeout: 1500 }) : setTimeout(f, 200));
   if (!quieto) {
-    const pideRive = () => enUnRato(() => { window.NordayRive().catch(() => {}); guion('js/agujeros-riv.js').catch(() => {}); });
+    const pideRive = () => enUnRato(() => { window.NordayRive().catch(() => {}); });
     if (document.readyState === 'complete') pideRive(); else addEventListener('load', pideRive);
   }
 
-  /* ---------- Los agujeros, en Rive (agujeros-riv.js): uno detrás de Nori y otro delante ---------- */
+  /* ---------- Los agujeros: uno detrás de Nori y otro delante ----------
+     Son imágenes ya pintadas (tools/agujeros/exporta.mjs): al abrirse, el negro crece y gira, y el de neón se estira. Mover una imagen
+     no le cuesta nada al móvil; pintarlos en directo con Rive dejaba la caída clavada. Medidas, en el tablero de 900 de la escena. */
   const AGUJEROS = {
-    profundidad: { nombre: 'negro', W: 900, H: 900, ox: 450, oy: 450, radio: 110 },   // el agujero negro
-    neotokyo: { nombre: 'neon', W: 900, H: 700, ox: 450, oy: 400, radio: 300 }         // el fallo de neón
+    profundidad: { nombre: 'negro', ox: 450, oy: 450, radio: 110, atras: [120, 230, 660, 440], delante: [110, 370, 680, 180] },   // el agujero negro
+    neotokyo: { nombre: 'neon', ox: 450, oy: 400, radio: 300, atras: [0, 220, 900, 350], delante: [130, 380, 640, 120] }           // el fallo de neón
   };
   function montaAgujero() {
     if (agujero && agujero.estilo === estilo) return;
-    if (agujero) agujero.partes.forEach((p) => { try { if (p.r) p.r.cleanup(); } catch (e) { /* nada */ } });
-    agujero = null;
     const def = AGUJEROS[estilo];
-    if (!def || quieto || !window.rive || !rive.RuntimeLoader.runtime || !window.NORDAY_AGUJEROS) return;
-    const a = { estilo, def, partes: [], tam: 0, corre: false };
-    [['atras', agAtras], ['delante', agDelante]].forEach(([parte, lienzoA]) => {
-      const p = { lienzo: lienzoA, r: null, in: null };
-      a.partes.push(p);
-      try {
-        const datos = deB64(window.NORDAY_AGUJEROS[`${def.nombre}_${parte}`]);
-        const r = new rive.Rive({
-          buffer: datos, canvas: lienzoA, stateMachines: 'Agujero', autoplay: false,
-          layout: new rive.Layout({ fit: rive.Fit.Contain, alignment: rive.Alignment.Center }),
-          onLoad: () => {
-            p.r = r; a.tam = 0; a.corre = false;
-            p.in = Object.fromEntries((r.stateMachineInputs('Agujero') || []).map((i) => [i.name, i]));
-          }
-        });
-      } catch (e) { /* sin agujero */ }
+    agujero = null;
+    if (!def || quieto) return;
+    agujero = { estilo, def, tam: 0, partes: [[agAtras, def.atras], [agDelante, def.delante]] };
+    agujero.partes.forEach(([el, trozo], i) => {
+      let img = el.querySelector('img'); if (!img) { img = document.createElement('img'); img.alt = ''; img.decoding = 'async'; el.appendChild(img); }
+      img.src = `img/agujeros/${def.nombre}_${i ? 'delante' : 'atras'}.webp`;
     });
-    agujero = a;
   }
   function ponAgujero(abierto, fallo, destello, cx, cy, neo) {
     montaAgujero();
     if (!agujero) return;
     const { def, partes } = agujero, ver = abierto > 0.002 && !calidad.sin.agujeros;
-    if (!ver && !agujero.corre && agujero.tam) return;
     const esc = (neo ? m.nw * 0.85 : m.nh * 0.36) / def.radio;
-    const cw = def.W * esc, ch = def.H * esc;
-    // el tablero es más ancho que la pantalla del móvil: el lienzo solo cubre lo que se ve, y Rive pinta desplazado
-    const bx = cx - def.ox * esc, by = cy - def.oy * esc;
-    const x0 = Math.floor(Math.max(0, bx)), y0 = Math.floor(Math.max(0, by));
-    const x1 = Math.ceil(Math.min(m.W, bx + cw)), y1 = Math.ceil(Math.min(m.H, by + ch));
-    if (Math.abs(agujero.tam - cw) > 0.5) {
-      agujero.tam = cw;
-      const d = densidadRive(2);
-      partes.forEach((p) => {
-        est(p.lienzo, 'width', x1 - x0 + 'px'); est(p.lienzo, 'height', y1 - y0 + 'px');
-        tamano(p.lienzo, (x1 - x0) * d, (y1 - y0) * d);
-        if (p.r) p.r.layout = new rive.Layout({ fit: rive.Fit.Contain, alignment: rive.Alignment.Center,
-          minX: (bx - x0) * d, minY: (by - y0) * d, maxX: (bx - x0 + cw) * d, maxY: (by - y0 + ch) * d });
+    if (Math.abs(agujero.tam - esc) > 0.001) {
+      agujero.tam = esc;
+      partes.forEach(([el, [x, y, w, h]]) => {
+        est(el, 'width', w * esc + 'px'); est(el, 'height', h * esc + 'px');
+        est(el, 'transformOrigin', `${((def.ox - x) * esc).toFixed(1)}px ${((def.oy - y) * esc).toFixed(1)}px`);
       });
     }
-    const mueve = `translate3d(${x0}px, ${y0}px, 0)`;
-    partes.forEach((p) => {
-      est(p.lienzo, 'transform', mueve);
-      est(p.lienzo, 'visibility', ver ? 'visible' : 'hidden');
-      if (p.in) {
-        if (p.in.abierto && Math.abs(p.in.abierto.value - abierto * 100) > 0.05) p.in.abierto.value = abierto * 100;
-        if (p.in.fallo && Math.abs(p.in.fallo.value - fallo * 100) > 0.5) p.in.fallo.value = fallo * 100;
-        if (p.in.destello && Math.abs(p.in.destello.value - destello * 100) > 0.05) p.in.destello.value = destello * 100;
-      }
+    const g = 1 - abierto, tiembla = fallo > 0 && Math.random() < fallo * 0.5 ? (Math.random() - 0.5) * 14 : 0;
+    const forma = neo ? `scale(${(1 + 0.22 * g).toFixed(3)}, ${Math.max(0.01, Math.pow(abierto, 1.5)).toFixed(3)})`
+      : `rotate(${(-80 * Math.pow(g, 2.2)).toFixed(1)}deg) scale(${Math.pow(abierto, 0.56).toFixed(3)})`;
+    // cerrado no se esconde: se queda en un punto invisible, para que el móvil ya tenga la imagen subida cuando toque
+    const op = ver ? (Math.min(1, abierto * 6) * (tiembla ? 0.72 : 1)).toFixed(2) : '0.001';
+    partes.forEach(([el, [x, y]]) => {
+      est(el, 'transform', `translate3d(${(cx - (def.ox - x) * esc + tiembla).toFixed(1)}px, ${(cy - (def.oy - y) * esc).toFixed(1)}px, 0) ${ver ? forma : 'scale(.01)'}`);
+      est(el, 'opacity', op); est(el, 'visibility', caido > 0.99 && !ver ? 'hidden' : 'visible');
     });
-    if (ver !== agujero.corre) { agujero.corre = ver; partes.forEach((p) => { if (p.r) { if (ver) p.r.play(); else p.r.pause(); } }); }
+    // el destello, al tragárselo: un resplandor detrás y un aro que se abre
+    const f = Math.sin(Math.PI * destello), R = def.radio * esc;
+    est(agLuz, 'visibility', f > 0.01 ? 'visible' : 'hidden');
+    if (f > 0.01) { est(agLuz, 'opacity', f.toFixed(2)); est(agLuz, 'transform', `translate3d(${cx.toFixed(1)}px, ${cy.toFixed(1)}px, 0) scale(${(R / 100 * (1.1 + destello * 2.4)).toFixed(3)})`); }
   }
 
   /* ---------- La eclosión, en Rive (eclosion-riv.js): se carga cuando falta poco ---------- */
@@ -332,8 +313,8 @@
   const raton = { x: 0, y: 0, nx: 0, ny: 0, ultimo: -1e9, cx: -100, cy: -100 };
   const suave = { x: 0, y: 0 };
   function apunta(x, y) {
-    const b = escena.getBoundingClientRect();
-    raton.x = x - b.left; raton.y = y - b.top; raton.cx = x; raton.cy = y;
+    const d = scrollY - m.relatoTop;                                    // dónde está la escena, sin preguntárselo a la página (obligaría a recolocarla)
+    raton.x = x; raton.y = y + (d < 0 ? d : Math.max(0, d - (m.relatoH - m.H))); raton.cx = x; raton.cy = y;
     raton.nx = clamp((raton.x / m.W - 0.5) * 2); raton.ny = clamp((raton.y / m.H - 0.5) * 2);
     raton.ultimo = performance.now();
   }
@@ -567,14 +548,113 @@
   }
   bajar.addEventListener('click', (e) => {
     e.preventDefault();
-    if (!quieto && caida.objetivo === 0) lanzaCaida(1, performance.now(), true);
-    else scrollTo({ top: relato.offsetTop + m.H * 1.25, behavior: quieto ? 'auto' : 'smooth' });
+    if (quieto) scrollTo({ top: relato.offsetTop + m.H * 1.25 }); else gesto(1);
   });
 
-  /* ---------- La caída, como animación: se dispara al empezar a bajar y llega sola hasta el huevo;
-     al subir, se deshace entera. Mientras dura, la rueda, el dedo y las teclas no mueven la historia.
-     La escena está fija mientras tanto, así que la página no se mueve con ella: se coloca una sola vez, al acabar.
-     (Antes se movía con scrollTo en cada fotograma y se peleaba con el dedo: Chrome no deja frenar un gesto en marcha.) */
+  /* ---------- La historia, por escenas: arriba, «Día 1», «Semanas» y «Contigo» ----------
+     Cada gesto (el dedo, la rueda o una tecla) lleva entero a la escena siguiente o a la anterior: nunca se queda a medias. La de arriba a
+     «Día 1» es la caída. Lo que se ve va por tiempo, no por dónde está el dedo: por eso no da tirones aunque el móvil avise tarde del dedo.
+     La escena está fija, así que la página no se mueve con ella: se coloca una sola vez, al acabar.
+     En las pantallas táctiles, la escena se queda con el gesto (touch-action, css/danza.css) y la página ni lo empieza. Si algo la mueve igualmente
+     (la barra, un navegador que no lo admite o venir desde abajo con inercia), paradaDe() lleva a la escena que toque. */
+  const PARADAS = [0, 1.25, 2.25, 3.25], TRAMO = 950;                       // en pantallas; y ms entre dos escenas de la historia
+  const hist = { i: 0, anima: false, t0: 0, u0: 0, llega: -1e9, sujeta: 0, abajo: false };
+  const uReal = () => (scrollY - m.relatoTop) / m.H;
+  const enMarcha = () => caida.anima || hist.anima;
+  function va(j, ahora) {
+    const i = hist.i;
+    if (j === i || j < 0 || j > 3 || enMarcha()) return;
+    hist.i = j;
+    if (i === 0 || j === 0) { hist.llega = Infinity; lanzaCaida(j ? 1 : 0, ahora, true); return; }
+    hist.anima = true; hist.t0 = ahora; hist.u0 = PARADAS[i]; hist.llega = Infinity;
+    frena(true);
+  }
+  // un gesto: 1 es bajar y -1, subir. Dice si se ha quedado con él
+  function gesto(sentido) {
+    if (enMarcha()) return true;
+    const u = uReal(), i = hist.i, suave = (top) => scrollTo({ top: Math.round(top), behavior: 'smooth' });
+    if (sentido > 0) { if (i === 3) hist.sujeta = 0, suave(m.relatoTop + m.relatoH); else va(i + 1, performance.now()); return true; }
+    if (u > PARADAS[3] + 0.32) { suave(m.relatoTop + PARADAS[3] * m.H); return true; }       // la escena ya se iba por arriba: vuelve entera
+    if (i === 0) return false;
+    va(i - 1, performance.now()); return true;
+  }
+  // por dónde va la historia, en pantallas; si la página se ha movido sola, decide a qué escena ir
+  function paradaDe(ahora) {
+    const real = uReal();
+    if (hist.anima) {
+      const t = clamp((ahora - hist.t0) / TRAMO, 0, 1), fin = PARADAS[hist.i];
+      if (t >= 1 || real > 3.5 && hist.i < 3) { scrollTo({ top: Math.round(m.relatoTop + fin * m.H), behavior: 'instant' }); }
+      if (t >= 1) { hist.anima = false; hist.llega = ahora; hist.sujeta = 2; frena(false); }
+      return mezcla(hist.u0, fin, enS(t));
+    }
+    const i = hist.i, d = real - PARADAS[i];
+    if (i === 3 ? d < -1.6 : Math.abs(d) > 1.6) {                             // un salto lejos (el menú, «Volver arriba»): directo
+      const j = PARADAS.findLastIndex((x) => real >= x - 0.1);
+      hist.i = Math.max(0, j); hist.llega = ahora;
+      if (hist.i === 0 && i > 0) { hist.llega = Infinity; lanzaCaida(0, ahora, false); } else if (hist.i > 0) { caida.objetivo = 1; caida.k = 1; }
+      return PARADAS[hist.i];
+    }
+    // La inercia que quede no se lleva la escena recién puesta (2), ni al volver desde las apps se pasa de «Contigo» (1)
+    if (real > 3.56) hist.abajo = true; else if (hist.abajo && d < -0.02) { hist.abajo = false; if (i === 3) hist.sujeta = 1; }
+    if (hist.sujeta) {
+      if (ahora - ultimoScroll > 150) hist.sujeta = 0;
+      else {
+        if (d < -0.004 || hist.sujeta === 2 && d > 0.004) scrollTo({ top: Math.round(m.relatoTop + PARADAS[i] * m.H), behavior: 'instant' });
+        return i === 3 ? Math.max(PARADAS[3], real) : PARADAS[i];
+      }
+    }
+    if (i < 3 && d > 0.03) va(i + 1, ahora); else if (i > 0 && d < -0.05) va(i - 1, ahora);
+    return i === 3 ? Math.max(PARADAS[3], real) : PARADAS[i];
+  }
+  // lo que cuenta cada escena una vez llegas (los tres hábitos, el día que faltas…): va sola, por tiempo
+  const GUION = { 1: [[0, 0.99], [700, 1.06], [1500, 1.25], [2300, 1.45], [3300, 1.65]], 2: [[0, 1.8], [1300, 2.1], [3300, 2.5]] };
+  function momento(u, ahora) {
+    if (quieto) return u;
+    if (caida.anima) return Math.min(u, 0.99);                               // al llegar a «Día 1» empieza de cero
+    const g = GUION[hist.i], q = ahora - hist.llega;
+    if (enMarcha() || !g) return hist.anima && hist.u0 === PARADAS[1] && u < 1.8 ? Math.max(u, 1.65) : u;
+    return g.findLast(([t]) => q >= t)?.[1] ?? g[0][1];
+  }
+
+  /* Cuando la página se para y ya no hay dedo ni inercia: para que nada se quede a medias (también lo usa la galería, js/secciones.js) */
+  const alParar = []; let dedos = 0, tParar = 0;
+  window.NordayBaja = () => baja;
+  window.NordayAlParar = (f) => { if (!quieto) alParar.push(f); };
+  const parada = (ms) => { clearTimeout(tParar); tParar = setTimeout(() => { if (!dedos && !enMarcha()) alParar.forEach((f) => f()); }, ms); };
+  addEventListener('scroll', () => parada(160), { passive: true });
+  addEventListener('touchstart', (e) => { dedos = e.touches.length; clearTimeout(tParar); }, { passive: true });
+  for (const ev of ['touchend', 'touchcancel']) addEventListener(ev, (e) => { dedos = e.touches.length; if (!dedos) parada(160); }, { passive: true });
+  // entre «Contigo» y las apps: o la escena entera, o las apps, según hacia dónde se iba
+  let yAntes = 0, baja = true;
+  addEventListener('scroll', () => { if (scrollY !== yAntes) { baja = scrollY > yAntes; yAntes = scrollY; } }, { passive: true });
+  window.NordayAlParar(() => {
+    const u = uReal(), fin = m.relatoH / m.H;
+    if (u > 3.57 && u < fin - 0.02) scrollTo({ top: Math.round(m.relatoTop + (baja ? fin : PARADAS[3]) * m.H), behavior: 'smooth' });
+  });
+
+  // El dedo: en cuanto se ve que va hacia arriba o hacia abajo, un gesto. Uno por toque.
+  let toque = null;
+  escena.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse' && e.isPrimary) toque = { x: e.clientX, y: e.clientY }; }, { passive: true });
+  addEventListener('pointermove', (e) => {
+    if (!toque || !e.isPrimary || quieto) return;
+    const dx = e.clientX - toque.x, dy = e.clientY - toque.y;
+    if (Math.abs(dy) > 26 && Math.abs(dy) > Math.abs(dx) * 1.2) { toque = null; arrastre = null; gesto(dy < 0 ? 1 : -1); }
+  }, { passive: true });
+  for (const ev of ['pointerup', 'pointercancel']) addEventListener(ev, () => { toque = null; }, { passive: true });
+
+  // La rueda: un gesto por empujón. Lo que sigue llegando por inercia no cuenta
+  const rueda = { t: -1e9, usada: false, suma: 0 };
+  escena.addEventListener('wheel', (e) => {
+    if (e.ctrlKey || quieto) return;
+    const ahora = performance.now(), nueva = ahora - rueda.t > 260;
+    rueda.t = ahora; if (nueva) { rueda.usada = false; rueda.suma = 0; }
+    const abajo = e.deltaY > 0, dentro = uReal() <= PARADAS[3] + 0.01 && uReal() > -0.01;
+    if (enMarcha() || rueda.usada && dentro) { rueda.usada = true; e.preventDefault(); return; }
+    if (!dentro || (hist.i === 3 && abajo) || (hist.i === 0 && !abajo)) { rueda.usada = true; return; }     // la página, como siempre
+    e.preventDefault(); rueda.suma += e.deltaY * (e.deltaMode ? 16 : 1);
+    if (Math.abs(rueda.suma) > 12) { rueda.usada = true; gesto(abajo ? 1 : -1); }
+  }, { passive: false });
+
   // k: el avance de toda la animación (0-1). Hasta KF, la caída (1,9 s); de KF a 1, el huevo se aparta y sale «Día 1».
   const KF = 0.86, U1 = 0.8, U2 = 1.25, DURA = 1900 / KF;
   const caida = { k: 0, objetivo: 0, anima: false, t0: 0, dur: 1, k0: 0, u0: 0, u: null, conScroll: true };
@@ -590,18 +670,12 @@
     return k >= KF ? mezcla(U1, Math.max(U1, caida.u0), enS((k - KF) / (1 - KF))) : mezcla(0, Math.min(U1, caida.u0), enS(k / KF));
   }
   function pasoCaida(ahora, u) {
-    if (!caida.anima) {
-      if (caida.objetivo === 0 && u > 0.03) {
-        if (u < 1.6) lanzaCaida(1, ahora, true);              // ha empezado a bajar: se cae entero, hasta «Día 1»
-        else { caida.objetivo = 1; caida.k = 1; }               // un salto lejos (el menú): ya caído
-      } else if (caida.objetivo === 1 && u < U2 - 0.05) lanzaCaida(0, ahora, u > 0.03);   // sube desde «Día 1»: se deshace entero
-    }
     if (caida.anima) {
       const t = caida.dur > 0 ? clamp((ahora - caida.t0) / caida.dur, 0, 1) : 1;
       caida.k = mezcla(caida.k0, caida.objetivo, t);
       caida.u = caida.conScroll ? uDe(caida.k) : u;                          // por dónde va la historia, sin mover la página
       const lejos = scrollY - m.relatoTop > m.H * 3.3;                        // un tirón muy fuerte la sacaría de la escena
-      if (t >= 1) { caida.anima = false; frena(false); }
+      if (t >= 1) { caida.anima = false; hist.llega = ahora; hist.sujeta = 2; frena(false); }
       if (caida.conScroll && (t >= 1 || lejos)) scrollTo({ top: Math.round(m.relatoTop + uDe(t >= 1 ? caida.k : 1) * m.H), behavior: 'instant' });
     } else caida.u = null;
     return Math.min(1, caida.k / KF);
@@ -612,7 +686,11 @@
     for (const ev of ['wheel', 'touchmove']) (si ? addEventListener : removeEventListener)(ev, quietaDurante, { passive: false });
   }
   addEventListener('keydown', (e) => {
-    if (caida.anima && ['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', ' ', 'Home', 'End'].includes(e.key)) e.preventDefault();
+    if (quieto || e.ctrlKey || e.altKey || e.metaKey) return;
+    if (enMarcha()) { if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', ' ', 'Home', 'End'].includes(e.key)) e.preventDefault(); return; }
+    const u = uReal(), sentido = ['ArrowDown', 'PageDown'].includes(e.key) || e.key === ' ' && !e.shiftKey ? 1 : ['ArrowUp', 'PageUp', ' '].includes(e.key) ? -1 : 0;
+    if (!sentido || u < -0.01 || u > PARADAS[3] + 0.01 || e.target.closest('input, textarea, select') || e.key === ' ' && e.target.closest('button, a')) return;
+    if (sentido > 0 ? hist.i < 3 : hist.i > 0) { e.preventDefault(); gesto(sentido); }
   });
 
   // Las secciones de abajo aparecen al llegar
@@ -630,7 +708,7 @@
     const E = 8, borr = document.createElement('canvas'), b = borr.getContext('2d');
     borr.width = Math.ceil(m.W / E); borr.height = Math.ceil(m.H / E);
     b.filter = `blur(${(estilo === 'neotokyo' ? 10 : 16) / E}px)`;
-    b.drawImage(fondoLienzo, 0, 0, borr.width, borr.height);
+    if (fondoCapas) fondoCapas.copia(b, borr.width, borr.height); else b.drawImage(fondoLienzo, 0, 0, borr.width, borr.height);
     pasos.forEach((el) => {
       const w = el.offsetWidth, h = el.offsetHeight, x = el.offsetLeft, y = el.offsetTop - (m.movil ? 0 : h / 2);
       const c = document.createElement('canvas'); c.width = Math.max(2, Math.round(w / E)); c.height = Math.max(2, Math.round(h / E));
@@ -645,14 +723,14 @@
   const caras = [];                                 // las caras del móvil y del huevo, pedidas antes de que hagan falta
   let prepara_ = false, antes = t0, vel = quieto ? 0 : VEL, listo = false;
   const cur = { x: -100, y: -100 };
-  let fondoAntes = {};
+  let fondoAntes = {}, fondoDe = '', fondoCapas = null;
   const calidad = window.NordayCalidad;
   let dormida = false;
   function bucle(ahora) {
     if (calidad.toca(ahora)) paso(ahora);
     if (!dormida) requestAnimationFrame(bucle);
   }
-  addEventListener('scroll', () => { if (dormida && !quieto && m.relatoTop - scrollY + m.relatoH > 0) { dormida = false; requestAnimationFrame(bucle); } }, { passive: true });
+  addEventListener('scroll', () => { if (dormida && !quieto && m.relatoTop - scrollY + m.relatoH > 0) { dormida = false; escena.classList.remove('dormida'); requestAnimationFrame(bucle); } }, { passive: true });
   // quita de la vista lo que el panel de pruebas apaga
   function apagado(k, el) { const si = !!calidad.sin[k]; if (si || el.hidden) el.hidden = si; return si; }
   function paso(ahora) {
@@ -666,10 +744,12 @@
       relatoVisto = seVe;
       if (!seVe) [nori, adultoR, eclosionR].forEach((r) => corre(r, false));   // al volver, los despierta paso()
     }
-    if (!seVe) { dormida = true; return; }            // ya no se ve: el bucle para hasta que se vuelva a subir
+    if (!seVe) { dormida = true; escena.classList.add('dormida'); return; }            // ya no se ve: el bucle para hasta que se vuelva a subir
     let u = Math.max(0, -arriba / m.H);
-    const c = quieto ? (u < 0.4 ? 0 : 1) : pasoCaida(ahora, u);      // la caída: una animación entera, nunca a medias
+    if (!quieto && !caida.anima) u = paradaDe(ahora);                 // la historia, de escena en escena
+    const c = quieto ? (u < 0.4 ? 0 : 1) : pasoCaida(ahora, u);       // la caída: una animación entera, nunca a medias
     if (caida.u !== null) u = caida.u;
+    const uh = momento(u, ahora);                                     // lo que pasa dentro de la escena
     calidad.cayendo = caida.anima;
     const neo = estilo === 'neotokyo';
     const fuera = quieto ? c : salida(c / 0.3);                              // lo de arriba se va
@@ -768,7 +848,7 @@
       est(p.el, 'zIndex', p.prof > 0 || p === activa_ ? 5 : 2);
       est(p.el, 'opacity', opa);
       p.el.classList.toggle('sin-nombre', m.movil && p.prof < 0.55 && p !== activa_);
-      est(p.el, 'filter', p.prof < 0 && p !== activa_ && !calidad.ligera ? `blur(${(-p.prof * 1.6).toFixed(2)}px)` : 'none');
+      est(p.el, 'filter', p.prof < 0 && p !== activa_ && !calidad.ligera && !tactil ? `blur(${(-p.prof * 1.6).toFixed(2)}px)` : 'none');
     });
     est(navApps, 'visibility', fuera >= 1 ? 'hidden' : '');
     if (activa_) {
@@ -808,7 +888,7 @@
       faseAntes = faseAhora;
     }
     // la eclosión y Nori adulto se preparan al llegar a «Día 1», en ratos libres: ni durante la caída ni al ir a verlos
-    if (u > 1.1 && !caida.anima && !prepara_) { prepara_ = true; enUnRato(() => { ['huevo-exultante', 'cria-sonriente', 'adulto-sonriente'].forEach((n) => { const i = new Image(); i.src = `img/nori-${n}.webp`; caras.push(i); }); cargaEclosion(); setTimeout(() => enUnRato(cargaAdulto), 700); }); }
+    if (u > 1.1 && !enMarcha() && !prepara_) { prepara_ = true; enUnRato(() => { ['huevo-exultante', 'cria-sonriente', 'adulto-sonriente'].forEach((n) => { const i = new Image(); i.src = `img/nori-${n}.webp`; caras.push(i); }); cargaEclosion(); setTimeout(() => enUnRato(cargaAdulto), 700); }); }
     const pop = quieto ? 1 : conRebote((ahora - popT) / 600);
     let caraX = m.cx + sx * 10, caraY = m.cy - m.nh * 0.62;
 
@@ -850,12 +930,13 @@
     let verHuevo = 0;
     if ((faseAhora === 'cae' || faseAhora === 'huevo') && sale > 0) {
       const e = quieto ? 1 : salida(sale);
-      const quiere = u > 1.05 ? 'exultante' : 'sonriente';
+      const quiere = uh > 1.05 ? 'exultante' : 'sonriente';
       if (huevo.dataset.cara !== quiere) { huevo.dataset.cara = quiere; huevoImg.src = `img/nori-huevo-${quiere}.webp`; }
       let gira = 0;
       if (!quieto) {
-        if (u > 1.05) gira += Math.sin(ahora / 170) * 4;                                    // contento, se balancea
-        if (u > 1.5) gira += Math.sin(ahora / 38) * 7 * clamp((u - 1.5) / 0.3, 0, 1);       // y antes de abrirse, tiembla
+        if (uh > 1.05) gira += Math.sin(ahora / 170) * 4;                                   // contento, se balancea
+        const abre_ = hist.anima && hist.i === 2 ? clamp((u - 1.3) / 0.4, 0, 1) : uh > 1.6 && ahora % 2600 < 700 ? 0.5 * Math.sin(Math.PI * (ahora % 2600) / 700) : 0;
+        if (abre_) gira += Math.sin(ahora / 38) * 7 * abre_;                                 // se mueve por dentro; y antes de abrirse, tiembla
       }
       const brinco = mezcla(0.35, 1, faseAntes === 'huevo' ? pop : 1) * (1 + 0.13 * Math.sin(Math.PI * clamp(1 - (ahora - latidoT) / 380, 0, 1)));   // + el latido al marcar
       if (neo) {                                                                 // sube por el agujero del suelo
@@ -902,8 +983,9 @@
       est(sombra, 'opacity', vis);
     } else est(sombra, 'opacity', '');
 
-    // el agujero (en Rive): en Neotokyo+, con fallos mientras se abre, se cierra o cae Nori
+    // el agujero: en Neotokyo+, con fallos mientras se abre, se cierra o cae Nori
     const fallo = neo ? (((abre > 0.02 && abre < 0.98) || (cierra > 0.02 && cierra < 0.98)) ? 1 : (cae > 0 && cae < 1 ? 0.45 : 0)) : 0;
+    caido = c;
     ponAgujero(abierto, fallo, destello, m.cx, neo ? m.cy : centroEsfera, neo);
 
     // el móvil: la app hace lo que cuenta el texto (marcar, la experiencia, el ritmo)
@@ -913,7 +995,7 @@
       est(movil, 'transform', `translate3d(${(mov.x + sx * 6).toFixed(1)}px, ${(mov.y + (1 - kEtapa) * 50 + sy * 4).toFixed(1)}px, 0) rotate(${(-3 + sx * 2).toFixed(2)}deg)`);
       est(movil, 'opacity', kEtapa);
       est(movil, 'visibility', kEtapa > 0.01 ? 'visible' : 'hidden');
-      ponMovil(u, ahora, P);
+      ponMovil(uh, ahora, P);
     } else est(movil, 'visibility', 'hidden');
 
     // la barra de progreso: Día 1 · Semanas · Contigo
@@ -945,17 +1027,17 @@
       est(s.el, 'opacity', salida((t - 600) / 1500));
     });
 
-    // el fondo de la identidad (cielo, ciudad o burbujas), en su lienzo. Lo que se mueve solo es muy lento (parpadeos de 3 a 7 s): con 30 veces por segundo se ve igual y el móvil
-    // descansa. Si la escena sigue al dedo, se está encendiendo o pasa la estrella fugaz, a todos los fotogramas.
-    if (window.NordayFondos && !apagado('fondo', fondoLienzo)) {
-      const introFondo = quieto ? 1 : salida((ahora - estiloDesde - 200) / 2600), t = quieto ? 0 : ahora / 1000;
-      const f = fondoAntes, igual = f.sx === sx && f.sy === sy && f.estilo === estilo && f.W === m.W && f.H === m.H && f.d === m.d && introFondo === 1 && f.intro === 1;
-      if (quieto || !igual || ahora - f.cuando > (calidad.ligera ? 95 : 30) || window.NordayFondos.deprisa(t, estilo)) {
-        fondoAntes = { sx, sy, estilo, W: m.W, H: m.H, d: m.d, intro: introFondo, cuando: ahora };
+    // el fondo de la identidad: capas quietas que se montan una vez y solo siguen al dedo (js/fondos.js)
+    if (window.NordayFondos && !apagado('fondo', fondo)) {
+      const quien = [estilo, m.W, m.H, m.d].join();
+      if (fondoDe !== quien) { fondoDe = quien; fondoCapas = window.NordayFondos.monta(fondo, estilo, m.W, m.H, m.d); fondoAntes = {}; tamano(fondoLienzo, fondoCapas ? 1 : m.W * m.d, fondoCapas ? 1 : m.H * m.d); }
+      if (fondoCapas) {
+        if (fondoAntes.sx !== sx || fondoAntes.sy !== sy) { fondoAntes = { sx, sy }; fondoCapas.mueve(sx, sy); }
+      } else {
         fondoCtx.setTransform(m.d, 0, 0, m.d, 0, 0);
-        window.NordayFondos.dibuja(fondoCtx, m.W, m.H, t, estilo, sx, sy, introFondo);
-        if (introFondo === 1 && !caida.anima) ponVidrio();
+        window.NordayFondos.dibuja(fondoCtx, m.W, m.H, quieto ? 0 : ahora / 1000, estilo, sx, sy, quieto ? 1 : salida((ahora - estiloDesde - 200) / 2600));
       }
+      if (!enMarcha() && ahora - estiloDesde > 1200) ponVidrio();
     }
 
     // el cursor: un aro que sigue al ratón con un poco de retraso

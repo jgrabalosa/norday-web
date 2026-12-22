@@ -46,7 +46,9 @@ a{color:inherit}
 h1{font-family:"Patrick Hand SC","Patrick Hand",system-ui,sans-serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
 
 /* La escena: la primera pantalla entera */
-.escena{position:relative;height:100svh;min-height:660px;overflow:hidden;touch-action:pan-y;isolation:isolate}
+.escena{position:relative;height:100svh;min-height:660px;overflow:hidden;touch-action:pinch-zoom;isolation:isolate}   /* el dedo pasa de escena en escena (js/danza.js, gesto) */
+.escena:not(.cayendo){touch-action:pinch-zoom;touch-action:pan-up pinch-zoom}   /* arriba del todo, tirar hacia abajo sigue recargando la página */
+@media (prefers-reduced-motion:reduce){.escena,.escena:not(.cayendo){touch-action:auto}}
 .cielo{position:absolute;inset:0;z-index:-3;
   background:radial-gradient(55% 45% at var(--lx) var(--ly),color-mix(in srgb,var(--bg) 60%,#fff) 0%,transparent 70%),
              radial-gradient(90% 70% at 50% 115%,var(--bg2) 0%,transparent 65%),var(--bg)}
