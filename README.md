@@ -75,9 +75,16 @@ Nada de eso se publica.
 
 Las reglas (CSP, solo español, Nori, textos) están en `CLAUDE.md`.
 
-## Ponerla en `prueba.norday.app`
+## Publicarla en `norday.app`
 
-La misma web, servida por Caddy como irá en `norday.app` (compresión, CSP, rutas sin `.html` y `404.html` con su código), pero
-fuera de los buscadores y sin contar visitas. En el VPS, como `root`, con el nombre ya creado en Cloudflare (nube gris):
-`bash tools/servir/poner-prueba.sh <commit>`. Se para y lo deja todo como estaba si algo no cuadra; se puede repetir para actualizarla.
-El bloque de Caddy, en `tools/servir/prueba.caddy`.
+La sirve Caddy desde el VPS (compresión, CSP, rutas sin `.html` y `404.html` con su código). Con los cambios ya en `main`, en el VPS y como `root`:
+
+```bash
+rm -rf /root/norday-web
+git clone --depth 1 https://github.com/jgrabalosa/norday-web.git /root/norday-web
+bash /root/norday-web/tools/servir/publicar.sh <commit>
+```
+
+La primera vez cambia también el bloque de Caddy (`tools/servir/norday.app.caddy`); después, solo los ficheros. Comprueba las páginas y
+que los enlaces cortos (`/web`, `/qr`, `/ig`…) siguen llevando al mismo sitio, en Android y en iPhone; si algo falla, lo deja todo como estaba.
+`bash /root/norday-web/tools/servir/publicar.sh --volver` devuelve la web de antes.

@@ -3,11 +3,11 @@
 La web de Norday: la casa de las apps de Norday (Norday Habits, Norday Focus
 y, más adelante, Norday Conocimiento), con Nori como protagonista. Es HTML, CSS y
 JavaScript **estáticos, sin compilar y sin framework** (Astro, descartado).
-La servirá **Caddy directamente** desde el VPS, fuera del backend.
+La sirve **Caddy directamente** desde el VPS, fuera del backend.
 
-**Estado:** la portada nueva («la danza») en la raíz, **sin publicar**. La web
-que hay hoy en `norday.app` es la landing antigua, que vive en el backend
-(`habitos-app`) y **no se toca**. Esta se publica cuando Quim lo decida.
+**Estado:** en `norday.app` desde el 23-dic-2026, servida desde `/var/www/norday-web` con
+`tools/servir/publicar.sh` (cómo, en el `README.md`). Publicar es cosa de Quim. La landing
+antigua sigue dentro del backend (`habitos-app`), pero ya no se enseña.
 
 ## Qué hay en el repo
 
@@ -18,7 +18,7 @@ que hay hoy en `norday.app` es la landing antigua, que vive en el backend
 | `css/` y `js/` | `danza`, `identidades`, `relato` y `secciones`; `fondos.js`, Nori de cría (`nori-titere.js`), la red de seguridad (`calidad.js`), el panel de `?prueba` (`prueba.js`) y las escenas de Rive en base64 (`*-riv.js`) | Sí |
 | `fonts/` | Las letras de los dos estilos, propias | Sí |
 | `rive.js`, `rive.wasm`, `nori-riv.js` | El motor de Rive y Nori adulto (en base64); se cargan después de abrir | Sí |
-| `tools/` | Servirla en `prueba.norday.app` (`servir/`), comprobar la CSP, medir la fluidez (`medir.mjs`), juntar la portada en un fichero y las piezas de Nori de cría | No |
+| `tools/` | Publicarla (`servir/`), comprobar la CSP, medir la fluidez (`medir.mjs`), juntar la portada en un fichero y las piezas de Nori de cría | No |
 | `img/`, `media/` | Imágenes (`media/`, el vídeo del borrador, sin usar) | Sí |
 | `prototipos/danza/` | El prototipo de la portada y `scripts/`, que generan sus escenas de Rive (rive-mcp-server). Archivo | No |
 | `prototipos/borrador-v1/` | Las páginas del borrador v1 (`habits`, `apps`, `ideas`, `focus`, `prensa` y la portada de antes). Base para las páginas de cada app; sus rutas ya no funcionan | No |
@@ -48,7 +48,7 @@ primero:** mirar también a 360 px de ancho.
 ## Reglas que no se rompen
 
 - **Solo español.** `lang="es"` en todas las páginas.
-- **CSP estricta** (la pondrá Caddy): `script-src 'self'` y `style-src` sin
+- **CSP estricta** (la pone Caddy): `script-src 'self'` y `style-src` sin
   `'unsafe-inline'`.
   - **Nada de JavaScript en línea:** todo `<script>` lleva `src`. La única
     excepción es el JSON-LD (`<script type="application/ld+json">`), que es un
