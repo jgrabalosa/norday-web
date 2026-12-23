@@ -1,0 +1,142 @@
+/* Las identidades de la app, traídas a la web: cada una cambia la letra, la forma,
+   el fondo y el ritmo, no solo el color (como IdentidadPaleta en el core).
+   Profundidad: Space Grotesk y Manrope, cristal, cielo estrellado.
+   Neotokyo+: Chakra Petch e IBM Plex Sans, esquina cortada con filo de neón, ciudad.
+   Dulce: Quicksand y Caveat, píldora, trazo a lápiz, burbujas y garabatos. */
+@font-face{font-family:"Space Grotesk";font-weight:700;font-display:swap;src:url(fonts/space-grotesk-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:Manrope;font-weight:500;font-display:swap;src:url(fonts/manrope-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:Manrope;font-weight:700;font-display:swap;src:url(fonts/manrope-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Chakra Petch";font-weight:600;font-display:swap;src:url(fonts/chakra-petch-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"IBM Plex Sans";font-weight:400;font-display:swap;src:url(fonts/ibm-plex-sans-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"IBM Plex Sans";font-weight:500;font-display:swap;src:url(fonts/ibm-plex-sans-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:Caveat;font-weight:500;font-display:swap;src:url(fonts/caveat-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:Caveat;font-weight:700;font-display:swap;src:url(fonts/caveat-latin-700-normal.woff2) format("woff2")}
+
+body>svg[width="0"]{position:absolute}
+.fondo-lienzo{position:absolute;inset:0;width:100%;height:100%;z-index:-3;pointer-events:none}
+.cielo,.nube{display:none}
+
+/* ================= Profundidad ================= */
+:root[data-estilo=profundidad] body{font-family:Manrope,system-ui,sans-serif}
+:root[data-estilo=profundidad] h1,:root[data-estilo=profundidad] .marca,:root[data-estilo=profundidad] .planeta .nombre,:root[data-estilo=profundidad] .ficha b{font-family:"Space Grotesk",system-ui,sans-serif;font-weight:700;letter-spacing:-.02em}
+:root[data-estilo=profundidad] .titulo h1{font-size:clamp(32px,4.4vw,58px)}
+:root[data-estilo=profundidad] .titulo h1 mark{transform:none;border-radius:18px;padding:0 .3em;
+  background:linear-gradient(180deg,rgba(43,64,104,.85),rgba(30,46,76,.65));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35),0 0 0 1px rgba(255,255,255,.07)}
+:root[data-estilo=profundidad] .titulo h1 .m2{color:#27C76F}
+:root[data-estilo=profundidad] .esfera{
+  background:radial-gradient(circle at var(--sx,38%) var(--sy,28%),#4A66A0 0%,#1E2E4C 45%,#0B1424 100%);
+  box-shadow:inset -34px -44px 90px rgba(0,0,0,.55),inset 12px 16px 34px rgba(120,160,255,.22),0 0 0 1px rgba(255,255,255,.06),0 0 60px rgba(39,199,111,.12)}
+:root[data-estilo=profundidad] .planeta .bola{box-shadow:0 0 0 1px rgba(255,255,255,.22),0 2px 4px rgba(0,0,0,.4),0 18px 44px rgba(0,0,0,.55),0 0 32px rgba(39,199,111,.18)}
+:root[data-estilo=profundidad] .planeta .nombre{font-size:14px;padding:5px 14px;border-radius:18px;
+  background:linear-gradient(180deg,rgba(43,64,104,.9),rgba(30,46,76,.8));box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 6px 18px rgba(0,0,0,.4)}
+:root[data-estilo=profundidad] .nota{font-family:Manrope,sans-serif;font-weight:700;font-size:12px;letter-spacing:.14em;text-transform:uppercase;line-height:1.5}
+:root[data-estilo=profundidad] .nota path{stroke-width:1.2;stroke-dasharray:3 4}
+:root[data-estilo=profundidad] .ficha{border-radius:24px;background:linear-gradient(180deg,rgba(43,64,104,.92),rgba(30,46,76,.88));border:1px solid rgba(255,255,255,.1);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 2px 6px rgba(0,0,0,.35),0 24px 60px rgba(0,0,0,.5)}
+:root[data-estilo=profundidad] .anillo.delante .linea{stroke-width:1.8}
+
+/* ================= Neotokyo+ ================= */
+:root[data-estilo=neotokyo] body{font-family:"IBM Plex Sans",system-ui,sans-serif}
+:root[data-estilo=neotokyo] h1,:root[data-estilo=neotokyo] .marca,:root[data-estilo=neotokyo] .menu a,:root[data-estilo=neotokyo] .planeta .nombre,:root[data-estilo=neotokyo] .ficha b,:root[data-estilo=neotokyo] .nota{
+  font-family:"Chakra Petch",system-ui,sans-serif;font-weight:600;text-transform:uppercase;letter-spacing:.08em}
+:root[data-estilo=neotokyo] .titulo h1{font-size:clamp(22px,3vw,42px);line-height:1.2;max-width:1040px}
+:root[data-estilo=neotokyo] .titulo h1 mark{transform:none;border-radius:0;padding:.05em .35em;
+  clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);
+  background:rgba(255,46,136,.16);box-shadow:inset 0 0 0 1.2px #FF2E88;color:#F5EEFF}
+:root[data-estilo=neotokyo] .titulo h1 .m2{background:rgba(0,229,255,.12);box-shadow:inset 0 0 0 1.2px #00E5FF}
+:root[data-estilo=neotokyo] .esfera{
+  background:repeating-linear-gradient(0deg,rgba(0,229,255,.07) 0 1px,transparent 1px 5px),
+             radial-gradient(circle at var(--sx,38%) var(--sy,28%),#4A2276 0%,#1C0F33 50%,#090614 100%);
+  box-shadow:inset -30px -40px 80px rgba(0,0,0,.6),inset 0 0 0 1.5px rgba(255,46,136,.55),0 0 40px rgba(255,46,136,.25),0 0 90px rgba(0,229,255,.12)}
+:root[data-estilo=neotokyo] .planeta .bola{border-radius:0;padding:2px;background:#FF2E88;box-shadow:none;
+  clip-path:polygon(22% 0,78% 0,100% 22%,100% 78%,78% 100%,22% 100%,0 78%,0 22%);filter:drop-shadow(0 0 10px rgba(255,46,136,.5))}
+:root[data-estilo=neotokyo] .planeta .bola img{clip-path:polygon(22% 0,78% 0,100% 22%,100% 78%,78% 100%,22% 100%,0 78%,0 22%);transform:none}
+:root[data-estilo=neotokyo] .planeta .bola::after{display:none}
+:root[data-estilo=neotokyo] .planeta.activo .bola{background:#00E5FF;filter:drop-shadow(0 0 16px rgba(0,229,255,.7))}
+:root[data-estilo=neotokyo] .planeta .nombre{font-size:12px;padding:4px 12px;border-radius:0;background:#110B21;box-shadow:inset 0 0 0 1.2px #FF2E88;
+  clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+:root[data-estilo=neotokyo] .nota{font-size:13px;line-height:1.5}
+:root[data-estilo=neotokyo] .nota path{stroke-width:1.2}
+:root[data-estilo=neotokyo] .ficha{border-radius:0;background:rgba(17,11,33,.92);border:0;box-shadow:inset 0 0 0 1.2px #FF2E88,0 0 40px rgba(255,46,136,.25);
+  clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px)}
+:root[data-estilo=neotokyo] .ficha b{font-size:18px}
+:root[data-estilo=neotokyo] .anillo.atras .linea{stroke-dasharray:6 8}
+:root[data-estilo=neotokyo] .pie button{border-radius:0;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+
+/* ================= Dulce ================= */
+:root[data-estilo=dulce] body{font-family:Quicksand,system-ui,sans-serif}
+:root[data-estilo=dulce] h1,:root[data-estilo=dulce] .marca{font-family:Quicksand,system-ui,sans-serif;font-weight:700;letter-spacing:-.01em}
+:root[data-estilo=dulce] .titulo h1{font-size:clamp(30px,4.2vw,56px)}
+:root[data-estilo=dulce] .titulo h1 mark{font-family:Caveat,cursive;font-weight:700;font-size:1.25em;line-height:.9;padding:0 .2em;border-radius:6px;
+  background:repeating-linear-gradient(-45deg,rgba(255,111,165,.42) 0 3px,transparent 3px 7px)}
+:root[data-estilo=dulce] .titulo h1 .m2{background:repeating-linear-gradient(-45deg,rgba(232,106,88,.35) 0 3px,transparent 3px 7px)}
+:root[data-estilo=dulce] .esfera{
+  background:radial-gradient(circle at var(--sx,38%) var(--sy,28%),#FFF8FB 0%,#FFE0EC 50%,#FFB9D3 100%);box-shadow:0 0 60px rgba(255,111,165,.35)}
+:root[data-estilo=dulce] .esfera::before{content:"";position:absolute;inset:-3px;border-radius:50%;border:2.4px solid #E53F80;filter:url(#lapiz);opacity:.85}
+:root[data-estilo=dulce] .esfera::after{content:"";position:absolute;inset:0;border-radius:50%;
+  background:repeating-linear-gradient(-45deg,rgba(229,63,128,.16) 0 2px,transparent 2px 9px);
+  -webkit-mask:radial-gradient(circle at 30% 25%,transparent 45%,#000 85%);mask:radial-gradient(circle at 30% 25%,transparent 45%,#000 85%)}
+:root[data-estilo=dulce] .anillo .linea{filter:url(#lapiz);stroke:#E53F80}
+:root[data-estilo=dulce] .anillo .brillo{display:none}
+:root[data-estilo=dulce] .anillo.delante .linea{stroke-width:2.6}
+:root[data-estilo=dulce] .planeta .bola{overflow:visible;box-shadow:0 14px 30px rgba(229,63,128,.28)}
+:root[data-estilo=dulce] .planeta .bola img{border-radius:50%}
+:root[data-estilo=dulce] .planeta .bola::after{background:none;inset:-6px;border:2.6px solid #E53F80;filter:url(#lapiz)}
+:root[data-estilo=dulce] .planeta .nombre{font-family:Caveat,cursive;font-weight:700;font-size:24px;line-height:1.1;background:#FFF4D6;color:#4A2E3D;border-radius:4px;padding:2px 12px;transform:rotate(-2.5deg);
+  box-shadow:0 2px 0 rgba(74,46,61,.08),0 8px 16px rgba(229,63,128,.18)}
+:root[data-estilo=dulce] .nota{font-family:Caveat,cursive;font-weight:700;font-size:28px;line-height:.95}
+:root[data-estilo=dulce] .nota path{filter:url(#lapiz);stroke-width:2.2}
+:root[data-estilo=dulce] .ficha{border-radius:20px;background:#FFF4D6;border:0;box-shadow:0 18px 40px rgba(229,63,128,.25);transform:rotate(-1deg)}
+:root[data-estilo=dulce] .ficha b{font-family:Quicksand,sans-serif;font-weight:700;font-size:20px}
+:root[data-estilo=dulce] .ficha span,:root[data-estilo=dulce] .pista{font-family:Caveat,cursive;font-size:21px;line-height:1.15}
+:root[data-estilo=dulce] .pie button{border-radius:999px}
+@media (max-width:640px){
+  :root[data-estilo=dulce] .planeta .nombre{font-size:20px}
+}
+
+/* «NORDAY» de fondo, con la letra de cada identidad */
+:root[data-estilo=profundidad] .palabra{font-family:"Space Grotesk",sans-serif;font-weight:700;letter-spacing:-.04em}
+:root[data-estilo=neotokyo] .palabra{font-family:"Chakra Petch",sans-serif;font-weight:600;letter-spacing:.04em;color:transparent;-webkit-text-stroke:1.5px rgba(255,46,136,.28)}
+:root[data-estilo=dulce] .palabra{font-family:Caveat,cursive;font-weight:700}
+
+/* El botón, en cada identidad */
+:root[data-estilo=profundidad] .boton{border-radius:18px;background:linear-gradient(180deg,#34D67C,#1FA85C);color:#04210F;font-family:Manrope,sans-serif;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 2px 4px rgba(0,0,0,.4),0 12px 30px rgba(39,199,111,.35)}
+:root[data-estilo=neotokyo] .boton{border-radius:0;background:#FF2E88;color:#12000A;font-family:"Chakra Petch",sans-serif;text-transform:uppercase;letter-spacing:.08em;
+  clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);box-shadow:none}
+:root[data-estilo=dulce] .boton{background:#FF6FA5;color:#3A1F2E;font-family:Quicksand,sans-serif;box-shadow:0 10px 24px rgba(229,63,128,.3)}
+:root[data-estilo=neotokyo] .bajar{border-radius:0}
+
+/* ===== Profundidad, un paso más: un orbe de cristal con luz de borde ===== */
+:root[data-estilo=profundidad] .esfera::before{content:"";position:absolute;inset:0;border-radius:50%;
+  background:radial-gradient(circle at 30% 22%,rgba(255,255,255,.28),transparent 22%),radial-gradient(circle at 78% 85%,rgba(39,199,111,.25),transparent 40%)}
+:root[data-estilo=profundidad] .esfera::after{content:"";position:absolute;inset:-1px;border-radius:50%;
+  background:conic-gradient(from 200deg,rgba(39,199,111,.7),rgba(120,160,255,.15) 25%,transparent 45%,rgba(39,199,111,.0) 70%,rgba(39,199,111,.7));
+  -webkit-mask:radial-gradient(closest-side,transparent 96%,#000 97%);mask:radial-gradient(closest-side,transparent 96%,#000 97%)}
+:root[data-estilo=profundidad] .planeta .bola::before{content:"";position:absolute;inset:0;z-index:1;border-radius:50%;
+  background:conic-gradient(from 220deg,rgba(39,199,111,.9),transparent 30%,transparent 70%,rgba(39,199,111,.9));
+  -webkit-mask:radial-gradient(closest-side,transparent 92%,#000 94%);mask:radial-gradient(closest-side,transparent 92%,#000 94%)}
+
+/* ===== Dulce, un paso más: lápices de colores, cinta washi y subrayado a lápiz ===== */
+:root[data-estilo=dulce] .esfera{
+  background:radial-gradient(circle at 35% 30%,#FFF8FB 0%,rgba(255,224,236,.95) 40%,rgba(255,185,211,.9) 70%,rgba(255,159,194,.75) 100%),
+             radial-gradient(circle at 70% 75%,rgba(242,193,78,.35),transparent 45%)}
+:root[data-estilo=dulce] .planeta .nombre{position:relative}
+:root[data-estilo=dulce] .planeta .nombre::before{content:"";position:absolute;left:50%;top:-9px;width:44px;height:15px;margin-left:-22px;transform:rotate(4deg);
+  background:repeating-linear-gradient(90deg,rgba(255,111,165,.55) 0 5px,rgba(255,255,255,.55) 5px 10px);opacity:.85}
+:root[data-estilo=dulce] .ficha::before{content:"";position:absolute;left:50%;top:-10px;width:70px;height:18px;margin-left:-35px;transform:rotate(-3deg);
+  background:repeating-linear-gradient(90deg,rgba(242,193,78,.6) 0 6px,rgba(255,255,255,.6) 6px 12px)}
+
+/* La luz que recorre el anillo: solo en Neotokyo+ */
+.anillo .luz{display:none;fill:none}
+:root[data-estilo=neotokyo] .anillo.delante .luz{display:block;stroke:#00E5FF;stroke-width:3;stroke-linecap:round;stroke-dasharray:28 520;filter:drop-shadow(0 0 6px #00E5FF);animation:luzAnillo 4s linear infinite}
+@keyframes luzAnillo{to{stroke-dashoffset:-548}}
+/* El neón de las marcas parpadea de vez en cuando */
+:root[data-estilo=neotokyo] .escena.lista .titulo h1 .m1{animation:marcar .8s .35s cubic-bezier(.2,.8,.2,1) both,neon 7s 2s infinite}
+@keyframes neon{0%,93%,100%{opacity:1}94%{opacity:.35}95%{opacity:1}96.5%{opacity:.5}97.5%{opacity:1}}
+@media (prefers-reduced-motion:reduce){:root[data-estilo=neotokyo] .anillo.delante .luz{animation:none}}
+
+/* Dulce: la sombra de Nori, sombreada a rayas como en un dibujo */
+:root[data-estilo=dulce] .sombra{background:repeating-linear-gradient(-30deg,rgba(126,58,103,.28) 0 1.5px,transparent 1.5px 6px);
+  -webkit-mask:radial-gradient(closest-side,#000 55%,transparent);mask:radial-gradient(closest-side,#000 55%,transparent)}

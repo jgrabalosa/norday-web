@@ -1,185 +1,298 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-estilo="profundidad">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Norday · Hábitos con Nori</title>
-<meta name="description" content="Norday hace apps tranquilas para tus hábitos, tu concentración y tus ideas, con Nori, una mascota que crece contigo. Norday Habits, gratis en Google Play.">
-<meta name="theme-color" content="#FFFCF5">
+<meta name="description" content="App de hábitos gratis para Android, sin anuncios. Marca lo que has hecho hoy y ya está: sin rachas que se rompen y sin culpa. Nori crece contigo.">
+<meta name="theme-color" content="#070D19">
 <link rel="icon" href="img/icono-192.png">
-<link rel="stylesheet" href="css/sitio.css">
-<script src="js/identidad.js"></script>
+<link rel="apple-touch-icon" href="img/icono-180.png">
+<link rel="canonical" href="https://norday.app/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Norday">
+<meta property="og:locale" content="es_ES">
+<meta property="og:title" content="Norday · Hábitos con Nori">
+<meta property="og:description" content="Marca lo que has hecho hoy y ya está: sin rachas que se rompen y sin culpa. Nori crece contigo.">
+<meta property="og:image" content="https://norday.app/img/og/portada.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Nori, la mascota de Norday, con las apps girando a su alrededor">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:url" content="https://norday.app/">
+<link rel="stylesheet" href="css/danza.css">
+<link rel="stylesheet" href="css/identidades.css">
+<link rel="stylesheet" href="css/relato.css">
+<link rel="stylesheet" href="css/secciones.css">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
- {"@type":"Organization","@id":"https://norday.app/#norday","name":"Norday","url":"https://norday.app/","logo":"https://norday.app/img/simbolo.png","email":"hola@norday.app","founder":{"@type":"Person","name":"Joaquim Grabalosa","alternateName":"Quim"},"sameAs":["https://www.instagram.com/nordayapp/","https://www.threads.com/@nordayapp","https://www.tiktok.com/@nordayapp","https://www.youtube.com/@nordayapp","https://www.pinterest.com/nordayapp00/","https://www.linkedin.com/in/labibliotecadequim/","https://x.com/Norday_app"]},
+ {"@type":"Organization","@id":"https://norday.app/#norday","name":"Norday","url":"https://norday.app/","logo":"https://norday.app/img/icono.png","email":"hola@norday.app","founder":{"@type":"Person","name":"Joaquim Grabalosa","alternateName":"Quim"},"sameAs":["https://www.instagram.com/nordayapp/","https://www.threads.com/@nordayapp","https://www.tiktok.com/@nordayapp","https://www.youtube.com/@nordayapp","https://www.pinterest.com/nordayapp00/","https://www.linkedin.com/in/labibliotecadequim/","https://x.com/Norday_app"]},
  {"@type":"MobileApplication","name":"Norday Habits","operatingSystem":"Android","applicationCategory":"HealthApplication","inLanguage":["es","en","pt"],"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"installUrl":"https://play.google.com/store/apps/details?id=com.norday.habitos","publisher":{"@id":"https://norday.app/#norday"}}
 ]}
 </script>
 </head>
 <body>
-<header class="cab">
-  <a class="marca" href="index.html"><img src="img/simbolo.png" alt="">Norday</a>
-  <button class="abre" type="button" aria-expanded="false" aria-controls="menu">Menú</button>
-  <ul class="menu" id="menu">
-    <li><a href="habits.html">Norday Habits</a></li>
-    <li><a href="focus.html">Norday Focus</a></li>
-    <li><a href="apps.html">Lo que viene</a></li>
-    <li><a href="ideas.html">Ideas</a></li>
-    <li><a href="prensa.html">Prensa</a></li>
-    <li class="ident-li"><div class="ident-sel" role="group" aria-label="Cómo se ve la web">
-      <button type="button" data-pon="" aria-pressed="true" aria-label="La de la web"></button>
-      <button type="button" data-pon="profundidad" aria-pressed="false" aria-label="Profundidad"></button>
-      <button type="button" data-pon="neotokyo" aria-pressed="false" aria-label="Neotokyo+"></button>
-      <button type="button" data-pon="dulce" aria-pressed="false" aria-label="Dulce"></button>
-    </div></li>
-  </ul>
-  <a class="btn" href="https://norday.app/web">Descargar</a>
-</header>
-
 <main>
-  <section class="crece" aria-label="Nori crece contigo">
-    <div class="escenario">
-      <div class="lienzo" id="lienzo" aria-hidden="true">
-        <div class="fase huevo nori vivo ve" data-fase="0"><img src="img/nori-huevo-sonriente.webp" alt=""></div>
-        <div class="fase cria nori vivo" data-fase="2"><img src="img/nori-cria-sonriente.webp" alt=""></div>
-        <div class="fase adulto nori vivo" data-fase="3"><img src="img/nori-adulto-sonriente.webp" alt=""></div>
-        <canvas id="rive" width="660" height="880"></canvas>
-        <span class="suelo"></span>
-        <i class="chispa"></i><i class="chispa"></i>
-        <i class="chispa"></i><i class="chispa"></i>
-        <i class="chispa"></i><i class="chispa"></i>
-      </div>
+ <div class="relato" id="relato">
+  <section class="escena" id="escena" aria-labelledby="t-escena">
+    <div class="cielo" aria-hidden="true"></div>
+    <canvas class="fondo-lienzo" id="fondoLienzo" aria-hidden="true"></canvas>
+    <div id="fondo" aria-hidden="true"></div>
+    <header class="arriba">
+      <a class="marca" href="index.html">Norday</a>
+      <nav class="menu" aria-label="Principal">
+        <a href="#familia">Apps</a>
+        <a href="/ideas">Ideas</a>
+        <a href="#quien">Quién la hace</a>
+      </nav>
+    </header>
+
+    <div class="titulo">
+      <h1 id="t-escena">Hábitos sin presión, <mark class="m1">con ideas de libros</mark> <mark class="m2">y con Nori.</mark></h1>
     </div>
 
-    <div class="pasos">
-      <div class="paso" data-paso="0">
-        <h1>Hábitos sin presión, <span class="verde">con ideas de libros.</span></h1>
-        <p>Norday hace apps tranquilas para llevar tus hábitos. Sin rachas que se rompen y sin culpa. Y con Nori, una mascota que crece contigo.</p>
-        <div class="acciones">
-          <a class="insignia" href="https://norday.app/web"><img src="img/insignia-play-es.svg" alt="Disponible en Google Play"></a>
-          <a class="enlace" href="habits.html">Conoce Norday Habits</a>
-        </div>
-        <p class="pista"><span>↓</span> Baja despacio: Nori está a punto de nacer.</p>
+    <div class="escenario" id="escenario">
+      <div class="palabra" id="palabra" aria-hidden="true">NORDAY</div>
+      <div class="halo" id="halo" aria-hidden="true"></div>
+      <div class="esfera" id="esfera" aria-hidden="true"><i class="corte"><i class="luz" id="luzEsfera"></i></i><i class="borde"></i></div>
+      <svg class="anillo atras" id="anilloAtras" aria-hidden="true"><path class="brillo"/><path class="linea"/></svg>
+      <div class="agujero atras" id="agujeroAtras" aria-hidden="true"></div>
+      <div class="sombra" id="sombra" aria-hidden="true"></div>
+      <canvas class="estela" id="estela" aria-hidden="true"></canvas>
+      <div class="nori" id="nori">
+        <canvas id="lienzo" width="560" height="720" role="img" aria-label="Nori, la mascota de Norday, te mira"></canvas>
       </div>
-      <div class="paso" data-paso="1">
+      <div class="criatura huevo" id="huevo" aria-hidden="true"><img src="img/nori-huevo-sonriente.webp" alt=""></div>
+      <canvas class="criatura eclosion" id="eclosion" aria-hidden="true"></canvas>
+      <div class="criatura adulto" id="adulto" aria-hidden="true"><img src="img/nori-adulto-sonriente.webp" alt=""><canvas id="lienzoAdulto" width="660" height="880"></canvas></div>
+      <svg class="anillo delante" id="anilloDelante" aria-hidden="true"><path class="brillo"/><path class="linea"/></svg>
+      <svg class="anillo delante" id="anilloLuz" aria-hidden="true"><path class="luz"/></svg>
+      <div class="agujero delante" id="agujeroDelante" aria-hidden="true"></div>
+      <div class="agujero-luz" id="agujeroLuz" aria-hidden="true"></div>
+      <div class="chispas" id="chispas" aria-hidden="true"></div>
+      <nav id="apps" aria-label="Las apps de Norday"></nav>
+      <p class="nota nota-nori" id="notaNori" aria-hidden="true"><svg viewBox="0 0 56 40"><path d="M54 6 C40 2 22 8 10 30 M10 30 L8 18 M10 30 L21 25"/></svg>Este es Nori.<br>Te está mirando.</p>
+      <p class="nota nota-apps" id="notaApps" aria-hidden="true"><svg viewBox="0 0 50 44"><path d="M4 42 C8 26 22 10 44 4 M44 4 L32 3 M44 4 L39 15"/></svg>Toca una app<br>para conocerla</p>
+      <div class="ficha" id="ficha" aria-hidden="true"><b></b><small></small><span></span></div>
+    </div>
+
+    <div class="pie">
+      <div>
+        <a class="boton" href="https://norday.app/web">Descargar Norday Habits</a>
+        <span class="pista" id="pista">En Google Play</span>
+        <button id="giro" type="button" hidden>Mover con el móvil</button>
+      </div>
+      <div class="estilos" role="group" aria-label="Estilo de la página">
+        <span>Estilo</span>
+        <button type="button" class="e-profundidad" data-estilo="profundidad" aria-pressed="true" aria-label="Profundidad"><i></i></button>
+        <button type="button" class="e-neotokyo" data-estilo="neotokyo" aria-pressed="false" aria-label="Neotokyo+"><i></i></button>
+      </div>
+    </div>
+    <ol class="progreso" id="progreso" aria-hidden="true">
+      <li>Día 1</li><li>Semanas</li><li>Contigo</li>
+      <span class="hilo"><i id="hilo"></i></span>
+    </ol>
+    <div class="movil" id="movil" aria-hidden="true">
+      <div class="pantalla">
+        <div class="m-cab"><img id="mNori" src="img/nori-huevo-sonriente.webp" alt=""><span><b>Hoy</b><small id="mNivel">Nivel 1</small></span></div>
+        <div class="m-xp"><span>Experiencia</span><i><b id="mXp"></b></i></div>
+        <ul class="m-lista">
+          <li id="mH0"><b></b>Leer 10 páginas</li>
+          <li id="mH1"><b></b>Beber un vaso de agua</li>
+          <li id="mH2"><b></b>Caminar 10 minutos</li>
+        </ul>
+        <div class="m-ritmo"><span>Tu ritmo</span><i><b id="mRitmo"></b></i></div>
+        <p class="m-aviso" id="mAviso">Marca lo que has hecho hoy</p>
+      </div>
+    </div>
+    <div class="pasos" id="pasos">
+      <article class="paso" data-paso="1">
         <p class="fase-txt">Día 1</p>
         <h2>Al principio, Nori es un huevo.</h2>
         <p>Cada hábito que marcas le da experiencia. Se marca con un toque y, si te equivocas, con otro se deshace.</p>
-      </div>
-      <div class="paso" data-paso="2">
+      </article>
+      <article class="paso" data-paso="2">
         <p class="fase-txt">Unas semanas después</p>
         <h2>Y un día sale del cascarón.</h2>
         <p>Si un día no llegas, no se rompe nada. Tu ritmo baja poco a poco y Nori te espera.</p>
-      </div>
-      <div class="paso" data-paso="3">
+      </article>
+      <article class="paso" data-paso="3">
         <p class="fase-txt">Contigo</p>
         <h2>Crece contigo.</h2>
         <p>Mueve el ratón o el dedo: te está mirando. Si lo dejas tranquilo un rato, se queda dormido.</p>
-        <div class="acciones"><a class="btn" href="habits.html">Ver cómo funciona</a></div>
-      </div>
+        <a class="boton" href="/habits">Ver cómo funciona</a>
+      </article>
     </div>
+    <a class="bajar" href="#familia" id="bajar" aria-label="Bajar"><span></span></a>
+    <div class="grano" aria-hidden="true"></div>
   </section>
+  </div>
 
-  <section class="band noche" aria-labelledby="t-apps">
+  <section class="banda" id="familia" aria-labelledby="t-apps">
     <div class="cont">
-      <div class="cabeza">
-        <h2 id="t-apps">Una familia de apps, con el mismo Nori.</h2>
+      <div class="cabeza aparece">
+        <h2 id="t-apps" class="ilumina">Una familia de apps, con el mismo Nori.</h2>
         <p>Cada app de Norday hace una sola cosa, y la hace sin prisas. Nori te acompaña en todas.</p>
       </div>
-      <div class="rejilla">
-        <article class="tarjeta">
-          <div class="nori vivo"><img src="img/nori-cria-exultante.webp" alt="Nori cría, contento"></div>
-          <span class="etq">En Google Play</span>
-          <h3>Norday Habits</h3>
-          <p>Marca lo que has hecho hoy y ya está. Constancia, no perfección.</p>
-          <a class="enlace" href="habits.html">Conócela</a>
+      <div class="bento">
+        <article class="celda c-habits aparece" id="app-habits">
+          <div class="c-texto">
+            <span class="etq">En Google Play</span>
+            <h3>Norday Habits</h3>
+            <p>Marca lo que has hecho hoy y ya está. Constancia, no perfección.</p>
+            <a class="enlace" href="/habits">Conocer Norday Habits</a>
+          </div>
+          <div class="demo" role="group" aria-label="Pruébalo: marca tus hábitos de hoy">
+            <div class="demo-cab"><img id="demoNori" src="img/nori-cria-sonriente.webp" alt=""><span class="demo-xp"><i id="demoXp"></i></span></div>
+            <ul class="demo-lista">
+              <li><button type="button" aria-pressed="false"><b></b>Leer 10 páginas</button></li>
+              <li><button type="button" aria-pressed="false"><b></b>Beber un vaso de agua</button></li>
+              <li><button type="button" aria-pressed="false"><b></b>Caminar 10 minutos</button></li>
+            </ul>
+            <p class="demo-pista" id="demoPista" aria-live="polite">Tócalos para marcarlos</p>
+          </div>
         </article>
-        <article class="tarjeta">
-          <div class="nori vivo huevo"><img src="img/nori-huevo-dormido.webp" alt="Nori huevo, dormido"></div>
-          <span class="etq luego">En camino</span>
+        <article class="celda c-focus aparece" id="app-focus">
+          <div class="reloj" aria-hidden="true">
+            <svg viewBox="0 0 120 120"><circle class="aro-fondo" cx="60" cy="60" r="52"/><circle class="aro" id="relojAro" cx="60" cy="60" r="52"/></svg>
+            <img src="img/nori-huevo-dormido.webp" alt="">
+            <span id="relojTxt">25:00</span>
+          </div>
+          <span class="etq luego">Muy pronto</span>
           <h3>Norday Focus</h3>
           <p>Para concentrarte sin pelearte con el móvil. Todavía está en el huevo.</p>
-          <a class="enlace" href="focus.html">Conócela</a>
+          <a class="enlace" href="/focus">Conocer Norday Focus</a>
         </article>
-        <article class="tarjeta">
-          <div class="nori vivo huevo"><img src="img/nori-huevo-sonriente.webp" alt="Nori huevo, sonriente"></div>
+        <article class="celda c-ideas aparece" id="app-ideas">
+          <div class="libro" aria-hidden="true"><span class="tapa"></span><i></i><i></i><i></i><i></i><span class="contra"></span></div>
           <span class="etq luego">Más adelante</span>
-          <h3>Norday Ideas</h3>
-          <p>Las ideas de los libros, de una en una y fáciles de llevar a tu día.</p>
-          <a class="enlace" href="apps.html#ideas-app">Saber más</a>
+          <h3>Norday Conocimiento</h3>
+          <p>Lecturas de unos minutos, con preguntas que vuelven días después para que no se te olviden.</p>
+          <a class="enlace" href="/conocimiento">Conocer Norday Conocimiento</a>
         </article>
       </div>
     </div>
   </section>
 
-  <section class="band" aria-labelledby="t-por">
+  <section class="banda" id="constancia" aria-labelledby="t-por">
     <div class="cont dos">
-      <div>
-        <h2 id="t-por">Constancia, <span class="verde">no perfección.</span></h2>
+      <div class="aparece">
+        <h2 id="t-por" class="ilumina">Constancia, <mark>no perfección.</mark></h2>
         <p>Casi todas las apps de hábitos castigan el día que fallas: la racha a cero, el rojo, el aviso. Norday parte de lo que cuentan los libros sobre hábitos: lo que se queda es lo que repites, no lo que haces perfecto.</p>
         <p>Por eso aquí no hay rachas que se rompan. Si te vas unos días, Nori se pone triste; cuando vuelves, se alegra. Nada más.</p>
       </div>
-      <div class="antes-despues">
-        <figure><div class="nori vivo"><img src="img/nori-cria-triste.webp" alt="Nori triste"></div><figcaption>Si te vas unos días</figcaption></figure>
-        <span class="flecha" aria-hidden="true">→</span>
-        <figure><div class="nori vivo"><img src="img/nori-cria-exultante.webp" alt="Nori contento"></div><figcaption>Cuando vuelves</figcaption></figure>
+      <div class="compara aparece" role="group" aria-label="Dos semanas, día a día: una racha frente a tu ritmo en Norday">
+        <div class="cp-nori"><img id="cpNori" src="img/nori-cria-sonriente.webp" alt="Nori"><span id="cpDice">Día 1</span></div>
+        <div class="cp-fila cp-otras">
+          <span class="rotulo">Otras apps · racha</span>
+          <b class="cp-num" id="cpRacha">1</b>
+          <span class="cp-dias" id="cpDiasA"></span>
+        </div>
+        <div class="cp-fila cp-norday">
+          <span class="rotulo">Norday · tu ritmo</span>
+          <span class="cp-barra"><i id="cpRitmo"></i></span>
+          <span class="cp-dias" id="cpDiasB"></span>
+        </div>
+        <label class="cp-desliza">
+          <span>Día <b id="cpDia">1</b> de 14</span>
+          <input type="range" id="cpRango" min="1" max="14" value="1">
+        </label>
       </div>
     </div>
   </section>
 
-  <section class="band papel2" aria-labelledby="t-ideas">
-    <div class="cont">
-      <div class="cabeza">
-        <h2 id="t-ideas">Ideas de libros, cada semana.</h2>
+  <section class="galeria-fija" id="ideas" aria-labelledby="t-ideas">
+    <div class="gf-pin">
+      <div class="marquesina" aria-hidden="true"><span id="marquesina">Ideas de libros · cada semana · Ideas de libros · cada semana · Ideas de libros · cada semana ·</span></div>
+      <div class="gf-cabeza">
+        <h2 id="t-ideas" class="ilumina">Ideas de libros, cada semana.</h2>
         <p>Nori lee libros de hábitos y lo cuenta fácil en las redes: un carrusel, una infografía, una lámina y una historieta.</p>
       </div>
-      <div class="galeria">
-        <figure class="pieza"><img src="img/idea-arrancar.webp" alt="Carrusel: cómo arrancar lo que evitas en 3 pasos" loading="lazy"><figcaption><b>Cómo arrancar lo que evitas</b>Cinco minutos y permiso para parar.</figcaption></figure>
-        <figure class="pieza"><img src="img/idea-quien.webp" alt="Infografía: funciona más empezar por quién quieres ser" loading="lazy"><figcaption><b>Empieza por quién quieres ser</b>De «Hábitos atómicos», de James Clear.</figcaption></figure>
-        <figure class="pieza"><img src="img/idea-capitulo.webp" alt="Historieta: Nori dormido con un libro, «Iba a leer un capítulo más»" loading="lazy"><figcaption><b>«Iba a leer un capítulo más.»</b>La historieta de los sábados.</figcaption></figure>
-        <figure class="pieza"><img src="img/idea-rindes.webp" alt="Carrusel: ¿por qué te rindes al primer suspenso?" loading="lazy"><figcaption><b>¿Por qué te rindes al primer suspenso?</b>Lo que propone Carol Dweck.</figcaption></figure>
+      <div class="gf-pista" id="gfPista" role="group" aria-labelledby="t-ideas">
+        <figure class="pieza"><img src="img/idea-arrancar.webp" alt="Carrusel: cómo arrancar lo que evitas en 3 pasos" loading="lazy" width="720" height="900"><figcaption><b>Cómo arrancar lo que evitas</b>Cinco minutos y permiso para parar.</figcaption></figure>
+        <figure class="pieza"><img src="img/idea-quien.webp" alt="Infografía: funciona más empezar por quién quieres ser" loading="lazy" width="720" height="900"><figcaption><b>Empieza por quién quieres ser</b>De «Hábitos atómicos», de James Clear.</figcaption></figure>
+        <figure class="pieza"><img src="img/idea-capitulo.webp" alt="Historieta: Nori dormido con un libro, «Iba a leer un capítulo más»" loading="lazy" width="720" height="900"><figcaption><b>«Iba a leer un capítulo más.»</b>La historieta de los sábados.</figcaption></figure>
+        <figure class="pieza"><img src="img/idea-rindes.webp" alt="Carrusel: ¿por qué te rindes al primer suspenso?" loading="lazy" width="720" height="900"><figcaption><b>¿Por qué te rindes al primer suspenso?</b>Lo que propone Carol Dweck.</figcaption></figure>
+        <a class="pieza mas-ideas" href="/ideas"><span>Ver todas las ideas</span></a>
       </div>
-      <p class="mas"><a class="enlace" href="ideas.html">Ver todas las ideas</a></p>
     </div>
   </section>
 
-  <section class="band" aria-labelledby="t-quim">
+  <section class="banda" id="quien" aria-labelledby="t-quim">
     <div class="cont quim">
-      <div class="nori vivo"><img src="img/nori-adulto-sonriente.webp" alt="Nori adulto"></div>
-      <div>
-        <h2 id="t-quim">La hace una persona, no una empresa.</h2>
-        <p>Soy Quim. Hice Norday Habits después de dejar cuatro apps de hábitos que me recordaban cada racha rota. Quería una que me acompañara sin reñirme. Cuento cómo la construyo en LinkedIn y leo todos los correos.</p>
+      <div class="q-nori aparece"><img src="img/nori-adulto-sonriente.webp" alt="Nori adulto"><canvas id="quienRive" width="660" height="880" aria-hidden="true"></canvas></div>
+      <div class="aparece">
+        <h2 id="t-quim" class="ilumina">La hace una persona, no una empresa.</h2>
+        <p class="q-cita">Soy Quim. Hice Norday Habits después de dejar cuatro apps de hábitos que me recordaban cada racha rota. Quería una que me acompañara sin reñirme. Cuento cómo la construyo en LinkedIn y leo todos los correos.</p>
+        <svg class="firma" id="firma" viewBox="94 -682 1535 819" role="img" aria-label="Firma: Quim"><path d="M235 86Q220 83 198.0 70.0Q176 57 157.5 40.0Q139 23 132 9Q107 -42 104.5 -99.5Q102 -157 119 -239Q124 -256 132.5 -285.0Q141 -314 151.0 -343.0Q161 -372 169.0 -392.0Q177 -412 179 -412Q182 -415 182 -429Q182 -434 190.5 -450.5Q199 -467 212.5 -488.0Q226 -509 240.5 -528.5Q255 -548 268 -559Q288 -585 313.5 -610.5Q339 -636 364 -649Q370 -653 385.5 -658.0Q401 -663 418.5 -667.0Q436 -671 447 -672Q497 -675 529.5 -656.5Q562 -638 581 -599Q601 -577 603.0 -553.5Q605 -530 609 -501Q609 -474 603.5 -437.5Q598 -401 589.0 -365.5Q580 -330 569.0 -306.5Q558 -283 548 -283Q548 -283 545.0 -282.5Q542 -282 542 -277Q544 -270 538.0 -245.5Q532 -221 517 -192Q485 -102 437.5 -37.5Q390 27 337.5 59.5Q285 92 235 86ZM441 126Q425 127 404.0 119.0Q383 111 379 98Q372 92 372.0 86.5Q372 81 370 79Q366 77 359.0 68.5Q352 60 349 49Q342 35 328.5 8.5Q315 -18 300.0 -46.5Q285 -75 273.5 -96.5Q262 -118 260 -121Q252 -129 262 -141Q267 -153 283.0 -163.5Q299 -174 318 -169Q341 -169 360 -121Q361 -116 369.0 -97.0Q377 -78 387.0 -59.5Q397 -41 403 -36Q408 -25 414.0 -11.0Q420 3 427 12Q430 23 440.0 36.0Q450 49 454 63Q477 99 472.0 113.0Q467 127 441 126ZM250 0Q292 -6 328.5 -44.5Q365 -83 398.0 -149.0Q431 -215 461 -300Q470 -325 483.5 -355.0Q497 -385 508.0 -421.5Q519 -458 519 -499Q525 -543 515.0 -559.5Q505 -576 481 -587Q449 -599 414.0 -584.0Q379 -569 345.5 -527.5Q312 -486 283 -416Q242 -329 220.5 -264.5Q199 -200 194.0 -150.0Q189 -100 199 -55Q201 -24 213.0 -8.5Q225 7 250 0Z M788.6400000000001 -2Q778.6400000000001 -12 772.6400000000001 -29.5Q766.6400000000001 -47 760.6400000000001 -70Q758.6400000000001 -78 759.1400000000001 -88.0Q759.6400000000001 -98 758.6400000000001 -104Q755.6400000000001 -97 749.1400000000001 -86.0Q742.6400000000001 -75 736.6400000000001 -70Q732.6400000000001 -66 718.6400000000001 -54.5Q704.6400000000001 -43 690.6400000000001 -36Q657.6400000000001 -15 632.1400000000001 -16.5Q606.6400000000001 -18 587.6400000000001 -42Q571.6400000000001 -55 561.6400000000001 -75.0Q551.6400000000001 -95 557.6400000000001 -123Q559.6400000000001 -158 567.6400000000001 -191.5Q575.6400000000001 -225 600.6400000000001 -281Q621.6400000000001 -322 632.6400000000001 -345.0Q643.6400000000001 -368 646.6400000000001 -372Q661.6400000000001 -377 683.6400000000001 -371.5Q705.6400000000001 -366 707.6400000000001 -352Q713.6400000000001 -342 707.6400000000001 -314.5Q701.6400000000001 -287 683.6400000000001 -252Q669.6400000000001 -218 657.1400000000001 -186.0Q644.6400000000001 -154 642.1400000000001 -132.0Q639.6400000000001 -110 653.6400000000001 -105Q662.6400000000001 -100 680.1400000000001 -106.0Q697.6400000000001 -112 721.6400000000001 -142.0Q745.6400000000001 -172 772.6400000000001 -237Q780.6400000000001 -257 784.6400000000001 -272.5Q788.6400000000001 -288 789.6400000000001 -307Q787.6400000000001 -319 796.1400000000001 -332.0Q804.6400000000001 -345 816.6400000000001 -352Q820.6400000000001 -357 827.6400000000001 -361.5Q834.6400000000001 -366 836.6400000000001 -361L852.6400000000001 -362Q856.6400000000001 -363 861.6400000000001 -354.0Q866.6400000000001 -345 871.6400000000001 -341Q882.6400000000001 -332 881.6400000000001 -302.0Q880.6400000000001 -272 857.6400000000001 -218Q838.6400000000001 -177 832.1400000000001 -156.0Q825.6400000000001 -135 824.6400000000001 -115Q824.6400000000001 -97 827.6400000000001 -84.5Q830.6400000000001 -72 845.6400000000001 -59Q856.6400000000001 -52 858.1400000000001 -35.5Q859.6400000000001 -19 858.6400000000001 -7Q856.6400000000001 2 843.1400000000001 5.5Q829.6400000000001 9 814.1400000000001 7.0Q798.6400000000001 5 788.6400000000001 -2Z M896.0400000000001 -17Q888.0400000000001 -25 884.5400000000001 -41.0Q881.0400000000001 -57 882.0400000000001 -72.5Q883.0400000000001 -88 887.0400000000001 -96Q887.0400000000001 -104 889.5400000000001 -108.5Q892.0400000000001 -113 891.0400000000001 -117Q890.0400000000001 -121 893.0400000000001 -131.0Q896.0400000000001 -141 899.0400000000001 -150Q906.0400000000001 -166 915.0400000000001 -191.5Q924.0400000000001 -217 933.0400000000001 -243.5Q942.0400000000001 -270 948.0400000000001 -289.5Q954.0400000000001 -309 955.0400000000001 -313Q955.0400000000001 -325 971.0400000000001 -326Q983.0400000000001 -330 1000.0400000000001 -316.0Q1017.0400000000001 -302 1027.04 -286Q1035.04 -278 1033.04 -265.0Q1031.04 -252 1020.0400000000001 -228Q1016.0400000000001 -220 1010.5400000000001 -201.5Q1005.0400000000001 -183 1003.0400000000001 -171Q999.0400000000001 -163 993.5400000000001 -148.5Q988.0400000000001 -134 984.0400000000001 -121Q982.0400000000001 -116 980.0400000000001 -102.5Q978.0400000000001 -89 975.0400000000001 -75.0Q972.0400000000001 -61 967.0400000000001 -53Q958.0400000000001 -12 935.5400000000001 -5.0Q913.0400000000001 2 896.0400000000001 -17ZM1004.0400000000001 -418Q993.0400000000001 -426 987.5400000000001 -437.5Q982.0400000000001 -449 981.5400000000001 -458.0Q981.0400000000001 -467 983.0400000000001 -469Q993.0400000000001 -480 1000.5400000000001 -498.0Q1008.0400000000001 -516 1017.0400000000001 -531Q1019.0400000000001 -534 1022.54 -539.5Q1026.04 -545 1030.04 -546Q1042.04 -554 1063.54 -545.0Q1085.04 -536 1095.04 -520Q1104.04 -501 1100.54 -481.0Q1097.04 -461 1079.04 -439Q1064.04 -419 1041.04 -413.5Q1018.0400000000001 -408 1004.0400000000001 -418Z M1539.3600000000001 -24Q1532.3600000000001 -26 1517.3600000000001 -37.0Q1502.3600000000001 -48 1490.8600000000001 -70.0Q1479.3600000000001 -92 1480.3600000000001 -127Q1481.3600000000001 -157 1484.8600000000001 -169.5Q1488.3600000000001 -182 1481.3600000000001 -183Q1476.3600000000001 -184 1461.3600000000001 -174.0Q1446.3600000000001 -164 1422.3600000000001 -142.0Q1398.3600000000001 -120 1364.3600000000001 -84Q1352.3600000000001 -74 1337.8600000000001 -59.5Q1323.3600000000001 -45 1308.8600000000001 -38.0Q1294.3600000000001 -31 1283.3600000000001 -41L1273.3600000000001 -50Q1266.3600000000001 -56 1261.3600000000001 -66.0Q1256.3600000000001 -76 1258.3600000000001 -83L1286.3600000000001 -161Q1298.3600000000001 -187 1302.8600000000001 -199.0Q1307.3600000000001 -211 1306.8600000000001 -214.0Q1306.3600000000001 -217 1301.3600000000001 -216Q1295.3600000000001 -215 1284.3600000000001 -205.5Q1273.3600000000001 -196 1269.3600000000001 -190Q1265.3600000000001 -190 1258.8600000000001 -182.0Q1252.3600000000001 -174 1246.3600000000001 -168Q1240.3600000000001 -162 1225.3600000000001 -145.5Q1210.3600000000001 -129 1193.3600000000001 -111Q1180.3600000000001 -99 1163.3600000000001 -79.0Q1146.3600000000001 -59 1133.3600000000001 -43.0Q1120.3600000000001 -27 1117.3600000000001 -27Q1099.3600000000001 -28 1084.8600000000001 -39.0Q1070.3600000000001 -50 1065.3600000000001 -66Q1059.3600000000001 -77 1064.3600000000001 -106.5Q1069.3600000000001 -136 1083.3600000000001 -201Q1087.3600000000001 -216 1090.8600000000001 -227.0Q1094.3600000000001 -238 1098.3600000000001 -249.0Q1102.3600000000001 -260 1107.8600000000001 -274.0Q1113.3600000000001 -288 1122.3600000000001 -308Q1127.3600000000001 -322 1126.3600000000001 -334.5Q1125.3600000000001 -347 1124.3600000000001 -355Q1124.3600000000001 -370 1133.8600000000001 -379.0Q1143.3600000000001 -388 1155.3600000000001 -391.5Q1167.3600000000001 -395 1174.3600000000001 -393Q1202.3600000000001 -390 1212.3600000000001 -373.0Q1222.3600000000001 -356 1223.3600000000001 -340Q1224.3600000000001 -325 1219.3600000000001 -313.0Q1214.3600000000001 -301 1211.3600000000001 -293L1200.3600000000001 -266Q1190.3600000000001 -243 1185.8600000000001 -232.5Q1181.3600000000001 -222 1180.8600000000001 -218.5Q1180.3600000000001 -215 1180.3600000000001 -212Q1181.3600000000001 -209 1189.3600000000001 -215.0Q1197.3600000000001 -221 1208.8600000000001 -231.5Q1220.3600000000001 -242 1230.3600000000001 -250Q1248.3600000000001 -265 1268.8600000000001 -280.5Q1289.3600000000001 -296 1309.3600000000001 -308.0Q1329.3600000000001 -320 1342.3600000000001 -324Q1359.3600000000001 -321 1373.8600000000001 -307.0Q1388.3600000000001 -293 1392.3600000000001 -283Q1397.3600000000001 -268 1393.8600000000001 -256.0Q1390.3600000000001 -244 1388.3600000000001 -234Q1387.3600000000001 -230 1384.3600000000001 -219.0Q1381.3600000000001 -208 1378.3600000000001 -198.5Q1375.3600000000001 -189 1375.3600000000001 -189Q1375.3600000000001 -189 1381.3600000000001 -195.0Q1387.3600000000001 -201 1397.3600000000001 -209.5Q1407.3600000000001 -218 1417.3600000000001 -225Q1467.3600000000001 -263 1496.8600000000001 -273.5Q1526.3600000000001 -284 1547.3600000000001 -256Q1559.3600000000001 -245 1562.8600000000001 -226.0Q1566.3600000000001 -207 1566.3600000000001 -175Q1567.3600000000001 -162 1568.8600000000001 -146.0Q1570.3600000000001 -130 1572.8600000000001 -118.0Q1575.3600000000001 -106 1577.3600000000001 -103Q1580.3600000000001 -99 1588.3600000000001 -95.5Q1596.3600000000001 -92 1603.3600000000001 -90Q1617.3600000000001 -83 1618.8600000000001 -64.5Q1620.3600000000001 -46 1604.3600000000001 -36Q1589.3600000000001 -27 1572.8600000000001 -25.0Q1556.3600000000001 -23 1539.3600000000001 -24Z"/></svg>
         <div class="acciones">
           <a class="enlace" href="https://www.linkedin.com/in/labibliotecadequim/">Quim en LinkedIn</a>
-          <span class="nota">Escríbeme: hola@norday.app</span>
+          <span class="nota-correo">Escríbeme: <a href="mailto:hola@norday.app">hola@norday.app</a></span>
         </div>
       </div>
     </div>
   </section>
 
-  <section class="band papel2 final" aria-labelledby="t-fin">
-    <div class="nori vivo" data-celebra><img src="img/nori-cria-sonriente.webp" data-alt="img/nori-cria-exultante.webp" alt="Nori"></div>
-    <h2 id="t-fin">Empieza con un hábito pequeño.</h2>
-    <p>Norday Habits es gratis, sin anuncios y sin compras. Para Android.</p>
-    <div class="acciones">
-      <a class="insignia" href="https://norday.app/web" data-celebra-btn><img src="img/insignia-play-es.svg" alt="Disponible en Google Play"></a>
+  <section class="banda final" id="empieza" aria-labelledby="t-fin">
+    <div class="cont">
+      <div class="f-nori"><img src="img/nori-cria-sonriente.webp" alt="Nori"><canvas id="finRive" width="560" height="720" aria-hidden="true"></canvas></div>
+      <h2 id="t-fin" class="ilumina grande">Empieza con un hábito pequeño.</h2>
+      <p>Norday Habits es gratis, sin anuncios y sin compras. Para Android.</p>
+      <a class="insignia" id="insignia" href="https://norday.app/web"><img src="img/insignia-play-es.svg" alt="Disponible en Google Play"></a>
     </div>
   </section>
 </main>
-
-<footer class="pie">
-  <div class="cols">
-    <div><a class="marca" href="index.html"><img src="img/simbolo.png" alt="">Norday</a><p class="lema">Hábitos sin presión, con ideas de libros y con Nori.</p></div>
-    <div><h3>Apps</h3><ul><li><a href="habits.html">Norday Habits</a></li><li><a href="focus.html">Norday Focus</a></li><li><a href="apps.html">Lo que viene</a></li></ul></div>
-    <div><h3>Norday</h3><ul><li><a href="ideas.html">Ideas</a></li><li><a href="prensa.html">Prensa</a></li><li><a href="https://norday.app/privacidad.html">Privacidad</a></li><li><a href="https://norday.app/eliminar-cuenta.html">Borrar cuenta</a></li></ul></div>
-    <div><h3>Síguenos</h3><ul><li><a href="https://www.instagram.com/nordayapp/">Instagram</a></li><li><a href="https://www.threads.com/@nordayapp">Threads</a></li><li><a href="https://www.tiktok.com/@nordayapp">TikTok</a></li><li><a href="https://www.youtube.com/@nordayapp">YouTube</a></li><li><a href="https://www.pinterest.com/nordayapp00/">Pinterest</a></li><li><a href="https://www.linkedin.com/in/labibliotecadequim/">LinkedIn</a></li><li><a href="https://x.com/Norday_app">X</a></li></ul></div>
+<footer class="pie-web" id="pie">
+  <div class="pie-cont">
+    <div class="pie-marca">
+      <a class="marca" href="index.html">Norday</a>
+      <p class="lema">Una familia de apps, con el mismo Nori. Hábitos sin presión, con ideas de libros.</p>
+      <a class="pie-arriba" id="pieArriba" href="#escena">Volver arriba con Nori</a>
+    </div>
+    <div class="pie-orbita" id="pieOrbita">
+      <svg class="p-anillo atras" viewBox="0 0 300 300" aria-hidden="true"><path d="M0 150 A150 42 0 0 1 300 150" transform="rotate(-10 150 150)"/></svg>
+      <div class="p-esfera" aria-hidden="true"></div>
+      <div class="p-nori" id="pieNori"><img src="img/nori-cria-dormido.webp" alt="Nori, dormido"><em aria-hidden="true">z</em><em aria-hidden="true">z</em><em aria-hidden="true">z</em></div>
+      <svg class="p-anillo delante" viewBox="0 0 300 300" aria-hidden="true"><path d="M0 150 A150 42 0 0 0 300 150" transform="rotate(-10 150 150)"/></svg>
+      <a class="p-luna" href="/habits" aria-label="Norday Habits"><img src="img/icono_habits.webp" alt=""></a>
+      <a class="p-luna" href="/focus" aria-label="Norday Focus"><img src="img/icono_focus.webp" alt=""></a>
+      <a class="p-luna" href="/conocimiento" aria-label="Norday Conocimiento"><img src="img/icono_ideas.webp" alt=""></a>
+    </div>
+    <div class="pie-der">
+      <div class="grupo">
+        <h3>Las apps</h3>
+        <ul class="pie-apps">
+          <li><a href="/habits"><img src="img/icono_habits.webp" alt="">Norday Habits<small>En Google Play</small></a></li>
+          <li><a href="/focus"><img src="img/icono_focus.webp" alt="">Norday Focus<small>Muy pronto</small></a></li>
+          <li><a href="/conocimiento"><img src="img/icono_ideas.webp" alt="">Norday Conocimiento<small>Más adelante</small></a></li>
+        </ul>
+      </div>
+      <div class="grupo">
+        <h3>Sigue a Nori</h3>
+        <ul class="redes">
+        <li><a href="https://www.instagram.com/nordayapp/" aria-label="Instagram"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".6" fill="currentColor"/></svg></a></li>
+        <li><a href="https://www.threads.com/@nordayapp" aria-label="Threads"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M16.5 11.2c-.4-3-2.3-4.4-4.6-4.4-3 0-4.9 2.2-4.9 5.3S8.8 17.5 12 17.5c2.6 0 4.4-1.5 4.4-3.7 0-2.3-2.1-3.1-4.2-3.1-1.9 0-3.1 1-3.1 2.2 0 1.3 1.1 2 2.4 2 2.5 0 3.3-2.3 3-5.6"/></svg></a></li>
+        <li><a href="https://www.tiktok.com/@nordayapp" aria-label="TikTok"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4v10.6a3.6 3.6 0 1 1-3.6-3.6"/><path d="M14 4c.4 2.6 2.3 4.3 5 4.4"/></svg></a></li>
+        <li><a href="https://www.youtube.com/@nordayapp" aria-label="YouTube"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10 9.3v5.4l4.6-2.7z" fill="currentColor"/></svg></a></li>
+        <li><a href="https://www.pinterest.com/nordayapp00/" aria-label="Pinterest"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M10.6 8.6c3-.9 5.3.9 4.6 3.5-.5 2-2.6 2.6-3.8 1.5M11.7 10.4 9.6 19.2"/></svg></a></li>
+        <li><a href="https://www.linkedin.com/in/labibliotecadequim/" aria-label="LinkedIn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M8 10.6V16M8 7.9v.01M11.6 16v-5.4M11.6 13c0-1.7 1-2.5 2.2-2.5s2 .8 2 2.4V16"/></svg></a></li>
+        <li><a href="https://x.com/Norday_app" aria-label="X"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 5.5l13 13M18.5 5.5l-13 13"/></svg></a></li>
+        </ul>
+      </div>
+    </div>
   </div>
-  <div class="ultima"><span>Hecha por Joaquim Grabalosa · hola@norday.app</span><span>¡Todo hecho por hoy! Disfruta el resto del día.</span></div>
+  <div class="ultima">
+    <span><a href="/ideas">Ideas de libros</a><a href="#quien">Quién la hace</a><a href="/prensa">Prensa</a><a href="https://api.norday.app/privacidad.html">Privacidad</a><a href="https://api.norday.app/eliminar-cuenta.html">Borrar cuenta</a></span>
+    <span>Hecha por Quim · <a href="mailto:hola@norday.app">hola@norday.app</a> · © 2026</span>
+  </div>
 </footer>
-<script src="js/sitio.js"></script>
-<script src="rive.js"></script>
-<script src="nori-riv.js"></script>
-<script src="js/crece.js"></script>
+<div class="cursor" id="cursor" aria-hidden="true"><span>Abrir</span></div>
+<svg width="0" height="0" aria-hidden="true" focusable="false"><filter id="lapiz" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="3.2"/></filter></svg>
+<script src="js/calidad.js"></script>
+<script src="js/nori-titere.js"></script>
+<script src="js/fondos.js"></script>
+<script src="js/danza.js"></script>
+<script src="js/secciones.js"></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "6208faeec27f4e5695f265957da65de8"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>

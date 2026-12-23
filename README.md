@@ -1,14 +1,14 @@
 # norday-web
 
 La web de Norday (`norday.app`): la casa de las apps de Norday, con Nori.
-HTML, CSS y JavaScript estáticos, sin compilar. La servirá Caddy desde el VPS.
+HTML, CSS y JavaScript estáticos, sin compilar. La sirve Caddy desde el VPS.
 
-**Estado:** borrador v1 (23-nov-2026), sin publicar.
+**Estado:** en `norday.app` desde el 23-dic-2026.
 
 ## Verla en local
 
 ```
-python3 -m http.server 8000
+python3 tools/servir.py 8000
 ```
 
 en la raíz del repo, y abrir `http://localhost:8000/`. Con `file://` no
@@ -24,22 +24,49 @@ en la raíz del repo. Comprueba que las páginas de la raíz no llevan nada en
 línea que la CSP estricta de Caddy bloquearía: atributos `style="…"`, bloques
 `<style>`, `<script>` sin `src` (salvo el JSON-LD), atributos de evento
 (`onclick`…) ni enlaces `javascript:`. Si sale `MAL`, dice la página y la línea;
-el estilo va a una clase de `css/sitio.css` y el código a un `.js`. Las pruebas
+el estilo va a una clase de `css/` y el código a un `.js` de `js/`. Las pruebas
 del propio comprobador: `python3 -m unittest discover -s tools`.
+
+## Que vaya fluida
+
+- `http://localhost:8000/?prueba` abre la portada con un panel: fotogramas por segundo, el peor y los perdidos, por
+  tramos, e interruptores para apagar piezas de una en una. Es lo que hay que mirar en un móvil de verdad.
+- `node tools/medir.mjs` baja la portada con el dedo en un móvil simulado y dice cuánto trabaja en cada tramo (Node 22 y
+  Chrome; mejor con Xvfb y Mesa: sin ellos, sin tarjeta gráfica, Chrome pinta por otro camino y las cifras engañan).
+- `python3 tools/portada_en_un_fichero.py salida.html` junta la portada y el panel en un solo HTML, sin servidor.
+- `node tools/titere/compara.mjs` compara a Nori de cría (`js/nori-titere.js`) con su escena de Rive, píxel a píxel.
+
+Lo que no se hace, porque es lo que daba tirones: `mix-blend-mode` o `backdrop-filter` sobre algo que se mueve; preguntar
+medidas (`offsetHeight`, `getBoundingClientRect`) dentro del bucle; escribir un estilo que no ha cambiado (`est()`);
+mover la página con `scrollTo` en cada fotograma; repintar en cada fotograma un lienzo del tamaño de la pantalla (el fondo de
+estrellas era más de la mitad del trabajo de la gráfica: ahora son capas quietas, `monta()` en `js/fondos.js`); pintar en directo
+con Rive algo casi tan grande como la pantalla (los agujeros son imágenes que se mueven, `tools/agujeros/exporta.mjs`); atar lo
+que se ve a por dónde va el dedo; escuchar siempre `touchmove` sin `passive`; y dar tamaño a un lienzo
+en cada `resize` (en el móvil, la barra de direcciones lo dispara al bajar).
+
+**Nada se queda a medias.** Cada gesto (dedo, rueda o tecla) lleva entero a la escena siguiente de la historia (`PARADAS` y `gesto()`
+en `js/danza.js`); entre «Contigo» y las apps, y en la galería de ideas, la página se posa sola al parar (`NordayAlParar`).
 
 ## Las páginas
 
 | Página | Qué es |
 |---|---|
-| `index.html` | Norday: Nori crece al bajar (huevo → cría → adulto) y, de adulto, te mira (Rive) |
-| `habits.html` | Norday Habits: la demo, cómo funciona, «Pruébalo aquí», las identidades y las preguntas |
-| `apps.html` | Lo que viene: Norday Focus, la app de ideas y el club fundador (el formulario aún no guarda) |
-| `ideas.html` | Las ideas de la semana: carruseles, infografías e historietas, con su texto |
-| `prensa.html` | La frase, los datos, qué la hace distinta y las imágenes |
+| `index.html` | Norday: Nori de cría en el centro con las apps en órbita; al bajar, cae por un agujero, sale del huevo y crece con un móvil que enseña la app; después, la familia de apps, la constancia, las ideas de libros, quién la hace y el pie. Dos estilos, Profundidad y Neotokyo+ |
+
+Las páginas de cada app vendrán después; mientras, cada app de la órbita baja a su tarjeta (`#app-habits`, `#app-focus`, `#app-ideas`).
+
+| Carpeta | Qué hay |
+|---|---|
+| `css/`, `js/` | Los estilos y el comportamiento de la portada |
+| `fonts/` | Las letras, propias (Google Fonts, licencia OFL, de Fontsource): no se carga nada de Google |
+| `rive.js`, `rive.wasm` | El motor de Rive (se carga después de abrir); `js/eclosion-riv.js` y `nori-riv.js`, las escenas en base64. Nori de cría no usa Rive: `js/nori-titere.js` y `img/nori-piezas/` |
+| `img/`, `media/` | Imágenes (y el vídeo del borrador, sin usar ahora) |
 
 ## Qué no es la web
 
-- `scripts-rive/`: cómo se hizo la escena de Rive de Nori.
+- `scripts-rive/`: cómo se hizo la escena de Rive de Nori adulto.
+- `prototipos/danza/`: el prototipo de la portada, con los scripts que generan sus escenas de Rive.
+- `prototipos/borrador-v1/`: las páginas del borrador v1 (23-nov), de base para las páginas de cada app.
 - `prototipos/nori-te-mira/`: el prototipo del 21-nov.
 
 Nada de eso se publica.
@@ -47,3 +74,17 @@ Nada de eso se publica.
 ## Para quien trabaje en el repo
 
 Las reglas (CSP, solo español, Nori, textos) están en `CLAUDE.md`.
+
+## Publicarla en `norday.app`
+
+La sirve Caddy desde el VPS (compresión, CSP, rutas sin `.html` y `404.html` con su código). Con los cambios ya en `main`, en el VPS y como `root`:
+
+```bash
+rm -rf /root/norday-web
+git clone --depth 1 https://github.com/jgrabalosa/norday-web.git /root/norday-web
+bash /root/norday-web/tools/servir/publicar.sh <commit>
+```
+
+La primera vez cambia también el bloque de Caddy (`tools/servir/norday.app.caddy`); después, solo los ficheros. Comprueba las páginas y
+que los enlaces cortos (`/web`, `/qr`, `/ig`…) siguen llevando al mismo sitio, en Android y en iPhone; si algo falla, lo deja todo como estaba.
+`bash /root/norday-web/tools/servir/publicar.sh --volver` devuelve la web de antes.

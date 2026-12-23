@@ -1,0 +1,102 @@
+# Las cabeceras de la web: Rive necesita 'wasm-unsafe-eval', data: y blob:; Cloudflare cuenta las visitas, sin cookies
+(norday_web_cabeceras) {
+	header X-Content-Type-Options nosniff
+	header Content-Security-Policy "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://static.cloudflareinsights.com; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; media-src 'self'; connect-src 'self' https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+}
+
+norday.app {
+	header * {
+		Strict-Transport-Security "max-age=31536000"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+		-Via
+	}
+
+	log {
+		output file /var/log/caddy/norday-access.log {
+			roll_size 10MiB
+			roll_keep 10
+			roll_keep_for 2160h
+		}
+	}
+
+	@linkedin path /linkedin /linkedin.png
+	# (12-nov-2026) Desde un iPhone, los enlaces de la tienda llevan a /iphone: Norday solo está en Android.
+	@iphone {
+		path /ig /threads /tiktok /pinterest /youtube /x /ig-app /threads-app /descargar /web /qr /invitar
+		header_regexp User-Agent (?i)(iphone|ipad|ipod)
+	}
+	@iphonepag path /iphone
+	route {
+		handle @iphone {
+			root * /var/www/norday-enlaces
+			rewrite * /iphone.html
+			file_server
+		}
+		handle @iphonepag {
+			root * /var/www/norday-enlaces
+			rewrite * /iphone.html
+			file_server
+		}
+		redir /ig https://play.google.com/store/apps/details?id=com.norday.habitos&listing=instagram&referrer=utm_source%3Dinstagram%26utm_medium%3Dorganico%26utm_campaign%3Dperfil%26utm_content%3Dbio 302
+		redir /threads https://play.google.com/store/apps/details?id=com.norday.habitos&listing=threads&referrer=utm_source%3Dthreads%26utm_medium%3Dorganico%26utm_campaign%3Dperfil%26utm_content%3Dbio 302
+		redir /tiktok https://play.google.com/store/apps/details?id=com.norday.habitos&listing=tiktok&referrer=utm_source%3Dtiktok%26utm_medium%3Dorganico%26utm_campaign%3Dperfil%26utm_content%3Dbio 302
+		redir /pinterest https://play.google.com/store/apps/details?id=com.norday.habitos&listing=pinterest&referrer=utm_source%3Dpinterest%26utm_medium%3Dorganico%26utm_campaign%3Dpin 302
+		redir /youtube https://play.google.com/store/apps/details?id=com.norday.habitos&listing=youtube&referrer=utm_source%3Dyoutube%26utm_medium%3Dorganico%26utm_campaign%3Dperfil%26utm_content%3Dcanal 302
+		redir /x https://play.google.com/store/apps/details?id=com.norday.habitos&referrer=utm_source%3Dx%26utm_medium%3Dorganico%26utm_campaign%3Dperfil%26utm_content%3Dbio 302
+		redir /ig-app https://play.google.com/store/apps/details?id=com.norday.habitos&listing=instagram&referrer=utm_source%3Dinstagram%26utm_medium%3Dorganico%26utm_campaign%3Dapp%26utm_content%3Dhistoria 302
+		redir /threads-app https://play.google.com/store/apps/details?id=com.norday.habitos&listing=threads&referrer=utm_source%3Dthreads%26utm_medium%3Dorganico%26utm_campaign%3Dapp%26utm_content%3Djueves 302
+		redir /descargar https://play.google.com/store/apps/details?id=com.norday.habitos&referrer=utm_source%3Dnorday%26utm_medium%3Denlace%26utm_campaign%3Dperfil 302
+		redir /web https://play.google.com/store/apps/details?id=com.norday.habitos&referrer=utm_source%3Dweb%26utm_medium%3Dorganico%26utm_campaign%3Dlanding%26utm_content%3Dboton 302
+		redir /qr https://play.google.com/store/apps/details?id=com.norday.habitos&referrer=utm_source%3Dweb%26utm_medium%3Dorganico%26utm_campaign%3Dlanding%26utm_content%3Dqr 302
+		redir /invitar https://play.google.com/store/apps/details?id=com.norday.habitos&referrer=utm_source%3Dcompartir%26utm_medium%3Dapp%26utm_campaign%3Dinvitar 302
+		handle @linkedin {
+			root * /var/www/norday-enlaces
+			rewrite /linkedin /linkedin.html
+			file_server
+		}
+		# Los mismos enlaces, escritos con una barra al final
+		@barra path_regexp corto ^/(ig|threads|tiktok|pinterest|youtube|x|ig-app|threads-app|descargar|web|qr|invitar|linkedin|iphone)/$
+		redir @barra /{re.corto.1} 302
+		# Las páginas legales, una sola copia: la dada de alta en Google Play
+		redir /privacidad.html https://api.norday.app/privacidad.html 301
+		redir /eliminar-cuenta.html https://api.norday.app/eliminar-cuenta.html 301
+
+		# La web de Norday (desde el 23-dic-2026): el repo norday-web, servido desde aquí. La API no sale por este dominio.
+		handle {
+			root * /var/www/norday-web
+			encode zstd gzip
+			import norday_web_cabeceras
+
+			# Los nombres no llevan huella: las letras y las imágenes, un día; lo demás se pregunta siempre (304 si no ha cambiado)
+			@quieto path /fonts/* /img/*
+			@vivo not path /fonts/* /img/*
+			header @quieto Cache-Control "public, max-age=86400"
+			header @vivo Cache-Control "no-cache"
+
+			# Las páginas, sin .html y sin barra al final
+			redir /index.html / 301
+			@conhtml path_regexp pag ^/(habits|focus|conocimiento|ideas|prensa)(\.html|/)$
+			redir @conhtml /{re.pag.1} 301
+			# Lo que pedía la web de antes
+			rewrite /favicon.ico /img/icono-192.png
+			rewrite /img/og.jpg /img/og/portada.jpg
+			try_files {path} {path}.html
+			file_server
+		}
+	}
+
+	# Lo que no existe: la página 404, con su código
+	handle_errors {
+		header {
+			Strict-Transport-Security "max-age=31536000"
+			Referrer-Policy "strict-origin-when-cross-origin"
+			Cache-Control "no-cache"
+			-Server
+		}
+		import norday_web_cabeceras
+		root * /var/www/norday-web
+		rewrite * /404.html
+		file_server
+	}
+}

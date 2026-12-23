@@ -1,168 +1,345 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-estilo="profundidad">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Norday Habits · Constancia, no perfección</title>
-<meta name="description" content="App de hábitos gratis para Android, sin anuncios. Marca lo que has hecho hoy y ya está: sin rachas que se rompen y sin culpa. Nori crece contigo.">
-<meta name="theme-color" content="#FFFCF5">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Norday Habits: app de hábitos gratis y sin presión</title>
+<meta name="description" content="App de hábitos para Android con Nori, una mascota que crece contigo. Un mal día no borra lo que llevas. Gratis, sin anuncios ni compras.">
+<link rel="canonical" href="https://norday.app/habits">
+<meta name="theme-color" content="#070D19">
 <link rel="icon" href="img/icono-192.png">
-<link rel="stylesheet" href="css/sitio.css">
-<script src="js/identidad.js"></script>
+<link rel="apple-touch-icon" href="img/icono-180.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Norday">
+<meta property="og:locale" content="es_ES">
+<meta property="og:title" content="Norday Habits: app de hábitos gratis y sin presión">
+<meta property="og:description" content="App de hábitos para Android con Nori, una mascota que crece contigo. Un mal día no borra lo que llevas. Gratis, sin anuncios ni compras.">
+<meta property="og:url" content="https://norday.app/habits">
+<meta property="og:image" content="https://norday.app/img/og/habits.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Un móvil con Norday Habits y Nori al lado">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/space-grotesk-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/manrope-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/paginas.css">
+<script src="js/paginas.js"></script>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@graph":[
- {"@type":"MobileApplication","name":"Norday Habits","operatingSystem":"Android","applicationCategory":"HealthApplication","description":"Marca lo que has hecho hoy y ya está. Sin rachas que se rompen, sin culpa y sin anuncios.","inLanguage":["es","en","pt"],"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"installUrl":"https://play.google.com/store/apps/details?id=com.norday.habitos","author":{"@type":"Person","name":"Joaquim Grabalosa"}},
- {"@type":"FAQPage","mainEntity":[
-  {"@type":"Question","name":"¿Es gratis?","acceptedAnswer":{"@type":"Answer","text":"Sí, y sin anuncios. Las identidades de la tienda se consiguen con los puntos que ganas marcando hábitos, no con dinero."}},
-  {"@type":"Question","name":"¿Y si un día no llego?","acceptedAnswer":{"@type":"Answer","text":"No pasa nada: no hay racha que se rompa. El día se queda vacío, sin rojo, y tu ritmo baja poco a poco hasta tu siguiente paso."}},
-  {"@type":"Question","name":"¿Necesito conexión?","acceptedAnswer":{"@type":"Answer","text":"Sí. Tus hábitos se guardan en tu cuenta y no solo en el móvil, así que si cambias de teléfono entras con tu cuenta y lo tienes todo."}},
-  {"@type":"Question","name":"¿Hay versión para iPhone?","acceptedAnswer":{"@type":"Answer","text":"Todavía no. Por ahora Norday Habits es solo para Android."}},
-  {"@type":"Question","name":"¿En qué idiomas está?","acceptedAnswer":{"@type":"Answer","text":"En español, inglés y portugués."}}]}
-]}
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "SoftwareApplication",
+   "@id": "https://norday.app/habits#app",
+   "name": "Norday Habits",
+   "url": "https://norday.app/habits",
+   "description": "La app de hábitos sin presión, con una mascota que crece contigo y en español. Gratis.",
+   "operatingSystem": "Android",
+   "applicationCategory": "LifestyleApplication",
+   "inLanguage": [
+    "es",
+    "en",
+    "pt"
+   ],
+   "image": "https://norday.app/img/icono.png",
+   "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "EUR"
+   },
+   "installUrl": "https://play.google.com/store/apps/details?id=com.norday.habitos",
+   "publisher": {
+    "@type": "Organization",
+    "@id": "https://norday.app/#norday",
+    "name": "Norday",
+    "url": "https://norday.app/"
+   }
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Norday",
+     "item": "https://norday.app/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Norday Habits",
+     "item": "https://norday.app/habits"
+    }
+   ]
+  },
+  {
+   "@type": "FAQPage",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "¿Es gratis?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Sí. No hay anuncios ni compras. Lo de la tienda se consigue con las monedas que ganas marcando hábitos, nunca con dinero."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "¿Y si un día no llego?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "No pasa nada. No hay racha que se rompa: tu ritmo baja despacio y vuelve a subir en cuanto retomas."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "¿Necesito una cuenta?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Para empezar, no. Si después la guardas con Google o con tu correo, no pierdes a Nori ni tus hábitos al cambiar de móvil."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "¿Funciona sin conexión?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "No del todo: hace falta internet para cargar y marcar tus hábitos."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "¿Hay versión para iPhone?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Todavía no. Por ahora, Norday Habits es solo para Android."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "¿En qué idiomas está?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "En español, inglés y portugués."
+     }
+    }
+   ]
+  }
+ ]
+}
 </script>
 </head>
-<body>
-<header class="cab">
-  <a class="marca" href="index.html"><img src="img/simbolo.png" alt="">Norday</a>
-  <button class="abre" type="button" aria-expanded="false" aria-controls="menu">Menú</button>
-  <ul class="menu" id="menu">
-    <li><a href="habits.html">Norday Habits</a></li>
-    <li><a href="focus.html">Norday Focus</a></li>
-    <li><a href="apps.html">Lo que viene</a></li>
-    <li><a href="ideas.html">Ideas</a></li>
-    <li><a href="prensa.html">Prensa</a></li>
-    <li class="ident-li"><div class="ident-sel" role="group" aria-label="Cómo se ve la web">
-      <button type="button" data-pon="" aria-pressed="true" aria-label="La de la web"></button>
-      <button type="button" data-pon="profundidad" aria-pressed="false" aria-label="Profundidad"></button>
-      <button type="button" data-pon="neotokyo" aria-pressed="false" aria-label="Neotokyo+"></button>
-      <button type="button" data-pon="dulce" aria-pressed="false" aria-label="Dulce"></button>
-    </div></li>
-  </ul>
-  <a class="btn" href="https://norday.app/web">Descargar</a>
-</header>
-<main>
-  <section class="band tinte" aria-labelledby="t-hero">
-    <div class="cont dos">
-      <div>
-        <h1 id="t-hero">Constancia, <span class="verde">no perfección.</span></h1>
-        <p>Marca lo que has hecho hoy y ya está. Sin rachas que se rompen, sin culpa y sin anuncios. Y con Nori, que crece contigo.</p>
-        <div class="acciones">
-          <a class="insignia" href="https://norday.app/web"><img src="img/insignia-play-es.svg" alt="Disponible en Google Play"></a>
-          <div class="qr"><img src="img/qr.svg" alt="Código QR para descargar Norday Habits">Desde el ordenador: escanéalo con el móvil.</div>
-        </div>
-        <ul class="sellos"><li>Gratis</li><li>Sin anuncios ni compras</li><li>Hecha por una persona</li><li>Para Android</li></ul>
-      </div>
-      <div class="movil">
-        <video src="media/demo-ideas.mp4" poster="img/demo-poster.jpg" autoplay muted loop playsinline aria-label="Vídeo: crear un hábito desde una idea y cerrar el día en Norday Habits"></video>
-        <div class="asoma nori vivo" aria-hidden="true"><img src="img/nori-cria-sonriente.webp" alt=""></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="band" aria-labelledby="t-como">
-    <div class="cont">
-      <div class="cabeza"><h2 id="t-como">Así funciona.</h2><p>Tres cosas, y ninguna te pide más de lo que tienes hoy.</p></div>
-      <div class="rejilla">
-        <div class="paso-app"><span class="num">1</span><h3>Marca lo que has hecho</h3><p>Un toque y listo; otro toque lo deshace. Si no sabes por dónde empezar, te propone siete ideas listas.</p><img src="img/app-ideas.webp" alt="Pantalla de nuevo hábito con ideas listas: planificar el día, comer fruta y verdura, tocar un instrumento" loading="lazy"></div>
-        <div class="paso-app"><span class="num">2</span><h3>Coge ritmo</h3><p>Cada vez que cumples, tu ritmo sube. Si un día no llegas, baja poco a poco.</p><img src="img/app-ritmo.webp" alt="Pantalla del ritmo: buen ritmo, con lo que sube y baja cada hábito" loading="lazy"></div>
-        <div class="paso-app"><span class="num">3</span><h3>Cierra el día</h3><p>Cuando completas todo, la app te lo celebra. Con calma, sin fuegos artificiales.</p><img src="img/app-cierre.webp" alt="Pantalla del cierre del día con un ramo de flores dibujado" loading="lazy"></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="band papel2" aria-labelledby="t-prueba">
-    <div class="cont dos">
-      <div>
-        <h2 id="t-prueba">Pruébalo aquí.</h2>
-        <p>Tres hábitos de ejemplo. Márcalos y mira cómo responde Nori. En la app es igual de sencillo.</p>
-        <p class="nota">Ejemplo de la web: no guarda nada.</p>
-      </div>
-      <div class="prueba" id="prueba">
-        <div class="arriba">
-          <div class="nori vivo"><img id="prueba-nori" src="img/nori-cria-dormido.webp" alt="Nori, dormido hasta tu primer paso"></div>
-          <div><div class="ritmo" id="ritmo" aria-live="polite">Hoy aún no has empezado</div><div class="puntos" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="nota" id="cuenta">0 de 3</div></div>
-        </div>
-        <button class="habito" type="button" aria-pressed="false"><span class="check" aria-hidden="true"></span>Beber agua</button>
-        <button class="habito" type="button" aria-pressed="false"><span class="check" aria-hidden="true"></span>Caminar 30 minutos</button>
-        <button class="habito" type="button" aria-pressed="false"><span class="check" aria-hidden="true"></span>Leer 10 páginas</button>
-      </div>
-    </div>
-  </section>
-
-  <section class="band" aria-labelledby="t-nori">
-    <div class="cont">
-      <div class="cabeza"><h2 id="t-nori">Nori crece contigo.</h2><p>Cada hábito le da experiencia. Empieza siendo un huevo, sale del cascarón y se hace mayor. Se despierta con tu primer paso del día.</p></div>
-      <div class="etapas">
-        <figure><div class="nori vivo huevo"><img src="img/nori-huevo-sonriente.webp" alt="Nori huevo"></div><figcaption>Huevo</figcaption></figure>
-        <figure><div class="nori vivo"><img src="img/nori-cria-sonriente.webp" alt="Nori cría"></div><figcaption>Cría</figcaption></figure>
-        <figure><div class="nori vivo"><img src="img/nori-adulto-sonriente.webp" alt="Nori adulto"></div><figcaption>Adulto</figcaption></figure>
-      </div>
-    </div>
-  </section>
-
-  <section class="band papel2 idents" aria-labelledby="t-ids">
-    <div class="cont">
-      <div class="cabeza"><h2 id="t-ids">Elige cómo se ve tu día.</h2><p>Las identidades cambian la letra, las formas, los colores y el fondo de la app. Empiezas con una gratis; las demás cuestan 1.250 puntos, que ganas marcando hábitos. Pulsa una y mira cómo cambia la web.</p><p class="nota">Ahora: <span id="id-nombre">la de la web</span></p></div>
-      <div class="rejilla">
-        <button class="tarjeta id-cielo" type="button" data-pon="profundidad" aria-pressed="false"><h3>Profundidad</h3><p>Un cielo de noche: cada hábito enciende una estrella y al final del día sale una constelación.</p><span class="swatch"><i></i><i></i><i></i><i></i></span></button>
-        <button class="tarjeta id-neon" type="button" data-pon="neotokyo" aria-pressed="false"><h3>Neotokyo+</h3><p>Una ciudad de neón: se encienden ventanas con cada hábito y los bordes laten hasta que acabas.</p><span class="swatch"><i></i><i></i><i></i><i></i></span></button>
-        <button class="tarjeta id-dulce" type="button" data-pon="dulce" aria-pressed="false"><h3>Dulce</h3><p>Un cuaderno de lápices de colores: se juntan burbujas y un ramo cierra el día.</p><span class="swatch"><i></i><i></i><i></i><i></i></span></button>
-      </div>
-    </div>
-  </section>
-
-  <section class="band" aria-labelledby="t-queda">
-    <div class="cont">
-      <div class="cabeza"><h2 id="t-queda">Todo lo que haces se queda contigo.</h2></div>
-      <div class="rejilla">
-        <article class="tarjeta"><h3>El mes, de un vistazo</h3><p>Cada hábito tiene su calendario y un total de veces que nunca baja.</p></article>
-        <article class="tarjeta"><h3>Puntúa cómo te ha ido</h3><p>De una a cinco estrellas, con una nota si quieres. Así ves qué hábitos te cuestan más.</p></article>
-        <article class="tarjeta"><h3>Vuelve cuando quieras</h3><p>Los puntos no caducan, lo que compras en la tienda se queda y tus totales también.</p></article>
-      </div>
-    </div>
-  </section>
-
-  <section class="band noche" aria-labelledby="t-datos">
-    <div class="cont dos">
-      <div>
-        <h2 id="t-datos">Sin anuncios, y tus datos no se venden.</h2>
-        <p>Solo guarda tu cuenta, tus hábitos y a Nori. Nada de salud, contactos, fotos ni mensajes.</p>
-      </div>
-      <ul class="sellos sin-margen">
-        <li>Sin anuncios ni venta de datos</li><li>Borras la cuenta desde Perfil, al momento</li><li>Copia de tus datos: hola@norday.app</li><li>Todo por HTTPS</li>
-      </ul>
-    </div>
-    <p class="cont"><a class="enlace" href="https://norday.app/privacidad.html">Lee la política de privacidad</a></p>
-  </section>
-
-  <section class="band dudas" aria-labelledby="t-dudas">
-    <div class="cont estrecho">
-      <h2 id="t-dudas">Preguntas.</h2>
-      <details open><summary>¿Es gratis?</summary><p>Sí, y sin anuncios. Las identidades de la tienda se consiguen con los puntos que ganas marcando hábitos, no con dinero.</p></details>
-      <details><summary>¿Y si un día no llego?</summary><p>No pasa nada: no hay racha que se rompa. El día se queda vacío, sin rojo, y tu ritmo baja poco a poco hasta tu siguiente paso.</p></details>
-      <details><summary>¿Necesito conexión?</summary><p>Sí. Tus hábitos se guardan en tu cuenta y no solo en el móvil, así que si cambias de teléfono entras con tu cuenta y lo tienes todo.</p></details>
-      <details><summary>¿Hay versión para iPhone?</summary><p>Todavía no. Por ahora Norday Habits es solo para Android.</p></details>
-      <details><summary>¿En qué idiomas está?</summary><p>En español, inglés y portugués.</p></details>
-    </div>
-  </section>
-
-  <section class="band papel2 final" aria-labelledby="t-fin">
-    <div class="nori vivo" data-celebra><img src="img/nori-huevo-sonriente.webp" data-alt="img/nori-huevo-exultante.webp" alt="Nori huevo"></div>
-    <h2 id="t-fin">Empieza con un hábito pequeño.</h2>
-    <p>Gratis, sin anuncios y sin compras. Para Android.</p>
-    <div class="acciones"><a class="insignia" href="https://norday.app/web" data-celebra-btn><img src="img/insignia-play-es.svg" alt="Disponible en Google Play"></a></div>
-  </section>
-</main>
-<footer class="pie">
-  <div class="cols">
-    <div><a class="marca" href="index.html"><img src="img/simbolo.png" alt="">Norday</a><p class="lema">Hábitos sin presión, con ideas de libros y con Nori.</p></div>
-    <div><h3>Apps</h3><ul><li><a href="habits.html">Norday Habits</a></li><li><a href="focus.html">Norday Focus</a></li><li><a href="apps.html">Lo que viene</a></li></ul></div>
-    <div><h3>Norday</h3><ul><li><a href="ideas.html">Ideas</a></li><li><a href="prensa.html">Prensa</a></li><li><a href="https://norday.app/privacidad.html">Privacidad</a></li><li><a href="https://norday.app/eliminar-cuenta.html">Borrar cuenta</a></li></ul></div>
-    <div><h3>Síguenos</h3><ul><li><a href="https://www.instagram.com/nordayapp/">Instagram</a></li><li><a href="https://www.threads.com/@nordayapp">Threads</a></li><li><a href="https://www.tiktok.com/@nordayapp">TikTok</a></li><li><a href="https://www.youtube.com/@nordayapp">YouTube</a></li><li><a href="https://www.pinterest.com/nordayapp00/">Pinterest</a></li><li><a href="https://www.linkedin.com/in/labibliotecadequim/">LinkedIn</a></li><li><a href="https://x.com/Norday_app">X</a></li></ul></div>
+<body class="con-barra">
+<div class="cielo" aria-hidden="true"><i></i><i></i><i></i></div>
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+<header class="arriba">
+  <a class="marca" href="/">Norday</a>
+  <nav class="menu" aria-label="Principal">
+    <a href="/habits" aria-current="page">Habits</a>
+    <a href="/focus">Focus</a>
+    <a href="/conocimiento">Conocimiento</a>
+    <a href="/ideas">Ideas</a>
+  </nav>
+  <div class="estilos" role="group" aria-label="Estilo de la página">
+    <button type="button" data-pon="profundidad" aria-pressed="true" aria-label="Profundidad"><i></i></button>
+    <button type="button" data-pon="neotokyo" aria-pressed="false" aria-label="Neotokyo+"><i></i></button>
   </div>
-  <div class="ultima"><span>Hecha por Joaquim Grabalosa · hola@norday.app</span><span>¡Todo hecho por hoy! Disfruta el resto del día.</span></div>
+</header>
+<main id="contenido">
+<section class="hero" aria-labelledby="t">
+  <div class="cont">
+    <div>
+      <div class="migas"><nav aria-label="Estás en"><ol><li><a href="/">Norday</a></li><li aria-current="page">Norday Habits</li></ol></nav><span class="chip ya">En Google Play</span></div>
+      <h1 id="t">Marca un hábito. <span class="v">Nori crece contigo.</span></h1>
+      <p class="entradilla">La app de hábitos sin presión. Se marca con un toque, y un mal día no borra lo que llevas.</p>
+      <div class="descarga">
+        <a class="insignia" href="https://norday.app/web"><img src="img/insignia-play-es.svg" alt="Descargar Norday Habits en Google Play" width="216" height="64"></a>
+        <div class="qr"><img src="img/qr.svg" alt="Código QR para descargar Norday Habits" width="92" height="92"><span>¿Estás en el ordenador? Escanéalo con el móvil.</span></div>
+      </div>
+      <p class="letra-pequena">Gratis, sin anuncios ni compras. Para Android.</p>
+    </div>
+    <div>
+      <div class="dice"><span id="dice" aria-live="polite">Toca el círculo: ya has leído 10 páginas.</span></div>
+      <div class="escenario prueba" data-n="0" role="group" aria-label="Pruébala: marca los tres hábitos de hoy">
+        <svg class="anillo atras" viewBox="0 0 660 660" aria-hidden="true"><path d="M0 330 A330 84 0 0 1 660 330" transform="rotate(-9 330 330)"/></svg>
+        <div class="movil"><div class="pantalla">
+          <img class="capa ve" data-c="prof-0" src="img/pag/hoy-prof-0.webp" alt="La pantalla Hoy de Norday Habits, con tres hábitos: leer 10 páginas, beber un vaso de agua y caminar 10 minutos" width="560" height="1149" fetchpriority="high">
+          <button class="toca" type="button" aria-label="Marcar el siguiente hábito"></button>
+        </div></div>
+        <svg class="anillo delante" viewBox="0 0 660 660" aria-hidden="true"><path d="M0 330 A330 84 0 0 0 660 330" transform="rotate(-9 330 330)"/></svg>
+        <button class="otra" type="button" id="otraVez" hidden>Otra vez</button>
+        <div class="junto" aria-hidden="true"><img class="normal" src="img/pag/nori-cria-sonriente.webp" alt="" width="251" height="380"><img class="feliz" src="img/pag/nori-cria-exultante.webp" alt="" width="251" height="380" loading="lazy"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="banda" aria-labelledby="t-como">
+  <div class="cont">
+    <h2 id="t-como">Así son tus días con Norday Habits.</h2>
+    <div class="pasos">
+      <article class="caja elige llega">
+        <div><h3>Elige algo pequeño</h3><p>Escribe tu hábito o empieza con una de las catorce ideas. Cada día o unas veces por semana, y con un recordatorio a tu hora si lo quieres.</p></div>
+        <div class="recorte"><img class="de-prof" src="img/pag/ideas-prof.webp" alt="Pantalla «Empieza con una idea»: meditar, planificar el día, beber agua, comer fruta y verdura y caminar" width="560" height="847" loading="lazy"><img class="de-neo" src="img/pag/ideas-neo.webp" alt="Pantalla «Empieza con una idea»: meditar, planificar el día, beber agua, comer fruta y verdura y caminar" width="560" height="847" loading="lazy"></div>
+      </article>
+      <article class="caja ancha llega">
+        <div><h3>Márcalo al hacerlo</h3><p>Un toque en el círculo. ¿Te has equivocado? Otro toque lo deshace.</p></div>
+        <div class="recorte"><img class="de-prof" src="img/pag/fila-prof.webp" alt="Lista de hábitos con uno ya marcado" width="780" height="670" loading="lazy"><img class="de-neo" src="img/pag/fila-neo.webp" alt="Lista de hábitos con uno ya marcado" width="780" height="670" loading="lazy"></div>
+      </article>
+      <article class="caja ancha cierra llega">
+        <div><h3>Cierra el día</h3><p>Al marcarlos todos se completa la figura de hoy: una constelación, un letrero de neón o un ramo de flores, según cómo tengas la app.</p></div>
+        <div class="recorte"><img class="de-prof" src="img/pag/cierre-prof.webp" alt="La figura del día, completa" width="780" height="560" loading="lazy"><img class="de-neo" src="img/pag/cierre-neo.webp" alt="La figura del día, completa" width="780" height="560" loading="lazy"></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="banda" aria-labelledby="t-fallo">
+  <div class="cont">
+    <h2 id="t-fallo">El miércoles no llegaste. <span class="v">¿Y qué?</span></h2>
+    <ol class="semana llega" aria-label="Una semana de ejemplo: lunes y martes hechos, miércoles sin hacer, jueves y viernes hechos, sábado y domingo por llegar">
+      <li aria-hidden="true"><span></span>Lun</li><li aria-hidden="true"><span></span>Mar</li><li class="no" aria-hidden="true"><span></span>Mié</li><li aria-hidden="true"><span></span>Jue</li><li aria-hidden="true"><span></span>Vie</li><li class="luego" aria-hidden="true"><span></span>Sáb</li><li class="luego" aria-hidden="true"><span></span>Dom</li>
+    </ol>
+    <div class="dos fallo">
+      <div class="txt">
+        <p>Aquí no hay rachas que vuelvan a cero. Cada hábito tiene su ritmo: sube deprisa cuando cumples y baja despacio cuando fallas.</p>
+        <p>¿Necesitas parar unos días? Con una pausa, de las que se consiguen con monedas, el hábito te espera con su ritmo tal y como lo dejaste.</p>
+      </div>
+      <div class="caja llega"><img class="de-prof" src="img/pag/ritmo-prof.webp" alt="El panel del ritmo: «Buen ritmo», con lo que aporta cada hábito" width="640" height="731" loading="lazy"><img class="de-neo" src="img/pag/ritmo-neo.webp" alt="El panel del ritmo: «Buen ritmo», con lo que aporta cada hábito" width="640" height="744" loading="lazy"></div>
+    </div>
+  </div>
+</section>
+
+<section class="banda crece" aria-labelledby="t-crece">
+  <div class="cont">
+    <h2 id="t-crece">Empieza en un huevo.</h2>
+    <p>Cada hábito que marcas le da experiencia. Un día sale del cascarón y, con el tiempo, se hace mayor. Si te vas unos días, se pone triste; cuando vuelves, se alegra.</p>
+  </div>
+  <div class="suelo">
+    <ol class="fases llega">
+      <li><img src="img/pag/nori-huevo-sonriente.webp" alt="Nori en su huevo" width="260" height="380" loading="lazy">Huevo</li>
+      <li><img src="img/pag/nori-cria-sonriente.webp" alt="Nori de cría" width="251" height="380" loading="lazy">Cría</li>
+      <li><img src="img/nori-adulto-sonriente.webp" alt="Nori adulto, con un corazón verde en el pecho" width="354" height="560" loading="lazy">Adulto</li>
+    </ol>
+  </div>
+</section>
+
+<section class="banda" aria-labelledby="t-cuarto">
+  <div class="cont dos">
+    <img class="cuarto llega" src="img/pag/cuarto.webp" alt="El cuarto de Nori: una ventana al campo, su cama y Nori dormido con un gorro de Navidad" width="720" height="1025" loading="lazy">
+    <div class="txt">
+      <h2 id="t-cuarto">Tiene su propio cuarto.</h2>
+      <p>Con cada hábito ganas monedas, y las gastas en él.</p>
+      <dl class="verbos">
+        <div><dt>Comer</dt><dd>Hasta tres comidas al día. Las nuevas van a su libro.</dd></div>
+        <div><dt>Vestir</dt><dd>Gorros, bufandas y ropa de temporada.</dd></div>
+        <div><dt>Decorar</dt><dd>Muebles y objetos para dejarlo a tu gusto.</dd></div>
+      </dl>
+      <p class="letra-pequena">Las monedas se ganan. No se compran.</p>
+    </div>
+  </div>
+</section>
+
+<section class="banda identidades" aria-labelledby="t-ids">
+  <div class="cont">
+    <h2 id="t-ids">Una app, tres formas de verla.</h2>
+    <p>Cambian la letra, las formas, el fondo y hasta cómo se cierra el día. Eliges una al empezar; las otras dos se consiguen con monedas.</p>
+    <ul class="abanico tira" tabindex="0" aria-label="Las tres identidades">
+      <li class="i-prof"><div class="movil"><div class="pantalla"><img src="img/pag/hoy-prof-3.webp" alt="Norday Habits en Profundidad, con la constelación del día" width="560" height="1149" loading="lazy"></div></div><h3>Profundidad</h3><p>Un cielo de noche. Cada hábito enciende una estrella.</p></li>
+      <li class="i-dulce"><div class="movil"><div class="pantalla"><img src="img/pag/hoy-dulce-3.webp" alt="Norday Habits en Dulce, con un ramo de flores" width="560" height="1149" loading="lazy"></div></div><h3>Dulce</h3><p>Un cuaderno a lápiz. El día acaba en un ramo.</p></li>
+      <li class="i-neo"><div class="movil"><div class="pantalla"><img src="img/pag/hoy-neo-3.webp" alt="Norday Habits en Neotokyo+, con un letrero de neón" width="560" height="1149" loading="lazy"></div></div><h3>Neotokyo+</h3><p>Una ciudad de neón que se va iluminando.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="banda" aria-labelledby="t-datos">
+  <div class="cont dos">
+    <div class="txt">
+      <h2 id="t-datos">Lo tuyo es tuyo.</h2>
+      <p>No hay anuncios y tus datos no se venden. La app no te pide datos de salud, contactos, fotos ni mensajes.</p>
+      <a class="enlace" href="https://api.norday.app/privacidad.html">Leer la política de privacidad</a>
+      <div class="hecha"><span class="q" aria-hidden="true">Q</span><p>La hace una persona, Quim. Lee todos los correos y cuenta cómo la construye <a href="https://www.linkedin.com/in/labibliotecadequim/">en LinkedIn</a>.</p></div>
+    </div>
+    <ul class="ademas una">
+      <li><b>Empiezas sin cuenta</b>La guardas después, si quieres.</li>
+      <li><b>Te vas cuando quieras</b>La cuenta se borra desde tu Perfil, al momento.</li>
+      <li><b>Nori en tu pantalla de inicio</b>Con el widget ves cómo va el día sin abrir la app.</li>
+      <li><b>En español, inglés y portugués</b></li>
+    </ul>
+  </div>
+</section>
+
+<section class="banda" aria-labelledby="t-faq">
+  <div class="cont faq">
+    <h2 id="t-faq">Preguntas.</h2>
+    <div>
+        <details open><summary>¿Es gratis?</summary><p>Sí. No hay anuncios ni compras. Lo de la tienda se consigue con las monedas que ganas marcando hábitos, nunca con dinero.</p></details>
+        <details><summary>¿Y si un día no llego?</summary><p>No pasa nada. No hay racha que se rompa: tu ritmo baja despacio y vuelve a subir en cuanto retomas.</p></details>
+        <details><summary>¿Necesito una cuenta?</summary><p>Para empezar, no. Si después la guardas con Google o con tu correo, no pierdes a Nori ni tus hábitos al cambiar de móvil.</p></details>
+        <details><summary>¿Funciona sin conexión?</summary><p>No del todo: hace falta internet para cargar y marcar tus hábitos.</p></details>
+        <details><summary>¿Hay versión para iPhone?</summary><p>Todavía no. Por ahora, Norday Habits es solo para Android.</p></details>
+        <details><summary>¿En qué idiomas está?</summary><p>En español, inglés y portugués.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="banda final" aria-labelledby="t-fin">
+  <div class="cont">
+    <img class="nori llega" src="img/nori-cria-exultante.webp" alt="Nori, con estrellas en los ojos" width="370" height="560" loading="lazy">
+    <h2 id="t-fin">¿Qué vas a marcar hoy?</h2>
+    <p>Gratis, sin anuncios ni compras. Para Android.</p>
+    <div class="descarga">
+      <a class="insignia" href="https://norday.app/web"><img src="img/insignia-play-es.svg" alt="Descargar Norday Habits en Google Play" width="216" height="64"></a>
+      <div class="qr"><img src="img/qr.svg" alt="Código QR para descargar Norday Habits" width="92" height="92"><span>¿Estás en el ordenador? Escanéalo con el móvil.</span></div>
+    </div>
+  </div>
+</section>
+</main>
+<footer class="pie-web">
+  <div class="pie-cont">
+    <div>
+      <a class="marca" href="/">Norday</a>
+      <p class="lema">Una familia de apps, con el mismo Nori. Hábitos sin presión, con ideas de libros.</p>
+      <a class="enlace" href="/">Ir a la portada</a>
+    </div>
+    <div class="pie-orbita">
+      <svg class="p-anillo atras" viewBox="0 0 300 300" aria-hidden="true"><path d="M0 150 A150 42 0 0 1 300 150" transform="rotate(-10 150 150)"/></svg>
+      <div class="p-esfera" aria-hidden="true"></div>
+      <div class="p-nori"><img src="img/pag/nori-cria-dormido.webp" alt="Nori, dormido" width="314" height="380" loading="lazy"></div>
+      <svg class="p-anillo delante" viewBox="0 0 300 300" aria-hidden="true"><path d="M0 150 A150 42 0 0 0 300 150" transform="rotate(-10 150 150)"/></svg>
+      <a class="p-luna" href="/habits" aria-label="Norday Habits"><img src="img/pag/icono-habits.webp" alt="" width="128" height="128" loading="lazy"></a>
+      <a class="p-luna" href="/focus" aria-label="Norday Focus"><img src="img/pag/icono-focus.webp" alt="" width="128" height="128" loading="lazy"></a>
+      <a class="p-luna" href="/conocimiento" aria-label="Norday Conocimiento"><img src="img/pag/icono-ideas.webp" alt="" width="128" height="128" loading="lazy"></a>
+    </div>
+    <div class="pie-der">
+      <div>
+        <h2>Las apps</h2>
+        <ul class="pie-apps">
+          <li><a href="/habits"><img src="img/pag/icono-habits.webp" alt="" width="128" height="128" loading="lazy">Norday Habits<small>En Google Play</small></a></li>
+          <li><a href="/focus"><img src="img/pag/icono-focus.webp" alt="" width="128" height="128" loading="lazy">Norday Focus<small>Muy pronto</small></a></li>
+          <li><a href="/conocimiento"><img src="img/pag/icono-ideas.webp" alt="" width="128" height="128" loading="lazy">Norday Conocimiento<small>Más adelante</small></a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Sigue a Nori</h2>
+        <ul class="redes">
+        <li><a href="https://www.instagram.com/nordayapp/" aria-label="Instagram"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".6" fill="currentColor"/></svg></a></li>
+        <li><a href="https://www.threads.com/@nordayapp" aria-label="Threads"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M16.5 11.2c-.4-3-2.3-4.4-4.6-4.4-3 0-4.9 2.2-4.9 5.3S8.8 17.5 12 17.5c2.6 0 4.4-1.5 4.4-3.7 0-2.3-2.1-3.1-4.2-3.1-1.9 0-3.1 1-3.1 2.2 0 1.3 1.1 2 2.4 2 2.5 0 3.3-2.3 3-5.6"/></svg></a></li>
+        <li><a href="https://www.tiktok.com/@nordayapp" aria-label="TikTok"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4v10.6a3.6 3.6 0 1 1-3.6-3.6"/><path d="M14 4c.4 2.6 2.3 4.3 5 4.4"/></svg></a></li>
+        <li><a href="https://www.youtube.com/@nordayapp" aria-label="YouTube"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10 9.3v5.4l4.6-2.7z" fill="currentColor"/></svg></a></li>
+        <li><a href="https://www.pinterest.com/nordayapp00/" aria-label="Pinterest"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M10.6 8.6c3-.9 5.3.9 4.6 3.5-.5 2-2.6 2.6-3.8 1.5M11.7 10.4 9.6 19.2"/></svg></a></li>
+        <li><a href="https://www.linkedin.com/in/labibliotecadequim/" aria-label="LinkedIn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M8 10.6V16M8 7.9v.01M11.6 16v-5.4M11.6 13c0-1.7 1-2.5 2.2-2.5s2 .8 2 2.4V16"/></svg></a></li>
+        <li><a href="https://x.com/Norday_app" aria-label="X"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 5.5l13 13M18.5 5.5l-13 13"/></svg></a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="ultima">
+    <p><a href="/ideas">Ideas de libros</a><a href="/#quien">Quién la hace</a><a href="/prensa">Prensa</a><a href="https://api.norday.app/privacidad.html">Privacidad</a><a href="https://api.norday.app/eliminar-cuenta.html">Borrar cuenta</a></p>
+    <p><a href="https://www.linkedin.com/in/labibliotecadequim/">Hecha por Quim</a><a href="mailto:hola@norday.app">hola@norday.app</a><span>© 2026</span></p>
+  </div>
 </footer>
-<script src="js/sitio.js"></script>
+<aside class="barra" aria-label="Descargar"><span><img src="img/pag/icono-habits.webp" alt="" width="128" height="128"><span class="n">Norday Habits<small>Gratis</small></span></span><a class="insignia" href="https://norday.app/web"><img src="img/insignia-play-es.svg" alt="Descargar Norday Habits en Google Play" width="155" height="46"></a></aside>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "6208faeec27f4e5695f265957da65de8"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
