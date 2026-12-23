@@ -1,9 +1,9 @@
 # norday-web
 
 La web de Norday (`norday.app`): la casa de las apps de Norday, con Nori.
-HTML, CSS y JavaScript estáticos, sin compilar. La servirá Caddy desde el VPS.
+HTML, CSS y JavaScript estáticos, sin compilar. La sirve Caddy desde el VPS.
 
-**Estado:** la portada nueva («la danza») en la raíz, sin publicar.
+**Estado:** en `norday.app` desde el 23-dic-2026.
 
 ## Verla en local
 
