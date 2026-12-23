@@ -106,7 +106,7 @@
 .banda h2 mark{background:none;color:var(--verde)}
 .banda p{color:var(--suave);font-size:18px;line-height:1.62;max-width:62ch;margin:0 0 14px}
 .cabeza{max-width:740px;margin:0 auto 56px;text-align:center}
-.cabeza p{margin:0 auto}
+.cabeza p{margin:0 auto;text-wrap:balance}
 
 .figura{height:170px;display:flex;align-items:flex-end;justify-content:center;margin-bottom:18px}
 .figura img{height:100%;width:auto;max-width:100%;object-fit:contain;filter:drop-shadow(0 18px 26px rgba(0,0,0,.4))}
@@ -149,6 +149,7 @@
 .quim .figura{height:300px;margin:0}
 .acciones{display:flex;gap:24px;flex-wrap:wrap;align-items:center;margin-top:26px}
 .nota-correo{color:var(--suave);font-size:15px}
+.nota-correo a{color:var(--tinta);text-underline-offset:3px}
 
 .final{text-align:center}
 .final .figura{height:210px}

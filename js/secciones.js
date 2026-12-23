@@ -155,23 +155,48 @@
 
   /* ---------- Las ideas: la baraja se abre y la galería corre de lado ---------- */
   const galeria = $('ideas'), pista = $('gfPista'), marquesina = $('marquesina');
+  /* En las pantallas táctiles o estrechas, los posts se pasan de lado con el dedo: una tira normal, que mueve el propio navegador (sin guion, no
+     puede dar tirones), con parada en cada uno. Empieza como baraja y se abre al llegar. En pantallas grandes, corre al bajar, como siempre. */
+  const deLado = matchMedia('(max-width:899px),(pointer:coarse)');
+  if (galeria && pista) {
+    const cosas = [...pista.children], puntos = document.createElement('div');
+    puntos.className = 'gf-puntos'; puntos.setAttribute('role', 'group'); puntos.setAttribute('aria-label', 'Ir a uno');
+    const bs = cosas.map((c, i) => {
+      c.style.setProperty('--i', i);
+      const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', `${i + 1} de ${cosas.length}`);
+      b.addEventListener('click', () => pista.scrollTo({ left: c.offsetLeft - (pista.clientWidth - c.offsetWidth) / 2, behavior: quieto ? 'auto' : 'smooth' }));
+      puntos.append(b); return b;
+    });
+    pista.after(puntos); bs[0].setAttribute('aria-current', 'true');
+    let actual = 0;
+    pista.addEventListener('scroll', () => {
+      if (!deLado.matches) return;
+      const paso = (pista.scrollWidth - pista.clientWidth) / (cosas.length - 1), i = Math.max(0, Math.min(cosas.length - 1, Math.round(pista.scrollLeft / Math.max(1, paso))));
+      if (i !== actual) { bs[actual].removeAttribute('aria-current'); bs[i].setAttribute('aria-current', 'true'); actual = i; }
+    }, { passive: true });
+    if (!quieto) { pista.classList.add('cerrada'); alVer(pista, (si) => { if (si) pista.classList.remove('cerrada'); }, '0px 0px -35% 0px'); }
+  }
   if (galeria && pista && !quieto) {
     const piezas = [...pista.children], pies = piezas.map((el) => el.querySelector('figcaption'));
     let pie = -1;
     // las medidas se toman al cambiar el tamaño, y se pinta una vez por fotograma como mucho
     let med = null, pedido = false;
     const mideG = () => { med = { W: innerWidth, H: innerHeight, alto: galeria.offsetHeight, cw: piezas[0].offsetWidth, mq: marquesina.offsetWidth }; };
+    // si la ventana pasa de grande a estrecha, la tira se queda sin lo que ponía la otra
+    const suelta = () => { med = null; pie = -1; piezas.forEach((el, i) => { el.style.transform = el.style.zIndex = ''; if (pies[i]) pies[i].style.opacity = ''; }); marquesina.style.transform = ''; };
+    deLado.addEventListener('change', () => { suelta(); pide(); });
     const pinta = () => {
       pedido = false;
+      if (deLado.matches) return;
       const caja = galeria.getBoundingClientRect();
       if (caja.bottom < -50 || caja.top > innerHeight + 50) return;
       if (!med) mideG();
       const { W, cw } = med, total = med.alto - innerHeight;
       const p = clamp(-caja.top / total, 0, 1);
-      const hueco = cw * (W < 640 ? 0.24 : 0.16), giroMax = W < 640 ? 9 : 22;
+      const hueco = cw * 0.16, giroMax = 22;
       const x0 = Math.max(24, (W - 1160) / 2 + 24);
       const ultimo = x0 + (piezas.length - 1) * (cw + hueco) + cw;
-      const corre = Math.max(0, ultimo - W + x0) * avance(clamp((p - 0.22) / 0.7, 0, 1));
+      const corre = Math.max(0, ultimo - W + x0) * salida(clamp((p - 0.22) / 0.7, 0, 1));
       const abre = salida(clamp(p / 0.2, 0, 1));
       // los pies, amontonados, no se leen: salen al abrirse la baraja
       const verPie = clamp((abre - 0.6) / 0.4, 0, 1);
@@ -188,16 +213,16 @@
       });
       marquesina.style.transform = `translate3d(${(-p * 0.45 * med.mq).toFixed(1)}px, 0, 0)`;
     };
-    // en el móvil, el mismo recorrido del dedo para cada pieza; en pantallas grandes, frena al final
-    const avance = (t) => (med.W < 640 ? t : salida(t)), alReves = (c) => (med.W < 640 ? c : 1 - Math.cbrt(1 - c));
+    const alReves = (c) => 1 - Math.cbrt(1 - c);                             // salida(), al revés
     const pide = () => { if (!pedido) { pedido = true; requestAnimationFrame(pinta); } };
     addEventListener('scroll', pide, { passive: true });
     /* Al parar, se posa sola en una pieza (o en la baraja cerrada): nunca se queda con dos a medias */
     window.NordayAlParar(() => {
+      if (deLado.matches) return;
       const caja = galeria.getBoundingClientRect(), total = galeria.offsetHeight - innerHeight, y = -caja.top;
       if (y <= 2 || y >= total - 2) return;
       if (!med) mideG();
-      const { W, cw } = med, hueco = cw * (W < 640 ? 0.24 : 0.16), x0 = Math.max(24, (W - 1160) / 2 + 24);
+      const { W, cw } = med, hueco = cw * 0.16, x0 = Math.max(24, (W - 1160) / 2 + 24);
       const max = Math.max(1, 2 * x0 + (piezas.length - 1) * (cw + hueco) + cw - W);
       // en qué punto de la bajada queda centrada cada una: la cuenta de `corre`, al revés
       const sitios = [0, ...piezas.map((_, j) => 0.22 + 0.7 * alReves(clamp((x0 + j * (cw + hueco) - (W - cw) / 2) / max, 0, 1))), 1];

@@ -226,14 +226,37 @@
   .pie-web .ultima span{justify-content:center}
 }
 
+/* ---------- Las ideas en pantallas táctiles o estrechas: una tira que se pasa de lado con el dedo ---------- */
+.gf-puntos{display:none;position:relative;z-index:2;justify-content:center;margin-top:4px}
+.gf-puntos button{width:32px;height:44px;padding:0;border:0;background:none;display:grid;place-items:center;cursor:pointer}
+.gf-puntos button::before{content:"";width:8px;height:8px;border-radius:4px;background:color-mix(in srgb,var(--tinta) 30%,transparent);transition:transform .3s,background .3s}
+.gf-puntos button[aria-current]::before{background:var(--verde);transform:scale(1.5)}
+:root[data-estilo=neotokyo] .gf-puntos button::before{border-radius:0}
+@media (max-width:899px),(pointer:coarse){
+  .galeria-fija{height:auto;overflow:hidden}
+  .gf-pin{position:relative;height:auto;display:block;padding:clamp(76px,11vw,120px) 0}
+  .gf-cabeza{margin-bottom:14px}
+  .gf-pista{--pw:min(72vw,310px);height:auto;display:flex;gap:18px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;padding:22px calc(50% - var(--pw)/2) 26px}
+  .gf-pista::-webkit-scrollbar{display:none}
+  .gf-pista .pieza{position:relative;flex:none;width:var(--pw);scroll-snap-align:center;scroll-snap-stop:always;will-change:auto;transition:transform .9s cubic-bezier(.2,.8,.2,1)}
+  .gf-pista .pieza img{box-shadow:0 14px 26px rgba(0,0,0,.45)}
+  .gf-pista .pieza figcaption{transition:opacity .5s .35s}
+  .gf-pista .mas-ideas{align-self:flex-start}
+  /* cerrada: todos amontonados sobre el primero, como una baraja */
+  .gf-pista.cerrada .pieza{transform:translateX(calc(var(--i)*-1*(var(--pw) + 18px) + (var(--i) - 2)*7px)) rotate(calc((var(--i) - 2)*5deg))}
+  .gf-pista.cerrada .pieza:nth-child(3){z-index:3}.gf-pista.cerrada .pieza:nth-child(2n){z-index:2}
+  .gf-pista.cerrada figcaption{opacity:0;transition:none}
+  .gf-puntos{display:flex}
+  .marquesina{top:46%}
+}
+
 /* ---------- Móvil ---------- */
 @media (max-width:640px){
+  .redes{display:grid;grid-template-columns:repeat(7,minmax(0,44px));gap:4px;justify-content:space-between}
+  .redes a{width:100%;height:auto;aspect-ratio:1}
   .bento{grid-template-columns:1fr}
   .c-habits{grid-template-columns:1fr;gap:22px;padding:24px}
   .celda{padding:24px}
-  .galeria-fija{height:300vh}
-  .gf-pista{height:min(56vh,440px)}
-  .gf-pista .pieza{width:min(62vw,250px)}
   .q-nori{height:230px}
   .compara{padding:20px}
   .cp-barra{width:110px}
@@ -244,11 +267,13 @@
   .celda{transform:none!important;transition:none}
   .galeria-fija{height:auto}
   .gf-pin{position:relative;height:auto;padding:90px 0}
-  .gf-pista{height:auto;display:flex;flex-wrap:wrap;gap:22px;max-width:1160px;margin:0 auto;padding:0 24px}
-  .gf-pista .pieza{position:relative}
+  .gf-pista .pieza{position:relative;transition:none}
   .marquesina{display:none}
   .firma path{animation:none!important;stroke-dashoffset:0;fill-opacity:1;stroke-width:0}
   .p-nori,.p-nori em{animation:none}.p-nori em:first-of-type{opacity:1}
   .c-ideas .libro i{animation:none!important}
   .ilumina .pal{opacity:1!important;filter:none!important}
+}
+@media (prefers-reduced-motion:reduce) and (min-width:900px) and (pointer:fine){
+  .gf-pista{height:auto;display:flex;flex-wrap:wrap;gap:22px;max-width:1160px;margin:0 auto;padding:0 24px}
 }

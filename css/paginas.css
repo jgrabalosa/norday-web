@@ -296,6 +296,8 @@ p{margin:0;text-wrap:pretty}
 .diez{display:grid;grid-template-columns:auto 1fr;gap:clamp(20px,5vw,70px);align-items:center}
 .diez>b{font-family:var(--titular);font-weight:700;font-size:clamp(150px,27vw,370px);line-height:.78;letter-spacing:-.07em;color:var(--verde)}
 :root[data-estilo=neotokyo] .diez>b{letter-spacing:-.02em;color:transparent;-webkit-text-stroke:3px #FF2E88}
+.escucha{width:min(100%,380px);height:auto;border-radius:50%;box-shadow:0 30px 80px rgba(140,123,214,.35)}
+:root[data-estilo=neotokyo] .escucha{border-radius:0;clip-path:polygon(24px 0,100% 0,100% calc(100% - 24px),calc(100% - 24px) 100%,0 100%,0 24px)}
 .sonidos{list-style:none;margin:30px 0 0;padding:0}
 .sonidos li{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:15px 0;border-top:1px solid var(--linea)}
 .sonidos b{font-family:var(--titular);font-size:clamp(19px,2vw,24px)}
@@ -396,6 +398,12 @@ p{margin:0;text-wrap:pretty}
 .pie-apps img{width:34px;height:34px;border-radius:10px}
 .pie-apps small{margin-left:auto;font-weight:500;color:var(--suave);font-size:12px;white-space:nowrap}
 .redes{display:flex;flex-wrap:wrap;gap:10px}
+/* Las tiras que se pasan con el dedo (js/paginas.js les pone los puntos) */
+.puntos{display:none;justify-content:center;margin:6px 0 0}
+.puntos button{width:32px;height:44px;padding:0;border:0;background:none;display:grid;place-items:center;cursor:pointer}
+.puntos button::before{content:"";width:8px;height:8px;border-radius:4px;background:color-mix(in srgb,var(--tinta) 30%,transparent);transition:transform .3s,background .3s}
+.puntos button[aria-current]::before{background:var(--verde);transform:scale(1.5)}
+:root[data-estilo=neotokyo] .puntos button::before{border-radius:0}
 .redes a{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;color:var(--tinta);background:color-mix(in srgb,var(--tinta) 7%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tinta) 12%,transparent);transition:transform .25s}
 .redes a:hover{transform:translateY(-3px)}
 :root[data-estilo=neotokyo] .redes a{border-radius:0;box-shadow:inset 0 0 0 1.2px rgba(255,46,136,.7)}
@@ -492,3 +500,20 @@ p{margin:0;text-wrap:pretty}
 .arriba-dos{align-items:start}
 .barra .n{display:block}
 .entradilla+p{margin-top:18px}
+
+/* ---------- En el móvil, los posts se pasan de lado, uno a uno ---------- */
+@media (max-width:640px){
+  .tira.ideas,.tira.vinetas{display:flex;align-items:stretch;gap:14px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;margin:26px -24px 0;padding:4px max(24px,calc(50% - 165px)) 14px}
+  .tira.ideas::-webkit-scrollbar,.tira.vinetas::-webkit-scrollbar{display:none}
+  .tira .idea,.tira .idea:nth-of-type(even),.tira .vineta{flex:none;width:min(80vw,330px);scroll-snap-align:center;scroll-snap-stop:always;margin:0;padding:12px 12px 24px;border-radius:28px;
+    background:color-mix(in srgb,var(--tinta) 5%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tinta) 9%,transparent)}
+  .tira .idea{display:block;border:0}
+  .tira .idea>div,.tira .vineta figcaption{padding:20px 10px 0;margin:0}
+  .tira .idea h3{font-size:24px}
+  .tira .idea p{font-size:16px}
+  .tira :is(.idea,.vineta) img{display:block;height:auto;border-radius:18px}
+  :root[data-estilo=neotokyo] .tira :is(.idea,.vineta){border-radius:0;box-shadow:inset 0 0 0 1.2px rgba(255,46,136,.5)}
+  .tira+.puntos{display:flex}
+  .redes{display:grid;grid-template-columns:repeat(7,minmax(0,44px));gap:4px;justify-content:space-between}
+  .redes a{width:100%;height:auto;aspect-ratio:1}
+}

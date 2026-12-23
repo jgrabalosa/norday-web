@@ -224,7 +224,7 @@
     if (!def || quieto) return;
     agujero = { estilo, def, tam: 0, partes: [[agAtras, def.atras], [agDelante, def.delante]] };
     agujero.partes.forEach(([el, trozo], i) => {
-      let img = el.querySelector('img'); if (!img) { img = document.createElement('img'); img.alt = ''; img.decoding = 'async'; el.appendChild(img); }
+      let img = el.querySelector('img'); if (!img) { img = document.createElement('img'); img.alt = ''; img.decoding = 'async'; img.fetchPriority = 'low'; el.appendChild(img); }
       img.src = `img/agujeros/${def.nombre}_${i ? 'delante' : 'atras'}.webp`;
     });
   }

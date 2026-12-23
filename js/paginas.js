@@ -123,6 +123,22 @@
       dibuja();
     }
 
+    /* ---------- Las tiras: los posts que se pasan de lado con el dedo, con un punto por cada uno ---------- */
+    if (conVista) todos('.tira').forEach((tira) => {
+      const cosas = [...tira.children], puntos = document.createElement('div');
+      puntos.className = 'puntos'; puntos.setAttribute('role', 'group'); puntos.setAttribute('aria-label', 'Ir a uno');
+      const bs = cosas.map((c, i) => {
+        const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', `${i + 1} de ${cosas.length}`);
+        b.addEventListener('click', () => tira.scrollTo({ left: c.offsetLeft - tira.offsetLeft - (tira.clientWidth - c.offsetWidth) / 2, behavior: 'smooth' }));
+        puntos.append(b); return b;
+      });
+      tira.after(puntos); bs[0].setAttribute('aria-current', 'true');
+      const ojo = new IntersectionObserver((es) => es.forEach((e) => {
+        if (e.isIntersecting) bs.forEach((b, i) => (cosas[i] === e.target ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')));
+      }), { root: tira, threshold: 0.7 });
+      cosas.forEach((c) => ojo.observe(c));
+    });
+
     /* ---------- Prensa: copiar la frase ---------- */
     const copia = uno('#copiar');
     if (copia && navigator.clipboard) {
