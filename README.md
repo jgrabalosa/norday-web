@@ -74,3 +74,10 @@ Nada de eso se publica.
 ## Para quien trabaje en el repo
 
 Las reglas (CSP, solo español, Nori, textos) están en `CLAUDE.md`.
+
+## Ponerla en `prueba.norday.app`
+
+La misma web, servida por Caddy como irá en `norday.app` (compresión, CSP, rutas sin `.html` y `404.html` con su código), pero
+fuera de los buscadores y sin contar visitas. En el VPS, como `root`, con el nombre ya creado en Cloudflare (nube gris):
+`bash tools/servir/poner-prueba.sh <commit>`. Se para y lo deja todo como estaba si algo no cuadra; se puede repetir para actualizarla.
+El bloque de Caddy, en `tools/servir/prueba.caddy`.

@@ -18,7 +18,7 @@ que hay hoy en `norday.app` es la landing antigua, que vive en el backend
 | `css/` y `js/` | `danza`, `identidades`, `relato` y `secciones`; `fondos.js`, Nori de cría (`nori-titere.js`), la red de seguridad (`calidad.js`), el panel de `?prueba` (`prueba.js`) y las escenas de Rive en base64 (`*-riv.js`) | Sí |
 | `fonts/` | Las letras de los dos estilos, propias | Sí |
 | `rive.js`, `rive.wasm`, `nori-riv.js` | El motor de Rive y Nori adulto (en base64); se cargan después de abrir | Sí |
-| `tools/` | Comprobar la CSP, medir la fluidez (`medir.mjs`), juntar la portada en un fichero y las piezas de Nori de cría | No |
+| `tools/` | Servirla en `prueba.norday.app` (`servir/`), comprobar la CSP, medir la fluidez (`medir.mjs`), juntar la portada en un fichero y las piezas de Nori de cría | No |
 | `img/`, `media/` | Imágenes (`media/`, el vídeo del borrador, sin usar) | Sí |
 | `prototipos/danza/` | El prototipo de la portada y `scripts/`, que generan sus escenas de Rive (rive-mcp-server). Archivo | No |
 | `prototipos/borrador-v1/` | Las páginas del borrador v1 (`habits`, `apps`, `ideas`, `focus`, `prensa` y la portada de antes). Base para las páginas de cada app; sus rutas ya no funcionan | No |

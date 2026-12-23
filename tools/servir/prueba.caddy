@@ -1,0 +1,41 @@
+# La web de Norday, de prueba: la misma que irá en norday.app, pero fuera de los buscadores.
+(norday_web_cabeceras) {
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		Referrer-Policy strict-origin-when-cross-origin
+		X-Content-Type-Options nosniff
+		Content-Security-Policy "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://static.cloudflareinsights.com; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; media-src 'self'; connect-src 'self' https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+		-Server
+	}
+}
+
+prueba.norday.app {
+	root * /var/www/norday-web-prueba
+	encode zstd gzip
+
+	import norday_web_cabeceras
+	header X-Robots-Tag "noindex, nofollow"
+	# Los nombres no llevan huella: las letras y las imágenes, un día; lo demás se pregunta siempre (304 si no ha cambiado)
+	@quieto path /fonts/* /img/*
+	@vivo not path /fonts/* /img/*
+	header @quieto Cache-Control "public, max-age=86400"
+	header @vivo Cache-Control "no-cache"
+
+	# Las páginas, sin .html y sin barra al final
+	redir /index.html / 301
+	@conhtml path_regexp pag ^/(habits|focus|conocimiento|ideas|prensa)(\.html|/)$
+	redir @conhtml /{re.pag.1} 301
+	try_files {path} {path}.html
+	file_server
+
+	handle_errors {
+		import norday_web_cabeceras
+		header Cache-Control "no-cache"
+		rewrite * /404.html
+		file_server
+	}
+
+	log {
+		output file /var/log/caddy/prueba-access.log
+	}
+}
