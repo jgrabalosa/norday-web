@@ -7,8 +7,8 @@
 
   const APPS = [
     { id: 'habits', nombre: 'Norday Habits', estado: 'En Google Play', frase: 'Marca lo que has hecho hoy y ya está. Constancia, no perfección.', icono: 'img/icono_habits.webp', pagina: '/habits' },
-    { id: 'focus', nombre: 'Norday Focus', estado: 'Muy pronto', frase: 'Para concentrarte sin pelearte con el móvil. Todavía está en el huevo.', icono: 'img/icono_focus.webp', pagina: '/focus' },
-    { id: 'ideas', nombre: 'Norday Conocimiento', estado: 'Más adelante', frase: 'Lecturas de unos minutos, con preguntas que vuelven días después para que no se te olviden.', icono: 'img/icono_ideas.webp', pagina: '/conocimiento' }
+    { id: 'focus', nombre: 'Norday Focus', estado: 'Buscamos testers', frase: 'Para concentrarte sin pelearte con el móvil. Está a punto de salir del huevo.', icono: 'img/icono_focus.webp', pagina: '/focus' },
+    { id: 'ideas', nombre: 'Norday Conocimiento', estado: 'Buscamos testers', frase: 'Una idea buena en lo que tarda el metro. Eliges, lees y se queda en tu Biblioteca.', icono: 'img/icono_ideas.webp', pagina: '/conocimiento' }
   ];
 
   const $ = (id) => document.getElementById(id);
