@@ -312,18 +312,19 @@ p{margin:0;text-wrap:pretty}
 .mismo p{color:var(--suave);font-size:18px;max-width:34em}
 .mismo p+p{margin-top:12px}
 
+/* ---------- Apuntarse a la prueba (Focus y Conocimiento) ---------- */
+.pruebala{counter-reset:paso;display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin:44px 0 34px;padding:0;list-style:none}
+.pruebala li{counter-increment:paso;padding:22px 0 0;border-top:2px solid var(--verde);color:var(--suave)}
+.pruebala b{display:block;margin-bottom:8px;color:var(--tinta);font-family:var(--titular);font-size:22px;line-height:1.2}
+.pruebala b::before{content:counter(paso) ". ";color:var(--verde)}
+.apuntarme{margin-top:28px}
+.banda .cont>.letra-pequena{font-size:14px;max-width:46em}
+.boton.lleno{padding:0 28px;font-size:18px;min-height:56px;color:var(--bg);background:var(--verde);box-shadow:none}
+
 /* ---------- Conocimiento ---------- */
 .orbe{position:relative;display:grid;place-items:center;min-height:min(520px,100vw)}
 .orbe .bola{position:relative;z-index:2;width:min(340px,66vw);border-radius:50%;box-shadow:0 0 0 1px rgba(255,255,255,.2),0 30px 80px rgba(0,0,0,.55),0 0 90px rgba(232,106,40,.28)}
 .orbe .anillo{width:min(560px,118vw)}
-.vuelve{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin:54px 0 0;padding:0;list-style:none;position:relative}
-.vuelve::before{content:"";position:absolute;left:0;right:0;top:13px;height:2px;background:linear-gradient(90deg,var(--verde),var(--oro),transparent)}
-.vuelve li{position:relative;padding-top:48px;color:var(--suave)}
-.vuelve li::before{content:"";position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;background:var(--bg);box-shadow:inset 0 0 0 3px var(--verde)}
-.vuelve li:nth-child(2)::before{left:18%;box-shadow:inset 0 0 0 3px var(--oro)}
-.vuelve li:nth-child(3)::before{left:42%;box-shadow:inset 0 0 0 3px color-mix(in srgb,var(--oro) 50%,transparent)}
-.vuelve li:nth-child(2){padding-left:18%}.vuelve li:nth-child(3){padding-left:42%}
-.vuelve b{display:block;color:var(--tinta);font-family:var(--titular);font-size:24px;line-height:1.2;margin-bottom:6px}
 
 /* ---------- Ideas ---------- */
 .baraja{position:relative;display:grid;place-items:center;height:min(560px,112vw)}
@@ -445,6 +446,7 @@ p{margin:0;text-wrap:pretty}
   .abanico li,.abanico li:nth-child(n){flex:none;width:min(76vw,310px);transform:none;scroll-snap-align:center}
   .reloj .lado{display:none}
   .fichas{grid-template-columns:1fr 1fr}
+  .pruebala{grid-template-columns:minmax(0,1fr);gap:26px}
   .descargas{grid-template-columns:1fr 1fr}
   .pie-cont{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}
   .lema{margin-inline:auto}
@@ -475,9 +477,6 @@ p{margin:0;text-wrap:pretty}
   .banda .cont>p,.txt p,.idea p,.mismo p{font-size:17px}
   .abanico{margin-inline:-20px;padding-inline:20px}
   .ademas{grid-template-columns:1fr}
-  .vuelve{grid-template-columns:1fr;gap:34px}
-  .vuelve::before{left:13px;right:auto;top:0;bottom:0;width:2px;height:auto;background:linear-gradient(var(--verde),var(--oro),transparent)}
-  .vuelve li:nth-child(n){padding:0 0 0 52px}.vuelve li:nth-child(n)::before{left:0}
   .vinetas{grid-template-columns:1fr}
   .linea{height:72px;gap:4px}
   .linea i.d{font-size:0}

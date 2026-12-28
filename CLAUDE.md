@@ -1,7 +1,7 @@
 # norday-web — la web de Norday (`norday.app`)
 
 La web de Norday: la casa de las apps de Norday (Norday Habits, Norday Focus
-y, más adelante, Norday Conocimiento), con Nori como protagonista. Es HTML, CSS y
+y Norday Conocimiento; las dos últimas buscan testers), con Nori como protagonista. Es HTML, CSS y
 JavaScript **estáticos, sin compilar y sin framework** (Astro, descartado).
 La sirve **Caddy directamente** desde el VPS, fuera del backend.
 

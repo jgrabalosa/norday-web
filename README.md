@@ -24,7 +24,7 @@ en la raíz del repo. Comprueba que las páginas de la raíz no llevan nada en
 línea que la CSP estricta de Caddy bloquearía: atributos `style="…"`, bloques
 `<style>`, `<script>` sin `src` (salvo el JSON-LD), atributos de evento
 (`onclick`…) ni enlaces `javascript:`. Si sale `MAL`, dice la página y la línea;
-el estilo va a una clase de `css/` y el código a un `.js` de `js/`. Las pruebas
+el estilo va a una clase de `css/` y el código a un `.js` de `js/`. También avisa si algo carga letras de Google. Las pruebas
 del propio comprobador: `python3 -m unittest discover -s tools`.
 
 ## Que vaya fluida
@@ -52,8 +52,14 @@ en `js/danza.js`); entre «Contigo» y las apps, y en la galería de ideas, la p
 | Página | Qué es |
 |---|---|
 | `index.html` | Norday: Nori de cría en el centro con las apps en órbita; al bajar, cae por un agujero, sale del huevo y crece con un móvil que enseña la app; después, la familia de apps, la constancia, las ideas de libros, quién la hace y el pie. Dos estilos, Profundidad y Neotokyo+ |
+| `habits.html` | Norday Habits, con la insignia de Google Play |
+| `focus.html` y `conocimiento.html` | Las dos que buscan testers: qué hace cada una y «Quiero probarla» (`#probar`), que abre un correo ya escrito a hola@norday.app. No hay formulario ni se guarda nada en la web |
+| `ideas.html` | Las ideas de libros que salen en las redes |
+| `prensa.html` | Datos e imágenes para quien escriba sobre Norday |
+| `404.html` | La página que no existe |
 
-Las páginas de cada app vendrán después; mientras, cada app de la órbita baja a su tarjeta (`#app-habits`, `#app-focus`, `#app-ideas`).
+Cada app de la órbita lleva a su página. **El estado de una app** («En Google Play», «Buscamos testers») está en varios sitios: el pie de las siete
+páginas, las tarjetas de `index.html`, `APPS` en `js/danza.js`, la etiqueta de arriba de su página y `prensa.html`. Al cambiarlo, en todos.
 
 | Carpeta | Qué hay |
 |---|---|
