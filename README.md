@@ -53,7 +53,7 @@ en `js/danza.js`); entre «Contigo» y las apps, y en la galería de ideas, la p
 |---|---|
 | `index.html` | Norday: Nori de cría en el centro con las apps en órbita; al bajar, cae por un agujero, sale del huevo y crece con un móvil que enseña la app; después, la familia de apps, la constancia, las ideas de libros, quién la hace y el pie. Dos estilos, Profundidad y Neotokyo+ |
 | `habits.html` | Norday Habits, con la insignia de Google Play |
-| `focus.html` y `conocimiento.html` | Las dos que buscan testers: qué hace cada una y «Quiero probarla» (`#probar`), que abre un correo ya escrito a hola@norday.app. No hay formulario ni se guarda nada en la web |
+| `focus.html` y `conocimiento.html` | Las dos que buscan testers: qué hace cada una y «Quiero probarla» (`#probar`). En Focus lleva al formulario de Tally (dos enlaces a `tally.so/r/aO0xqv`, arriba y en `#probar`); en Conocimiento abre un correo ya escrito a hola@norday.app. El formulario se enlaza, no se incrusta: la CSP no deja cargar nada de fuera. En la web no se guarda nada |
 | `ideas.html` | Las ideas de libros que salen en las redes |
 | `prensa.html` | Datos e imágenes para quien escriba sobre Norday |
 | `404.html` | La página que no existe |
