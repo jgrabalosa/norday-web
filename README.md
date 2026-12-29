@@ -59,7 +59,9 @@ en `js/danza.js`); entre «Contigo» y las apps, y en la galería de ideas, la p
 | `404.html` | La página que no existe |
 
 Cada app de la órbita lleva a su página. **El estado de una app** («En Google Play», «Buscamos testers») está en varios sitios: el pie de las siete
-páginas, las tarjetas de `index.html`, `APPS` en `js/danza.js`, la etiqueta de arriba de su página y `prensa.html`. Al cambiarlo, en todos.
+páginas, las tarjetas de `index.html`, `APPS` en `js/danza.js`, la etiqueta de arriba de su página, `prensa.html` y la imagen que
+sale al compartir el enlace (`img/og/`). Al cambiarlo, en todos; y la imagen, con otro nombre de fichero, para que las redes no enseñen la que ya
+tienen guardada.
 
 | Carpeta | Qué hay |
 |---|---|
