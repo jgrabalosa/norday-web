@@ -192,7 +192,7 @@
 .pie-apps{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .pie-apps a{display:flex;align-items:center;gap:12px;min-height:44px;text-decoration:none;color:var(--tinta);font-weight:700}
 .pie-apps img{width:34px;height:34px;border-radius:10px}
-.pie-apps small{margin-left:auto;font-weight:500;color:var(--suave);font-size:12px}
+.pie-apps small{margin-left:auto;font-weight:500;color:var(--suave);font-size:12px;white-space:nowrap}
 .pie-apps a:hover img{transform:scale(1.08)}.pie-apps img{transition:transform .25s}
 .redes{display:flex;flex-wrap:wrap;gap:10px;list-style:none;margin:0;padding:0}
 .redes a{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;color:var(--tinta);
@@ -201,9 +201,9 @@
 .redes .ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .pie-web .ultima{max-width:1160px;margin:clamp(50px,6vw,70px) auto 0;padding-top:20px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px 22px;font-size:13px;
   border-top:1px solid color-mix(in srgb,var(--tinta) 10%,transparent)}
-.pie-web .ultima span{display:flex;flex-wrap:wrap;gap:6px 18px}
+.pie-web .ultima span{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px}
 .pie-web .ultima span:last-child{gap:0;white-space:pre-wrap}
-.pie-web .ultima a{text-decoration:none}.pie-web .ultima a:hover{color:var(--tinta)}
+.pie-web .ultima a{text-decoration:none;padding-block:7px;margin-block:-4px} /* más sitio para el dedo */.pie-web .ultima a:hover{color:var(--tinta)}
 /* Profundidad: la esfera de la portada, en pequeño */
 :root[data-estilo=profundidad] .p-esfera{background:radial-gradient(circle at 38% 28%,#4A66A0 0%,#1E2E4C 45%,#0B1424 100%);
   box-shadow:inset -20px -26px 50px rgba(0,0,0,.55),inset 8px 10px 24px rgba(120,160,255,.2),0 0 0 1px rgba(255,255,255,.06),0 0 60px rgba(39,199,111,.14)}

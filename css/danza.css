@@ -67,7 +67,7 @@ h1{font-family:"Patrick Hand SC","Patrick Hand",system-ui,sans-serif;font-weight
 .arriba{position:relative;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;max-width:1240px;margin:0 auto;padding:22px 24px}
 .marca{font-family:"Patrick Hand SC",sans-serif;font-size:28px;text-decoration:none}
 .menu{display:flex;gap:24px;flex-wrap:wrap}
-.menu a{text-decoration:none;font-weight:600;font-size:16px;opacity:.85}
+.menu a{text-decoration:none;font-weight:600;font-size:16px;opacity:.85;padding-block:11px;margin-block:-11px} /* más sitio para el dedo, sin mover nada */
 .menu a:hover,.menu a:focus-visible{opacity:1;color:var(--verde)}
 
 .titulo{position:absolute;left:0;right:0;top:84px;z-index:20;text-align:center;padding:0 24px;pointer-events:none}
