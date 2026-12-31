@@ -94,5 +94,6 @@ bash /root/norday-web/tools/servir/publicar.sh <commit>
 ```
 
 La primera vez cambia también el bloque de Caddy (`tools/servir/norday.app.caddy`); después, solo los ficheros. Comprueba las páginas y
-que los enlaces cortos (`/web`, `/qr`, `/ig`…) siguen llevando al mismo sitio, en Android y en iPhone; si algo falla, lo deja todo como estaba.
-`bash /root/norday-web/tools/servir/publicar.sh --volver` devuelve la web de antes.
+que los enlaces cortos (`/web`, `/qr`, `/ig`, `/probar`…) siguen llevando al mismo sitio, en Android y en iPhone; si algo falla, lo deja todo como estaba.
+`bash /root/norday-web/tools/servir/publicar.sh --volver` devuelve la web de antes
+(ojo: también el Caddyfile de antes, sin `/probar`, que lleva al formulario de testers de Focus desde el 29-dic-2026).
