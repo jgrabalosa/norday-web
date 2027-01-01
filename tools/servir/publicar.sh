@@ -22,7 +22,7 @@ case "$(git -C "$AQUI" rev-parse HEAD)" in "$1"*) ;; *) para "la descarga no es 
 
 # Los enlaces cortos, en Android y en iPhone: adónde llevan. Se apunta antes y se compara después.
 enlaces() {
-  for r in ig threads tiktok pinterest youtube x ig-app threads-app descargar web qr invitar linkedin linkedin.png iphone; do
+  for r in ig threads tiktok pinterest youtube x ig-app threads-app descargar web qr invitar probar linkedin linkedin.png iphone; do
     for ua in "Mozilla/5.0 (Linux; Android 16)" "Mozilla/5.0 (iPhone; CPU iPhone OS 19_0 like Mac OS X)"; do
       "${CURL[@]}" -s -m 15 -A "$ua" -o "$T/cuerpo" -w "/$r %{http_code} %{redirect_url} " "$WEB/$r" || true; sha256sum <"$T/cuerpo" | cut -c1-12
     done
